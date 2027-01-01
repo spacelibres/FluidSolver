@@ -338,3 +338,45 @@ fn pressure_values_are_not_a_fixed_affine_template() {
         );
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首组两个前缀和两个补段"]
+fn pressure_lines_and_sdf_axis_are_separate_checks() {
+    let (r, rows) = fluid_data::flowbench::support::layout::audit_at(std::path::Path::new(
+        concat!(env!("CARGO_MANIFEST_DIR"), "/../.."),
+    ))
+    .unwrap();
+    assert_eq!((r.sites, r.classes, r.singleton), (70640, 8720, 2504));
+    assert_eq!(
+        (r.boxes, r.face_connected, r.wide_connected),
+        (6216, 6216, 6216)
+    );
+    assert_eq!(r.line, [248, 248, 5720]);
+    assert_eq!(r.span, [3, 3, 30]);
+    assert_eq!(r.adjacent, [720, 720, 60480]);
+    assert_eq!(r.first_disconnected, None);
+    assert_eq!(rows.len(), 6);
+    for (i, x) in rows.iter().enumerate() {
+        assert_eq!((x.axis, x.denominator), (i / 2, 127 + i % 2));
+        assert_eq!((x.cap_samples, x.center_bad, x.boundary), (64, 0, 0));
+        let h = x.denominator as f64;
+        assert_eq!(x.height_lo <= h && h <= x.height_hi, i == 4);
+        if i != 4 {
+            assert!(x.height_lo > x.height_hi);
+        }
+        let expected = match i {
+            4 => [0, 0, 0, 0],
+            5 => [270616, 845824, 1116440, 3840],
+            _ => [
+                1019368,
+                786432,
+                1805328,
+                if i % 2 == 0 { 64224 } else { 63200 },
+            ],
+        };
+        assert_eq!(
+            [x.flat_bad, x.corner_bad, x.relaxed_bad, x.cylinder_bad],
+            expected
+        );
+    }
+}

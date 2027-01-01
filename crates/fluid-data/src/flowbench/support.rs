@@ -5,6 +5,8 @@ use std::{io, path::Path};
 
 mod compare;
 pub mod fill;
+pub mod layout;
+mod prism;
 
 pub const STEPS: [usize; 5] = [0, 1, 2, 4, 8];
 const SCALE: usize = N * (N - 1);

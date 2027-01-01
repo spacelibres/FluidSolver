@@ -238,4 +238,24 @@ theorem pressure_template_minor {α : Type*} [CommRing α]
   unfold pressureDifference
   grind
 
+/-- 直积体距离的分支。两个方向均在外侧时，角部距离通过参数传入。 -/
+def prismDistance {α : Type*} [LinearOrder α] [Zero α]
+    (corner : α → α → α) (s b : α) : α :=
+  if 0 < s ∧ 0 < b then corner s b else max s b
+
+/-- 内层没有越过端盖，且距中心更近。把该层截断过的侧距当作侧距，
+    不改变外层的距离公式。角部公式无需展开。 -/
+theorem prismDistance_from_slice {α : Type*} [LinearOrder α] [Zero α]
+    (corner : α → α → α) (s c b : α) (hc : c ≤ 0) (hb : c ≤ b) :
+    prismDistance corner (prismDistance corner s c) b = prismDistance corner s b := by
+  have inner : prismDistance corner s c = max s c := by
+    simp [prismDistance, not_lt.mpr hc]
+  rw [inner]
+  rcases le_total c s with h | h
+  · rw [max_eq_left h]
+  · rw [max_eq_right h]
+    have hs := h.trans hc
+    simp [prismDistance, not_lt.mpr hc, not_lt.mpr hs, max_eq_right hb,
+      max_eq_right (h.trans hb)]
+
 end FluidMath

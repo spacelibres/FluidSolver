@@ -15,3 +15,4 @@ import FluidMath
 #print axioms FluidMath.interior_cube_lift
 #print axioms FluidMath.interior_face_gap
 #print axioms FluidMath.pressure_template_minor
+#print axioms FluidMath.prismDistance_from_slice

@@ -3,6 +3,7 @@ fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
         [flag] if flag == "--rays" || flag == "--overwrite" => return rays(flag == "--overwrite"),
+        [flag] if flag == "--layout" => return layout(),
         [flag] if flag == "--fill" => return fill(),
         [flag] if flag == "--support" => return support(),
         [flag] if flag == "--strides" => return strides(),
@@ -12,7 +13,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --rays、--overwrite、--support、--fill、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--overwrite、--support、--fill、--layout、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -268,6 +269,35 @@ fn fill() -> std::io::Result<()> {
                 pos(v.first_template)
             );
         }
+    }
+    Ok(())
+}
+
+fn layout() -> std::io::Result<()> {
+    let (stats, rows) =
+        fluid_data::flowbench::support::layout::audit_at(std::path::Path::new("."))?;
+    eprintln!("{stats:?}");
+    println!(
+        "axis,d,n,h_lo_scaled,h_hi_scaled,center_bad,flat_bad,corner_bad,corner_n,relaxed_bad,max_diff,cylinder_bad,boundary,inside"
+    );
+    for r in rows {
+        println!(
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            r.axis,
+            r.denominator,
+            r.cap_samples,
+            r.height_lo,
+            r.height_hi,
+            r.center_bad,
+            r.flat_bad,
+            r.corner_bad,
+            r.corner_count,
+            r.relaxed_bad,
+            r.largest,
+            r.cylinder_bad,
+            r.boundary,
+            r.cylinder_inside
+        );
     }
     Ok(())
 }

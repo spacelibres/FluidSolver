@@ -190,3 +190,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `pressure_template_minor` 在交换环上复用 `pressureDifference_add_right`，消去两场各自的加法偏移，再证明同一组三个模板值分别乘任意因子后，两列锚定压差组成的二阶行列式为零。没有除法，不要求锚点分离。仅为必要条件，不能以未拒绝推断模板存在。[D02 应用](FLOWBENCH_FILL.md)的舍入和整数端点另由 Rust 核查。
 
 2027-01-02 首次同时展开压差定义使平移引理未被使用，改为先用引理再展开。通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理核查](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 拉伸体中间层的代换
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `prismDistance_from_slice` 在带零的线性序上形式化如下代换。侧距为 s，中间层与待查层的端盖距离分别为 c、b。若 c ≤ 0 且 c ≤ b，则先以中间层距离替代 s 再求待查层距离不改变结果。两距离均正时允许使用任意角部函数，其余取较大值。未证明欧氏距离公式、近似截面值或采样位置。[首组实测](FLOWBENCH_LAYOUT.md)另验区间相容性。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`，[公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext。等级 M2。

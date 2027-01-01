@@ -125,7 +125,13 @@ fn group(sdf: &[f32], fields: &[Vec<f32>], re: &[f32], deep: bool) -> io::Result
     })
 }
 
-pub fn audit_at(root: &Path) -> io::Result<[Group; 2]> {
+pub(super) struct Input {
+    pub sdf: Vec<f32>,
+    pub fields: Vec<Vec<f32>>,
+    pub regimes: Vec<f32>,
+}
+
+pub(super) fn read(root: &Path) -> io::Result<Input> {
     let mut reader = Prefixes::open(&root.join(ROOT), Coverage::FirstGroup)?;
     let mut fields: Vec<Vec<f32>> = Vec::new();
     let mut sdf = None;
@@ -158,6 +164,19 @@ pub fn audit_at(root: &Path) -> io::Result<[Group; 2]> {
     }
     check_regimes(&regimes)?;
     let sdf = sdf.ok_or_else(|| invalid("无 D02 首组几何"))?;
+    Ok(Input {
+        sdf,
+        fields,
+        regimes,
+    })
+}
+
+pub fn audit_at(root: &Path) -> io::Result<[Group; 2]> {
+    let Input {
+        sdf,
+        fields,
+        regimes,
+    } = read(root)?;
     Ok([
         group(&sdf, &fields, &regimes, false)?,
         group(&sdf, &fields, &regimes, true)?,
