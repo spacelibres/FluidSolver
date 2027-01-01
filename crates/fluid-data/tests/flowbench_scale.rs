@@ -268,3 +268,26 @@ fn overwritten_wall_is_not_identified_by_driven_component() {
         assert_eq!(totals, expected);
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首组两个前缀和两个补段"]
+fn pressure_support_is_not_a_distance_threshold_or_corner_union() {
+    let rows = fluid_data::flowbench::support::audit_at(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.."
+    )))
+    .unwrap();
+    assert_eq!(rows.len(), 10);
+    for r in rows {
+        assert_eq!(
+            [r.negative, r.nonzero, r.moving, r.changed],
+            [202752, 70640, 0, 0]
+        );
+        assert_eq!(r.deepest, (0.47637796, 1040318));
+        assert_eq!(r.shallowest_zero, (0.0024508194, 596000));
+        assert!(r.threshold_rejected);
+        assert_eq!(r.uncovered, [1440, 0]);
+        assert_eq!(r.excluded, [61792, 55592, 49776, 39752, 24416]);
+        assert_eq!(r.global, [55704, 49856, 44400, 35480, 21312]);
+    }
+}

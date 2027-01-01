@@ -9,6 +9,7 @@ mod ordering;
 pub mod rays;
 pub mod scale;
 mod sections;
+pub mod support;
 pub use ordering::Score;
 pub use sections::sections;
 #[cfg(test)]

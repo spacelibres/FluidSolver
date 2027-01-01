@@ -3,6 +3,7 @@ fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
         [flag] if flag == "--rays" || flag == "--overwrite" => return rays(flag == "--overwrite"),
+        [flag] if flag == "--support" => return support(),
         [flag] if flag == "--strides" => return strides(),
         [flag] if flag == "--balance" => return balance(),
         [flag] if flag == "--blocks" => "blocks",
@@ -10,7 +11,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --rays、--overwrite、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--overwrite、--support、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -193,6 +194,35 @@ fn rays(overwrite: bool) -> std::io::Result<()> {
             r.at[1],
             r.numerator()
         );
+    }
+    Ok(())
+}
+
+fn support() -> std::io::Result<()> {
+    let rows = fluid_data::flowbench::support::audit_at(std::path::Path::new("."))?;
+    println!(
+        "re,negative,moving,nonzero,changed,depth,at,zero_depth,zero_at,threshold,inner,outer,k0,k1,k2,k4,k8,global0,global1,global2,global4,global8"
+    );
+    for r in rows {
+        print!(
+            "{},{},{},{},{},{:.12},{},{:.12},{},{},{},{}",
+            r.re,
+            r.negative,
+            r.moving,
+            r.nonzero,
+            r.changed,
+            r.deepest.0,
+            r.deepest.1,
+            r.shallowest_zero.0,
+            r.shallowest_zero.1,
+            r.threshold_rejected,
+            r.uncovered[0],
+            r.uncovered[1]
+        );
+        for n in r.excluded.into_iter().chain(r.global) {
+            print!(",{n}");
+        }
+        println!();
     }
     Ok(())
 }

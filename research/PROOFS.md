@@ -178,3 +178,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 在交换环上以 `liftPairs_sum` 对三个坐标依次消去相邻和，得到 `interior_cube_lift`。命题为八角和等于八倍单元值，解释为平均时取实数。在 `interior_face_gap` 中复用 `cell_average_line`，取 n=62 并以原编号 2 为起点即得[两端差额](FLOWBENCH_OVERWRITE.md)。没有在 Lean 中形式化近壁单调区间、数据读取或整数实现。
 
 2027-01-02 首次改写误把函数值作等式，改为展开递推定义。通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`，[三项公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 节点支撑的存在性
+
+[Coverage](../proofs/FluidMath/Coverage.lean) 中 `support_iff_safe_corner` 允许任意单元与节点邻接关系、部分单元未观测。对每个已观测单元要求其活跃当且仅当至少一个相邻节点活跃。存在全局一致的节点标记，等价于每个已观测活跃单元都至少有一个不接触已观测非活跃单元的节点。充分性直接用全体符合限制的节点构造。该命题没有距离、数值或求和假设。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/CoverageChecks.lean`，[公理核查](../proofs/FluidMath/CoverageChecks.lean)显示本定理不依赖公理。等级 M2。应用于[压力布尔对照](FLOWBENCH_SUPPORT.md)时原点不参与约束。未形式化 Rust 索引与局部插值的距离前提。

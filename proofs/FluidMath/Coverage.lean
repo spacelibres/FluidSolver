@@ -51,4 +51,20 @@ theorem nearest_of_pruned {ι α : Type*} [Preorder α]
   obtain ⟨_, _, h₁, h₂, h₃⟩ := pruned i hi
   exact le_trans (le_trans h₁ h₂) h₃
 
+/-- 单元非零当且仅当邻接活跃节点。允许已知值被覆写的单元完全不参与约束。
+    非零单元各有一个不触碰已知零单元的节点，恰好足以全局同时实现。 -/
+theorem support_iff_safe_corner {C V : Type*}
+    (seen active : C → Prop) (touch : C → V → Prop) :
+    (∃ live : V → Prop, ∀ c, seen c → (active c ↔ ∃ v, touch c v ∧ live v)) ↔
+    ∀ c, seen c → active c → ∃ v, touch c v ∧
+      ∀ d, seen d → touch d v → active d := by
+  constructor
+  · rintro ⟨live, h⟩ c hc ha
+    obtain ⟨v, hv, hl⟩ := (h c hc).mp ha
+    exact ⟨v, hv, fun d hd ht => (h d hd).mpr ⟨v, ht, hl⟩⟩
+  · intro safe
+    refine ⟨fun v => ∀ d, seen d → touch d v → active d, ?_⟩
+    intro c hc
+    exact ⟨safe c hc, fun ⟨_, hv, ht⟩ => ht c hc hv⟩
+
 end FluidMath
