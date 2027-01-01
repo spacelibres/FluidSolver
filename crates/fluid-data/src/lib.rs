@@ -14,6 +14,7 @@ pub mod cavity_fields;
 pub mod cavity_grid;
 pub mod cavity_span;
 pub mod flowbench;
+pub mod pipe;
 pub mod pressure_anchor;
 pub mod section;
 

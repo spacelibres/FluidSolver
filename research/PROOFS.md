@@ -80,3 +80,7 @@
 从[单锚顺序证明](../proofs/FluidMath/PressureOrder.lean)抽出[覆盖引理](../proofs/FluidMath/Coverage.lean)。extendChecks 在已查部分满足性质的前提下，将全域检查化成核对未查部分。单锚检验中唯一可能漏掉的是锚点，性质由自减为零给出。sampledPeak_iff_unseen 用相同引理推出，某个采样极大点是全域极大点，当且仅当所有漏采点的值不超过它。allZeroBounds_iff_coverage 则说明，若要对任意自然数值场从采样零上界推出全域零上界，必须且只须完整覆盖。反向构造取已查处为零、遗漏处为一。
 
 2027-01-02 执行 `lake --wfail build`、`lake env lean FluidMath/CoverageChecks.lean` 和 `lake env lean FluidMath/PressureOrderChecks.lean`。三条新命题和原顺序定理均列出 propext、Classical.choice、Quot.sound。[反例与公理检查](../proofs/FluidMath/CoverageChecks.lean)同次通过。等级 M2。证明的类型域由调用方指定，未形式化三角扇、顶点包围、VTK 读取、整数位拆分或 Rust 实现。[D01 实例](SECTION_PEAK.md)独立核对数值与集合条件。
+
+## P2-PIPE · 三角面心与中点公式
+
+[Lean 证明](../proofs/FluidMath/PipeMoment.lean)在交换环上先证去分母的三中点恒等式与三对顶点差平方和恒等式，再在有相容严格序的线性有序交换环中复用两式及平方非负性，验证偏差符号。2027-01-02 用 `lake --wfail build` 和 `lake env lean FluidMath/PipeMomentChecks.lean` 通过。[公理核查](../proofs/FluidMath/PipeMomentChecks.lean)三式均列出 propext、Classical.choice、Quot.sound。等级 M2。未形式化参考三角形积分、坐标变换、浮点计算或物理边界条件。[D15 校准](PIPE_GEOMETRY.md)另以 Rust 检查实际网格与求积。
