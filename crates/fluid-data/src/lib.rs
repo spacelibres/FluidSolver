@@ -7,6 +7,8 @@ use sha2::{Digest, Sha256};
 use std::fs::File;
 use std::io::{self, Read};
 
+pub mod cavity_grid;
+
 const PATH: &str = "datasets/openfoam/23178513/LDC_3D_lid_driven_cavity.h5";
 const FILE_BYTES: usize = 7_935_823;
 const FILE_SHA256: &str = "a7e51c32ed68b112a86f52baa3f7d2dc8952b97195729725350f6383992edc28";

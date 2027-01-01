@@ -85,11 +85,11 @@ dependencies = [
 
 [[package]]
 name = "fluid-core"
-version = "0.0.6"
+version = "0.0.7"
 
 [[package]]
 name = "fluid-data"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "hdf5-reader",
  "sha2",
