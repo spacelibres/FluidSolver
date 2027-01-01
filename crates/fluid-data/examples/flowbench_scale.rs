@@ -3,14 +3,37 @@ fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
         [flag] if flag == "--blocks" => "blocks",
+        [flag] if flag == "--neighborhood" => "neighborhood",
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --blocks、--partition 或不传参数",
+                "仅支持 --neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
     let report = audit_at(std::path::Path::new("."))?;
+    if mode == "neighborhood" {
+        use fluid_data::flowbench::scale::BANDS;
+        println!("sample,re,region,d,sdf,count,a,b,peak,x,y,z");
+        for (i, r) in report.samples.iter().enumerate() {
+            for (region, grid) in ["center", "inner", "high", "rest"]
+                .into_iter()
+                .zip(&r.partition.buckets)
+            {
+                for (d, row) in BANDS.into_iter().zip(grid) {
+                    for (sdf, bucket) in BANDS.into_iter().zip(row) {
+                        let a = &bucket.a;
+                        let Some([x, y, z]) = a.at else { continue };
+                        println!(
+                            "{i},{},{region},{d},{sdf},{},{},{},{},{x},{y},{z}",
+                            r.re, a.count, a.sum, bucket.b_sum, a.peak
+                        );
+                    }
+                }
+            }
+        }
+        return Ok(());
+    }
     if mode == "partition" {
         println!("sample,re,region,count,sum,peak,x,y,z,mean_energy,scatter");
         for (i, r) in report.samples.iter().enumerate() {

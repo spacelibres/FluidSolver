@@ -102,3 +102,9 @@
 [评分证明](../proofs/FluidMath/PressureScore.lean)在可判等的加法交换群上把评分定义为相对同一锚点的压差冲突项数。pressureScore_perm 对任意排列复用列表过滤的排列性质，得到计数不变。保留重数是充分条件。仅覆盖时，重复一个冲突点就可能改变计数。pressureScore_zero_iff_all 以列表所含位置的子类型为指标，复用 pressureDifference_order_iff_all，证明覆盖所有非锚点时零冲突当且仅当全体有向压差相等。
 
 2027-01-02 执行 `lake --wfail build` 和 `lake env lean FluidMath/PressureScoreChecks.lean`。[公理核验](../proofs/FluidMath/PressureScoreChecks.lean)中，排列计数定理只列出 propext、Quot.sound，零冲突等价定理另列 Classical.choice。等级 M2。[受限进程试验](PROCESS_ISOLATION.md)用 64 个位置和小整数实现，两侧差均在 i32 表示范围内。未形式化 Rust 到 Lean 的精化、操作系统权限或实际流场评分。
+
+## 分区与排序翻转
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `gap_partition` 对任意列表、布尔分区和交换环值的逐点差额，证明总和等于两区之和。由此得到 `gap_reversal`，在线序严格有序交换环上，总差额为正当且仅当近区差额大于补集差额的相反数。补集支持 A 时，后者恰为 A 的优势。重复点按出现次数计，空列表亦成立。
+
+2027-01-02 运行 `lake --wfail build` 和 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理检查文件](../proofs/FluidMath/FieldScaleChecks.lean)显示第一条仅含 propext，第二条另含 Classical.choice、Quot.sound。等级 M2。[D02 分区](FLOWBENCH_NEIGHBORHOOD.md)取两种残差向量的平方范数差作逐点差额。精确恒等式未验证浮点累加、距离实现或所选物理模型。

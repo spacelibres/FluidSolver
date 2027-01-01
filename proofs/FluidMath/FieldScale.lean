@@ -42,4 +42,21 @@ theorem block_energy {α : Type*} [CommRing α] (l : List α) (m : α)
       grind
   rw [aux, h, mul_zero, add_zero]
 
+/-- 从逐点能量差推出分区翻转判据。按布尔标签分组，重复样本按出现次数计。 -/
+theorem gap_partition {α ι : Type*} [CommRing α] (near : ι → Bool)
+    (gap : ι → α) (xs : List ι) :
+    (xs.map gap).sum = ((xs.filter near).map gap).sum +
+      ((xs.filter fun i => !(near i)).map gap).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    cases h : near x <;> simp [h, ih, add_assoc, add_left_comm]
+
+/-- 若补集支持 A，整体严格支持 B 当且仅当近区差额超过补集优势。 -/
+theorem gap_reversal {α ι : Type*} [CommRing α] [LinearOrder α] [IsStrictOrderedRing α]
+    (near : ι → Bool) (gap : ι → α) (xs : List ι) :
+    0 < (xs.map gap).sum ↔
+      -((xs.filter fun i => !(near i)).map gap).sum < ((xs.filter near).map gap).sum := by
+  rw [gap_partition near gap xs, neg_lt_iff_pos_add]
+
 end FluidMath

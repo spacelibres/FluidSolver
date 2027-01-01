@@ -37,3 +37,11 @@
 | [setup.xml](https://raw.githubusercontent.com/cfdemons/cs-luma-archer/b03d780d8e7d6a2871a21e8f1ab3fe06a5092ba7/cases/ldc_left_right/RIGHT/DATA/setup.xml) | 8,243 | `ccf25f8b751c2af9f6b05d56ad777aef4533ebbf88117ec05be07b506c9b3f14` |
 
 在根目录运行 `cargo run --release --locked -p fluid-cli --bin split-audit -- --case-design`。[核查实现](../crates/fluid-cli/src/bin/split-audit/design.rs)检查特定版本的文本、LUMA 条件分支前的选项及 XML 网格与两面属性，不是 C++ 预处理器。D05 论文的物理判断为人工复核，程序只检查已审定的来源、几何族与角色绑定。`--check` 仍只需四份仓库内清单。[运行档案](EXPERIMENTS.jsonl) P2-SPLIT-003、004 两次标准输出摘要同为 `a88ceccb77f2f864f865cfad528309107283fa2fac49ce9dbe77c99f0b024dd4`。初始协议摘要覆盖开头至判据第 3 项末，UTF-8、LF、单个末尾换行。
+
+## 2027-01-02 追加检索
+
+按三维单位立方体、单顶盖、不可压牛顿流体、Re=100、速度与压力、网格和收敛证据筛查公开说明。以下三处均未纳入清单，未下载场。检索不穷尽其他来源。
+
+- [Zeta 3D Lid-driven Cavity](https://www.zetacomp.com/benchmarks/benchmarks3d.asp) 的 XZ 截面为单位正方形，Y 向长度仅 0.1。几何不匹配。
+- [Mendeley Data 微极流体算例 v1](https://data.mendeley.com/datasets/fkc4pn5zjs/1) 提供含微旋转方程的求解程序。未核实退化至目标牛顿工况的独立解与误差记录。
+- [Zenodo 液态金属磁流体方腔](https://zenodo.org/records/19857524)是二维磁流体时序，含感应磁场通道。磁雷诺数不能用作目标工况的流动雷诺数。

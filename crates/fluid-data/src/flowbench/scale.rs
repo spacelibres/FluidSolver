@@ -2,8 +2,10 @@
 use super::{Coverage, Fields, N, Prefixes, ROOT, check_regimes, indices, invalid};
 use std::io;
 
+mod neighborhood;
+pub use neighborhood::BANDS;
 mod partition;
-pub use partition::{Partition, Region};
+pub use partition::{Bucket, Partition, Region};
 
 pub const STEPS: [f64; 2] = [2. / 128., 2. / 127.];
 pub const STRIDES: [usize; 3] = [1, 2, 4];
@@ -266,6 +268,7 @@ pub fn audit_at(root: &std::path::Path) -> io::Result<Report> {
     let geometry = geometry(&first, N)?;
     let centers = interior(&first, N);
     let common = blocks(&centers, N);
+    let distance = neighborhood::distances(&first, N);
     for j in 0..Coverage::FirstGroup.count() {
         if j > 0 {
             field = reader.next_case()?;
@@ -283,7 +286,7 @@ pub fn audit_at(root: &std::path::Path) -> io::Result<Report> {
         let [a, b, c] = STRIDES.map(|s| scores(&field, N, &centers, s));
         let [x, y, z] = WIDTHS.map(|w| evaluate(common.iter().map(|&i| local(&field, N, i, w))));
         samples.push(Sample {
-            partition: partition::partition(&field, N, &centers, &common)?,
+            partition: partition::partition(&field, N, &centers, &common, &distance)?,
             local: [x?, y?, z?],
             re,
             gauge: gauge(&first, &field[5], N)?,

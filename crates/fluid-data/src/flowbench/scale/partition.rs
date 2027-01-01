@@ -21,7 +21,16 @@ impl Region {
 }
 
 #[derive(Debug, Default)]
+pub struct Bucket {
+    pub a: Region,
+    pub b_sum: f64,
+}
+
+#[derive(Debug, Default)]
 pub struct Partition {
+    /// 原分区、棋盘距离档、X0 换算档。
+    pub buckets: [[[Bucket; 6]; 6]; 4],
+    pub b_total: f64,
     /// 块中心、块内非中心、未覆盖高端余层、其余未覆盖点。
     pub groups: [Region; 4],
     pub outer: Region,
@@ -41,6 +50,7 @@ pub(super) fn partition(
     n: usize,
     centers: &[usize],
     blocks: &[usize],
+    distance: &[u8],
 ) -> io::Result<Partition> {
     let mut p = Partition::default();
     let mut labels = vec![None; n * n * n];
@@ -67,14 +77,33 @@ pub(super) fn partition(
     for &i in centers {
         let pos = indices(i, n);
         let label = labels[i].unwrap_or_else(|| if pos.iter().any(|&x| x > end) { 2 } else { 3 });
-        let z = norm2(residual(i));
+        let t = terms(f, n, i, 1);
+        let z = norm2(t.map(|[c, g, v]| c + g - 127. * v));
+        let b = norm2(t.map(|[c, _, v]| c - 63.5 * v));
+        let d = super::neighborhood::band(f64::from(distance[i]));
+        let x = super::neighborhood::band(f64::from(f[0][i]) * 63.5);
+        let bucket = &mut p.buckets[label][d][x];
+        bucket.a.add(pos, z);
+        bucket.b_sum += b;
+        p.b_total += b;
         p.groups[label].add(pos, z);
         p.total.add(pos, z);
         if pos.iter().any(|&x| x == 8 || x == n - 9) {
             p.outer.add(pos, z);
         }
     }
-    if centers.windows(2).any(|w| w[0] >= w[1])
+    for (region, grid) in p.groups.iter().zip(&p.buckets) {
+        let bins = grid.iter().flatten();
+        if region.count != bins.clone().map(|b| b.a.count).sum::<usize>()
+            || !close(region.sum, bins.map(|b| b.a.sum).sum())
+        {
+            return Err(invalid("邻域分组不符"));
+        }
+    }
+    if !close(
+        p.b_total,
+        p.buckets.iter().flatten().flatten().map(|b| b.b_sum).sum(),
+    ) || centers.windows(2).any(|w| w[0] >= w[1])
         || p.groups[0].count != blocks.len()
         || p.groups[1].count != 124 * blocks.len()
         || p.groups.iter().map(|g| g.count).sum::<usize>() != centers.len()
@@ -99,13 +128,16 @@ mod tests {
         }
         let centers = interior(&f[0], n);
         let whole = blocks(&centers, n);
-        let p = partition(&f, n, &centers, &whole).unwrap();
+        let distance = super::super::neighborhood::distances(&f[0], n);
+        let p = partition(&f, n, &centers, &whole, &distance).unwrap();
+        assert_eq!(p.b_total, 0.);
+        assert_eq!(p.buckets[1][5][5].a.count, 124);
         assert_eq!(p.groups.map(|r| r.count), [1, 124, 218, 0]);
         assert_eq!(p.outer.count, 218);
         assert_eq!(p.mean_energy, 125. * 400.);
         assert_eq!(p.scatter, 125. * 8.);
         assert_eq!(p.total.peak, 28. * 28.);
-        assert!(partition(&f, n, &centers, &[whole[0]; 2]).is_err());
-        assert!(partition(&f, n, &centers[1..], &whole).is_err());
+        assert!(partition(&f, n, &centers, &[whole[0]; 2], &distance).is_err());
+        assert!(partition(&f, n, &centers[1..], &whole, &distance).is_err());
     }
 }

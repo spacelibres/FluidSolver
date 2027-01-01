@@ -54,6 +54,41 @@ fn flowbench_gauge_and_differencing_counterexamples() {
         assert_eq!(p.total.count, r.centers);
         assert_eq!(p.groups[0].count, r.blocks);
         assert_eq!(p.groups.map(|g| g.count), [7216, 894784, 73928, 76232]);
+        // 两个预先指定的近区。补集直接累加，避免用两个接近的总和相减。
+        let mut split = [[(0usize, 0., 0.); 2]; 2];
+        for grid in &p.buckets {
+            for (d, row) in grid.iter().enumerate() {
+                for (x, bucket) in row.iter().enumerate() {
+                    for (parts, k) in split.iter_mut().zip([d, x]) {
+                        let part = &mut parts[usize::from(k > 2)];
+                        part.0 += bucket.a.count;
+                        part.1 += bucket.a.sum;
+                        part.2 += bucket.b_sum;
+                    }
+                    if bucket.a.peak == p.total.peak {
+                        assert_eq!((d, x), (0, 0));
+                    }
+                    if x <= 2 && d > 2 {
+                        assert_eq!(bucket.a.count, 0);
+                    }
+                }
+            }
+        }
+        let positive = |a: f64, b: f64| {
+            assert!((a - b).abs() > 1e-9 * (a + b));
+            a > b
+        };
+        assert_eq!(positive(p.total.sum, p.b_total), matches!(s.re, 20. | 28.));
+        for (j, [near, far]) in split.into_iter().enumerate() {
+            assert_eq!(near.0, [84992, 37144][j]);
+            assert_eq!(near.0 + far.0, r.centers);
+            assert!(near.1 > 0.5 * p.total.sum);
+            assert_eq!(
+                positive(near.1, near.2),
+                j == 1 || !matches!(s.re, 734. | 877.)
+            );
+            assert!(!positive(far.1, far.2));
+        }
         let rest = p.groups[3];
         assert!(rest.sum > 0.66 * p.total.sum && rest.sum < 0.92 * p.total.sum);
         assert_eq!(p.total.at, rest.at);
