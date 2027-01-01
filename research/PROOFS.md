@@ -84,3 +84,9 @@
 ## P2-PIPE · 三角面心与中点公式
 
 [Lean 证明](../proofs/FluidMath/PipeMoment.lean)在交换环上先证去分母的三中点恒等式与三对顶点差平方和恒等式，再在有相容严格序的线性有序交换环中复用两式及平方非负性，验证偏差符号。2027-01-02 用 `lake --wfail build` 和 `lake env lean FluidMath/PipeMomentChecks.lean` 通过。[公理核查](../proofs/FluidMath/PipeMomentChecks.lean)三式均列出 propext、Classical.choice、Quot.sound。等级 M2。未形式化参考三角形积分、坐标变换、浮点计算或物理边界条件。[D15 校准](PIPE_GEOMETRY.md)另以 Rust 检查实际网格与求积。
+
+## P2-PAIR · 从同配置比较到交叉比较
+
+[配对次序证明](../proofs/FluidMath/PairOrder.lean)在带相容严格序的线性有序交换环上处理任意指标集。若每一配置 i 都满足 aᵢ − bᵢ > r，且所有 i、j 都有 bⱼ − bᵢ ≤ r，则任意交叉配对都有 aᵢ > bⱼ。只用一侧极差就足够。交换两组即可处理反向排序。第二条定理将差的下限提高为 r + (s + t)，复用第一条和 enclosure_sub。若另有两侧分别不超过 s、t 的逐项绝对误差界，则扰动后的交叉比较仍成立。
+
+2027-01-02 经 `lake --wfail build` 与 `lake env lean FluidMath/PairOrderChecks.lean` 核查。[两条定理](../proofs/FluidMath/PairOrderChecks.lean)均只列出 propext、Classical.choice、Quot.sound。等级 M2。[D03 数据](POROUS_AUDIT.md)另由 Rust 直接检查浮点次序。尚无真实求积误差界，不套用第二条定理作物理结论。
