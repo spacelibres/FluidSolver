@@ -68,3 +68,13 @@ fn refuses_blind_evidence_before_emitting_any_recommendation() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("发现集"));
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn d02_retains_momentum_counterexample_and_revises_axis_rule() {
+    let out = invoke(&["D02"]);
+    assert!(out.status.success());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("HL-022") && text.contains("HL-023"));
+    assert!(text.contains("P2-D02-017") && text.contains("76232"));
+    assert!(!text.contains("HL-012") && !text.contains("HL-007"));
+}

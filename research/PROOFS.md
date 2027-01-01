@@ -90,3 +90,9 @@
 [配对次序证明](../proofs/FluidMath/PairOrder.lean)在带相容严格序的线性有序交换环上处理任意指标集。若每一配置 i 都满足 aᵢ − bᵢ > r，且所有 i、j 都有 bⱼ − bᵢ ≤ r，则任意交叉配对都有 aᵢ > bⱼ。只用一侧极差就足够。交换两组即可处理反向排序。第二条定理将差的下限提高为 r + (s + t)，复用第一条和 enclosure_sub。若另有两侧分别不超过 s、t 的逐项绝对误差界，则扰动后的交叉比较仍成立。
 
 2027-01-02 经 `lake --wfail build` 与 `lake env lean FluidMath/PairOrderChecks.lean` 核查。[两条定理](../proofs/FluidMath/PairOrderChecks.lean)均只列出 propext、Classical.choice、Quot.sound。等级 M2。[D03 数据](POROUS_AUDIT.md)另由 Rust 直接检查浮点次序。尚无真实求积误差界，不套用第二条定理作物理结论。
+
+## P2-SCALE · 距离误差、动量尺度与块内变化
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean)中，stored_distance_jump 复用 enclosure_sub 和绝对值三角不等式，把未舍入值的相邻跳差上限扩为步长上限加两个端点误差。距离是同一集合的精确距离且邻点实际相隔给定步长，属于应用层前提。momentum_same_scale 复用 pressureDifference_add_right，在域上证明压力共同平移和非零步长下保持 a/h 的缩放都不改变标量动量项。block_energy 对任意有限列表在交换环上归纳，若离均差之和为零，则平方和等于离均差平方和加上重复均值的平方和。分量相加即可用于块向量。
+
+2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/FieldScaleChecks.lean`。[三项检查](../proofs/FluidMath/FieldScaleChecks.lean)均只列出 propext、Classical.choice、Quot.sound。等级 M2。未形式化距离生成、浮点区间、读写和求解器。对[D02 的使用](FLOWBENCH_SCALE.md)另行核查前提、反例和数值分解误差。
