@@ -41,7 +41,13 @@ impl Archive {
             RATES.len() * PARTS.len(),
         )
     }
-    fn range(root: &Path, file: &str, length: usize, sha: &str, count: usize) -> io::Result<Self> {
+    pub(super) fn range(
+        root: &Path,
+        file: &str,
+        length: usize,
+        sha: &str,
+        count: usize,
+    ) -> io::Result<Self> {
         let mut raw = Vec::with_capacity(length + 1);
         std::fs::File::open(root.join("ranges").join(file))?
             .take((length + 1) as u64)

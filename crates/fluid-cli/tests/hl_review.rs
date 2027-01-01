@@ -22,6 +22,7 @@ fn real_registry_tracks_failures_and_does_not_offer_obsolete_rules() {
     assert!(text.contains("HL-002") && text.contains("HL-004"));
     assert!(!text.contains("直接套用当前 VTK"));
     assert!(!text.contains("HL-006"));
+    assert!(text.contains("HL-029") && text.contains("3193") && text.contains("P2-D01-017"));
     assert!(text.contains("待查") && text.contains("P2-D01-004"));
     assert!(!invoke(&["all"]).status.success());
     assert!(!invoke(&["D01", "extra"]).status.success());

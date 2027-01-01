@@ -45,3 +45,5 @@
 ## 上游复核 · 0.0.16
 
 2027-01-02 复查 [D01 数据 API](https://huggingface.co/api/datasets/SAIS-Life-Science/Aneumo)、[D02 数据 API](https://huggingface.co/api/datasets/BGLab/FlowBench)，两者当前的提交仍分别是 f801ade、937c672 开头的已锁定版本。D01 新增 g2.mesh 与 g2.high 两个区段，见[舍入检验](FLUX_ROUNDING.md)。D16 的[原生通量与收敛证据核查](D16_AUDIT.md)单独记录。
+
+0.0.39 已按 [D01 表面核验](ANEUMO_SURFACES.md)补取三个 STL 区段。只扩充编号 1–3 的发现材料。体网格不同而表面有大范围精确重合，不新增独立几何族。

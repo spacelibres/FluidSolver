@@ -18,7 +18,7 @@ const PINS: [(&str, &str); 4] = [
     ),
     (
         "SOURCE_INDEX.csv",
-        "cb02a6ea2d9fbe11ccee7d26149e348adc3ce48ef451dcc4ec4f0299260c604f",
+        "f521297fbb0f5477d4da275697b7d407f4ccf7c3404386f3ab4a2c357071f999",
     ),
     (
         "PHASE2_DATA.csv",
@@ -26,7 +26,7 @@ const PINS: [(&str, &str); 4] = [
     ),
     (
         "SPLITS.jsonl",
-        "ef6142b1235e74368a9dbddb377fb5dc261395b91569c340a5197be6bf177d95",
+        "f07d33fa09e9f9b8795420fbb424896d4bd6896a991338acc2bdb8cfce6d7ba5",
     ),
 ];
 type Checked<T> = Result<T, String>;
@@ -285,7 +285,7 @@ mod tests {
     fn coupled_thin_domain_matches_square_cavity_only() {
         let t = tables();
         let files = parse(&t).unwrap();
-        assert_eq!(files.len(), 53);
+        assert_eq!(files.len(), 56);
         let g = verify_groups(&files, &t[3]).unwrap();
         assert_eq!(g.len(), 17);
         assert_eq!(
