@@ -1,5 +1,7 @@
 //! P2 可信资料核查工具。只按锁定清单访问本地的非预留原件。
 //! 不向候选提供文件句柄，不提供切换预留状态或授予盲测资格的选项。
+#[path = "split-audit/design.rs"]
+mod design;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
@@ -24,7 +26,7 @@ const PINS: [(&str, &str); 4] = [
     ),
     (
         "SPLITS.jsonl",
-        "136416078ab1e9ef487f6133df50f1e40c9d6ae1d6199b3c7b7ed9ddbf683757",
+        "ef6142b1235e74368a9dbddb377fb5dc261395b91569c340a5197be6bf177d95",
     ),
 ];
 type Checked<T> = Result<T, String>;
@@ -159,6 +161,7 @@ fn verify_groups(entries: &[Entry<'_>], json: &str) -> Checked<Vec<Group>> {
     if !pending.is_empty() {
         return Err("存在未分组文件".into());
     }
+    design::check_roles(&groups)?;
     Ok(groups)
 }
 
@@ -179,8 +182,13 @@ fn verify_file(root: &Path, e: &Entry<'_>) -> Checked<()> {
     if e.role == Role::Reserved {
         return Err("禁止验证进程打开预留标签".into());
     }
+    let mut file = checked_open(root, e.path)?;
+    verify_content(&mut file, e)
+}
+
+fn checked_open(root: &Path, relative: &str) -> Checked<fs::File> {
     let mut path = root.to_owned();
-    for part in e.path.split('/') {
+    for part in relative.split('/') {
         path.push(part);
         let metadata = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
         #[cfg(windows)]
@@ -194,7 +202,10 @@ fn verify_file(root: &Path, e: &Entry<'_>) -> Checked<()> {
             return Err("拒绝符号链接".into());
         }
     }
-    let mut file = fs::File::open(path).map_err(|err| err.to_string())?;
+    fs::File::open(path).map_err(|err| err.to_string())
+}
+
+fn verify_content(file: &mut fs::File, e: &Entry<'_>) -> Checked<()> {
     let mut h = Sha256::new();
     let mut buffer = vec![0; 1 << 20];
     let mut n = 0_u64;
@@ -242,17 +253,24 @@ fn audit(root: &Path, local: bool) -> Checked<String> {
     for (sealed, known) in overlaps(&groups) {
         msg.push_str(&format!("待排查同源或同族 {sealed} / {known}\n"));
     }
+    msg.push_str("D17 二维薄层，不能与 D16 三维方腔作同题比较。D05 同源旋转档不支持跨形状族。\n");
     Ok(msg)
 }
 
 fn main() -> Result<(), String> {
     let mut args = std::env::args_os().skip(1);
-    let local = match (args.next().as_deref().and_then(|s| s.to_str()), args.next()) {
-        (Some("--check"), None) => false,
-        (Some("--local"), None) => true,
-        _ => return Err("用法：split-audit --check 或 --local".into()),
+    let (local, design) = match (args.next().as_deref().and_then(|s| s.to_str()), args.next()) {
+        (Some("--check"), None) => (false, false),
+        (Some("--case-design"), None) => (false, true),
+        (Some("--local"), None) => (true, false),
+        _ => return Err("用法：split-audit --check、--case-design 或 --local".into()),
     };
-    print!("{}", audit(Path::new("."), local)?);
+    let root = Path::new(".");
+    let mut report = audit(root, local)?;
+    if design {
+        report.push_str(&design::check_inputs(root)?);
+    }
+    print!("{report}");
     Ok(())
 }
 
@@ -264,7 +282,7 @@ mod tests {
         pinned(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).unwrap()
     }
     #[test]
-    fn known_groups_exclude_two_dimensional_asimov_from_cube_family() {
+    fn coupled_thin_domain_matches_square_cavity_only() {
         let t = tables();
         let files = parse(&t).unwrap();
         assert_eq!(files.len(), 53);
@@ -272,10 +290,7 @@ mod tests {
         assert_eq!(g.len(), 17);
         assert_eq!(
             overlaps(&g),
-            BTreeSet::from([
-                ("cavity-coupled", "cavity-li"),
-                ("rotation-2d", "circle-2d")
-            ])
+            BTreeSet::from([("cavity-coupled", "asimov"), ("rotation-2d", "circle-2d")])
         );
         let reserved: Vec<_> = files.iter().filter(|e| e.role == Role::Reserved).collect();
         assert_eq!(reserved.len(), 2);
@@ -308,6 +323,8 @@ mod tests {
             t[3].replace(files[0].hash, files[1].hash),
             t[3].replace(files[0].hash, &"0".repeat(64)),
             t[3].replacen("D02", "D01", 1),
+            t[3].replacen("square-ldc", "cube-cavity", 1),
+            t[3].replacen("ms-cofd-2dsl", "circle-rotation", 1),
         ] {
             assert!(verify_groups(&files, &invalid).is_err());
         }

@@ -35,6 +35,26 @@ fn offline_checkout_needs_no_payload_and_refuses_lock_drift() {
             .unwrap()
             .contains("正式盲测准入 0")
     );
+    let missing = run(&["--case-design"]);
+    assert!(!missing.status.success() && missing.stdout.is_empty());
+    let fixtures = tmp.join("tmp/p2/eligibility");
+    fs::create_dir_all(&fixtures).unwrap();
+    for name in ["tutorial.md", "definitions.h", "setup.xml"] {
+        fs::write(fixtures.join(name), b"invalid").unwrap();
+    }
+    let drift = run(&["--case-design"]);
+    assert!(!drift.status.success() && drift.stdout.is_empty());
+    assert!(
+        String::from_utf8(drift.stderr)
+            .unwrap()
+            .contains("公开配置摘要不符")
+    );
+    for name in ["tutorial.md", "definitions.h", "setup.xml"] {
+        fs::remove_file(fixtures.join(name)).unwrap();
+    }
+    fs::remove_dir(fixtures).unwrap();
+    fs::remove_dir(tmp.join("tmp/p2")).unwrap();
+    fs::remove_dir(tmp.join("tmp")).unwrap();
     for args in [
         vec![],
         vec!["--local"],

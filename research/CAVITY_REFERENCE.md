@@ -33,4 +33,4 @@ HL-009 保留稳态未决，HL-017 要求使用实际坐标。若外部速度差
 
 ## 排除 D21 的三维用途
 
-重新计算 [ASiMoV-CCS](https://zenodo.org/records/14357034) 归档 SHA-256，与[清单](manifests/PHASE2_DATA.csv)所列 `90bbd14b8c09e7ce2bfd343b3f33b468c7d23a681e26a4d987cf5d6c5c1bc6d3` 一致。只读检查 tar 目录、LDC/README.txt 与六份 LDC/Re{100,1000}/LidDrivenCavity_{64,128,256}/LidDrivenCavity_config.yaml。六份均为 `mesh: 2d`、`unsteady: false`、L=1，cps 与目录相符。未运行归档内程序。配置说明预期维数和运行模式，不能证明实际迭代收敛。D21 方腔只供二维剖面校准，同档涡流不参与此判断。故撤除与 D17 的三维方腔同族提示，D17 与 D16 的实际重合仍在，预留状态不变。
+重新计算 [ASiMoV-CCS](https://zenodo.org/records/14357034) 归档 SHA-256，与[清单](manifests/PHASE2_DATA.csv)所列 `90bbd14b8c09e7ce2bfd343b3f33b468c7d23a681e26a4d987cf5d6c5c1bc6d3` 一致。只读检查 tar 目录、LDC/README.txt 与六份 LDC/Re{100,1000}/LidDrivenCavity_{64,128,256}/LidDrivenCavity_config.yaml。六份均为 `mesh: 2d`、`unsteady: false`、L=1，cps 与目录相符。未运行归档内程序。配置说明预期维数和运行模式，不能证明实际迭代收敛。D21 方腔只供二维剖面校准，同档涡流不参与此判断。0.0.20 当时按 D17 为三维算例撤除同族提示。0.0.27 [另查 D17 公开输入](RESERVED_REVIEW.md)后撤回三维等价判断，恢复 D17 与 D21 方腔部分的二维同族提示。预留状态不变。
