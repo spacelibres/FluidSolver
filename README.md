@@ -2,13 +2,14 @@
 
 FluidSolver 研究如何从几何、边界条件和工况直接计算三维流场，并检验哪些数学结构可以降低求解成本。
 
-项目已进入实施阶段，尚无可运行的求解器或已验证的性能结果。首轮将研究三维稳态不可压缩层流。Rust 负责数值计算和实验，Lean 4 与 Mathlib4 负责数学建模、推导与证明核验。
+已完成环境与复现阶段。当前可运行运动学压力测试并核验压差恒等式，求解器和性能验证仍待完成。首轮将研究三维稳态不可压缩层流。Rust 负责数值计算和实验，Lean 4 与 Mathlib4 负责数学建模、推导与证明核验。
 
 | 阅读入口 | 内容 |
 |---|---|
 | [工作计划](docs/WORK_PLAN.md) | 研究范围、阶段任务、候选路线与验收标准 |
 | [当前进度](research/STATUS.md) · [下一步](research/NEXT.md) | 已验收成果、剩余条件与恢复入口 |
 | [本机环境](research/ENVIRONMENT.md) · [首轮预算](research/BUDGET.md) | 设备、工具链、资源上限与停机步骤 |
+| [Rust 核心](crates/fluid-core/src/lib.rs) · [证明记录](research/PROOFS.md) | 有向压差、共同平移恒等式及浮点反例 |
 | [科研知识库](research/LITERATURE.md) | 公开题录、专题证据、近期预印本与适用边界 |
 | [工作计划审查](docs/PLAN_REVIEW.md) | 从文献证据到实验取舍，列出仍待验证的分歧 |
 | [启动数据验收单](research/STARTER_DATA.md) · [下载清单](research/manifests/STARTER_DATA.csv) | 本地样本、许可、字节范围、校验与适用边界 |

@@ -1,0 +1,4 @@
+[package]
+name = "fluid-core"
+version.workspace = true
+edition.workspace = true
