@@ -6,6 +6,7 @@ use sha2::{Digest, Sha256};
 use std::io::{self, Cursor, Read};
 
 mod ordering;
+pub mod rays;
 pub mod scale;
 mod sections;
 pub use ordering::Score;

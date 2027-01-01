@@ -154,3 +154,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `momentum_effect` 将两组系数的平方差化成残差差与残差和的乘积。给定 C、G、T，残差之差中 C 直接消去。`momentum_interaction_sum` 复用逐点 `momentum_interaction`，在有限列表上证明两个压力效应的差等于 −2GT 的总和。对所有分量和格点按列表展开即可。两个命题不要求未知量统计独立。
 
 [步幅复核](FLOWBENCH_STRIDES.md)逐项检查两条数值路径，区间外扩和掩码仍由 Rust 测试。2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理核查](../proofs/FluidMath/FieldScaleChecks.lean)两条新命题仅列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 偶数单元列的端面必要条件
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `cell_average_line` 复用 [FaceFlux](../proofs/FluidMath/FaceFlux.lean) 的 `flux_line`。在交换环上，若 2n 个单元均满足 2yᵢ = mᵢ + mᵢ₊₁，将两项之差写成负偶数面均值的前向差，就得到 m₀ − m₂ₙ。适用于 n = 0。无需假设面均值单调、速度光滑或物理模型稳态。不能反推三维节点兼容性。
+
+[端面核查](FLOWBENCH_RAYS.md)取 n = 64。首次构建未导入 ring 策略，改用现有 grind。2027-01-02 通过 `lake --wfail build`，`lake env lean FluidMath/FieldScaleChecks.lean` 仅列 propext、Classical.choice、Quot.sound。等级 M2。整数分桶、误差敏感性和实际采样语义均不在本命题内。

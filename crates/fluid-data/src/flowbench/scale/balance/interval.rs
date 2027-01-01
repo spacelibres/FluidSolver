@@ -11,7 +11,7 @@ pub struct Interval {
     pub hi: f64,
 }
 impl Interval {
-    fn stored(x: f32) -> io::Result<Self> {
+    pub(in crate::flowbench) fn stored(x: f32) -> io::Result<Self> {
         let lo = x.next_down();
         let hi = x.next_up();
         if !lo.is_finite() || !hi.is_finite() {

@@ -2,7 +2,7 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.37` |
+| 项目版本 | `0.0.38` |
 | 基线日期 | 2027-01-01 |
 | 状态 | P1 已通过[构建与复现核查](../research/ENVIRONMENT.md)，P2 已验收 [D16 字段与网格](../research/D16_AUDIT.md)及[场诊断](../reports/D16_CAVITY.md)，完成 [D02 首组十例](../research/FLOWBENCH_GROUP.md) 与 [D01](../research/D01_AUDIT.md) 的首批诊断，物理核查未完成。[资源预算](../research/BUDGET.md)和[证明记录](../research/PROOFS.md)分别维护 |
 | 研究目标 | 从几何、边界条件和工况直接计算三维流场，确定可降低计算成本的数学结构及其适用边界 |
@@ -109,6 +109,7 @@ Rust 采用 Cargo 工作区，Lean 采用 Lake 项目。分别锁定编译器、
 - [x] P2.1c-2c-4m [Palabos 公开软件附件核查](../research/literature/PALABOS_CAVITY.md)取得壁缘和停止条件，保留 Re=10000 采样间隔疑点。没有新增独立全场。
 - [x] P2.1c-2c-4n [谱方法转录表逐点核对](../research/CAVITY_SPECTRAL.md)完成两条中心线的坐标与分量映射，发现两个内点反例。保留转录与参考误差限制。
 - [x] P2.1c-2c-4o [固定中心三档差分](../research/FLOWBENCH_STRIDES.md)核对 6 个区域效应与差集扣项，保留 HL-027 的跨步幅反例。
+- [x] P2.1c-2c-4p [整列与端面约束](../research/FLOWBENCH_RAYS.md)复用共享面抵消检验单元平均假设，以 HL-028 限制坐标推断。
 - [ ] P2.1c-2c-4 补全 D01 母几何映射、D02 字段定义与尺度，核查边界与单位、网格质量、压力基准、守恒和稳态证据。D16 已完成[三工况中心线外部对照](../research/CAVITY_REFERENCE.md)，仍须独立检查原生面通量、残差历史与参考误差。D15 只补充校准几何。已检查场值的样本不得转入盲测。
 - [x] P2.2a [整组划分与接触审查](../research/DATA_SPLITS.md)。四份清单锁定，51 份非预留材料通过字节核查，两份预留档维持未准入。
 - [x] P2.2b-1 [合成顺序提案执行隔离](../research/ISOLATION.md)。验证零导入、资源拒绝与完整覆盖，复用[单锚定理](../research/PROOFS.md)核验判定不变。

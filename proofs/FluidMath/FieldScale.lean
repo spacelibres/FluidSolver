@@ -1,6 +1,7 @@
 module
 
 public import FluidMath.Enclosure
+public import FluidMath.FaceFlux
 public import FluidMath.Pressure
 public import Mathlib.Algebra.Field.Basic
 
@@ -179,5 +180,21 @@ theorem momentum_interaction_sum {α ι : Type*} [CommRing α]
     simp only [List.map_cons, List.sum_cons]
     have hi := momentum_interaction (c i) (g i) (t i)
     grind
+
+/-- 偶数个单元由相邻面均值生成，则成对交错和只依赖两个端面。 -/
+theorem cell_average_line {α : Type*} [CommRing α] (m y : ℕ → α) (n : ℕ)
+    (h : ∀ i < 2*n, 2 * y i = m i + m (i+1)) :
+    (∑ i ∈ Finset.range n, (2 * y (2*i) - 2 * y (2*i+1))) = m 0 - m (2*n) := by
+  calc
+    _ = ∑ i ∈ Finset.range n, (-m (2*(i+1)) - -m (2*i)) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      have lt := Finset.mem_range.mp hi
+      rw [h (2*i) (by omega), h (2*i+1) (by omega),
+          show 2*(i+1) = 2*i+1+1 by omega]
+      grind
+    _ = _ := by
+      rw [flux_line (fun i => -m (2*i)) n]
+      simp [sub_eq_add_neg, add_comm]
 
 end FluidMath

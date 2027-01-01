@@ -2,6 +2,7 @@ use fluid_data::flowbench::scale::{STRIDES, audit_at};
 fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
+        [flag] if flag == "--rays" => return rays(),
         [flag] if flag == "--strides" => return strides(),
         [flag] if flag == "--balance" => return balance(),
         [flag] if flag == "--blocks" => "blocks",
@@ -9,7 +10,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -165,6 +166,30 @@ fn strides() -> std::io::Result<()> {
             sign(d),
             sign(f),
             sign(b)
+        );
+    }
+    Ok(())
+}
+
+fn rays() -> std::io::Result<()> {
+    let rows = fluid_data::flowbench::rays::audit_at(std::path::Path::new("."))?;
+    println!("re,axis,component,band,n,pos,neg,unknown,float_unknown,robust,x,y,g_num");
+    for r in rows {
+        println!(
+            "{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            r.re,
+            ["A", "B", "C"][r.axis],
+            ["u", "v", "w"][r.component],
+            if r.far { "far" } else { "all" },
+            r.count,
+            r.positive,
+            r.negative,
+            r.count - r.positive - r.negative,
+            r.float_unknown,
+            r.robust,
+            r.at[0],
+            r.at[1],
+            r.numerator()
         );
     }
     Ok(())

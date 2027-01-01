@@ -10,3 +10,4 @@ import FluidMath
 #print axioms FluidMath.gap_remove_iff
 #print axioms FluidMath.momentum_effect
 #print axioms FluidMath.momentum_interaction_sum
+#print axioms FluidMath.cell_average_line
