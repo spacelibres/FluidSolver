@@ -258,4 +258,22 @@ theorem prismDistance_from_slice {α : Type*} [LinearOrder α] [Zero α]
     simp [prismDistance, not_lt.mpr hc, not_lt.mpr hs, max_eq_right hb,
       max_eq_right (h.trans hb)]
 
+/-- 复用中层代换。任意端盖层的 max 分支落在闭区间，
+    等价于两个上界，加上未被端盖满足时的下界。 -/
+theorem prism_inner_interval {α : Type*} [LinearOrder α] [Zero α]
+    (corner : α → α → α) (s c b l u : α) (hc : c ≤ 0) (hb : c ≤ b)
+    (hs : s ≤ 0) :
+    let y := prismDistance corner (prismDistance corner s c) b
+    (l ≤ y ∧ y ≤ u) ↔ b ≤ u ∧ s ≤ u ∧ (b < l → l ≤ s) := by
+  dsimp only
+  rw [prismDistance_from_slice corner s c b hc hb]
+  have flat : prismDistance corner s b = max s b := by
+    simp [prismDistance, not_lt.mpr hs]
+  rw [flat, le_max_iff, max_le_iff]
+  constructor
+  · rintro ⟨h, hsu, hbu⟩
+    exact ⟨hbu, hsu, fun hbl => h.resolve_right (not_le.mpr hbl)⟩
+  · rintro ⟨hbu, hsu, h⟩
+    exact ⟨(lt_or_ge b l).imp h id, hsu, hbu⟩
+
 end FluidMath

@@ -380,3 +380,35 @@ fn pressure_lines_and_sdf_axis_are_separate_checks() {
         );
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首份 X 前缀"]
+fn a_shared_section_does_not_establish_a_circular_cylinder() {
+    let rows = fluid_data::flowbench::columns::audit_at(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.."
+    )))
+    .unwrap();
+    assert_eq!(rows.len(), 4);
+    for (i, r) in rows.iter().enumerate() {
+        assert_eq!(
+            (r.d, r.midpoint),
+            (if i < 2 { 127 } else { 128 }, i % 2 != 0)
+        );
+        assert!(r.radius_lo > r.radius_hi);
+        assert_eq!((r.impossible_cap, r.above), (0, 0));
+        assert_eq!(r.below, [16224, 16264, 16384, 16384][i]);
+        if r.d == 127 {
+            assert_eq!((r.rejected, r.first, r.max_at), (0, None, 1720));
+            if !r.midpoint {
+                assert_eq!(
+                    (r.radius_lo, r.radius_hi),
+                    (17873660710869039, 17852131420034653)
+                );
+                assert_eq!((r.lo_at, r.hi_at), (5289, 4286));
+            }
+        } else {
+            assert_eq!((r.rejected, r.first), (16384, Some(0)));
+        }
+    }
+}

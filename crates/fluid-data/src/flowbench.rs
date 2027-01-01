@@ -5,6 +5,7 @@ use flate2::read::DeflateDecoder;
 use sha2::{Digest, Sha256};
 use std::io::{self, Cursor, Read};
 
+pub mod columns;
 mod ordering;
 pub mod rays;
 pub mod scale;
@@ -124,16 +125,20 @@ struct Prefixes {
     coverage: Coverage,
 }
 impl Prefixes {
+    fn input(root: &std::path::Path, coverage: Coverage) -> io::Result<Decoder> {
+        open_prefix(
+            root,
+            "x",
+            2,
+            67_108_864,
+            "aa6b5d1c0894607606f5249538c004ec78ad25d630ded148cbb346edb9efded9",
+            coverage,
+        )
+    }
+
     fn open(root: &std::path::Path, coverage: Coverage) -> io::Result<Self> {
         Ok(Self {
-            x: open_prefix(
-                root,
-                "x",
-                2,
-                67_108_864,
-                "aa6b5d1c0894607606f5249538c004ec78ad25d630ded148cbb346edb9efded9",
-                coverage,
-            )?,
+            x: Self::input(root, coverage)?,
             y: open_prefix(
                 root,
                 "y",

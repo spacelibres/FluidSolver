@@ -196,3 +196,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `prismDistance_from_slice` 在带零的线性序上形式化如下代换。侧距为 s，中间层与待查层的端盖距离分别为 c、b。若 c ≤ 0 且 c ≤ b，则先以中间层距离替代 s 再求待查层距离不改变结果。两距离均正时允许使用任意角部函数，其余取较大值。未证明欧氏距离公式、近似截面值或采样位置。[首组实测](FLOWBENCH_LAYOUT.md)另验区间相容性。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`，[公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext。等级 M2。
+
+## 拉伸体端盖约束的逆向检验
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `prism_inner_interval` 复用 `prismDistance_from_slice`。在非正侧距分支、c≤0 且 c≤b 时，代换所得距离落在 [l,u]，当且仅当 b≤u、s≤u 且 b<l 时 s≥l。只对该分支给出闭区间判据，不涉及外部平方分支、浮点表示或实际几何。[整列复核](FLOWBENCH_COLUMNS.md)另在 Rust 检查交集与回代。
+
+2027-01-02 通过 `lake --wfail build` 及 `lake env lean FluidMath/FieldScaleChecks.lean`，[公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext。等级 M2。

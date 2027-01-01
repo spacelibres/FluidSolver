@@ -3,6 +3,7 @@ fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
         [flag] if flag == "--rays" || flag == "--overwrite" => return rays(flag == "--overwrite"),
+        [flag] if flag == "--columns" => return columns(),
         [flag] if flag == "--layout" => return layout(),
         [flag] if flag == "--fill" => return fill(),
         [flag] if flag == "--support" => return support(),
@@ -13,7 +14,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --rays、--overwrite、--support、--fill、--layout、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--overwrite、--support、--fill、--layout、--columns、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -297,6 +298,33 @@ fn layout() -> std::io::Result<()> {
             r.cylinder_bad,
             r.boundary,
             r.cylinder_inside
+        );
+    }
+    Ok(())
+}
+
+fn columns() -> std::io::Result<()> {
+    use fluid_data::flowbench::columns::{Q, audit_at};
+    println!(
+        "d,midpoint,rejected,first,below,above,max_error,max_at,radius_lo,radius_hi,lo_at,hi_at,cap_bad,units"
+    );
+    for r in audit_at(std::path::Path::new("."))? {
+        let first = r.first.map_or(String::new(), |i| i.to_string());
+        println!(
+            "{},{},{},{first},{},{},{},{},{},{},{},{},{},{}",
+            r.d,
+            r.midpoint,
+            r.rejected,
+            r.below,
+            r.above,
+            r.max_error,
+            r.max_at,
+            r.radius_lo,
+            r.radius_hi,
+            r.lo_at,
+            r.hi_at,
+            r.impossible_cap,
+            2 * r.d * Q
         );
     }
     Ok(())
