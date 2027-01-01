@@ -91,7 +91,7 @@ dependencies = [
 
 [[package]]
 name = "fluid-cli"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "fluid-data",
  "serde",
@@ -100,16 +100,18 @@ dependencies = [
 
 [[package]]
 name = "fluid-core"
-version = "0.0.12"
+version = "0.0.13"
 
 [[package]]
 name = "fluid-data"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "base64",
  "crc32fast",
  "flate2",
+ "fluid-core",
  "hdf5-reader",
+ "num-bigint",
  "roxmltree",
  "sha2",
 ]
@@ -243,6 +245,16 @@ dependencies = [
  "portable-atomic",
  "portable-atomic-util",
  "rawpointer",
+]
+
+[[package]]
+name = "num-bigint"
+version = "0.4.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367"
+dependencies = [
+ "num-integer",
+ "num-traits",
 ]
 
 [[package]]

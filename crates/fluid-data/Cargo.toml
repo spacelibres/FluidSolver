@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+fluid-core = { path = "../fluid-core" }
+num-bigint = "0.4"
 base64 = "0.22.1"
 crc32fast = "1"
 roxmltree = "0.20.0"

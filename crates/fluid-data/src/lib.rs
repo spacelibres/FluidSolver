@@ -13,6 +13,7 @@ pub mod aneumo;
 pub mod cavity_fields;
 pub mod cavity_grid;
 pub mod flowbench;
+pub mod pressure_anchor;
 
 const PATH: &str = "datasets/openfoam/23178513/LDC_3D_lid_driven_cavity.h5";
 const FILE_BYTES: usize = 7_935_823;

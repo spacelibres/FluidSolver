@@ -2,7 +2,7 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.12` |
+| 项目版本 | `0.0.13` |
 | 基线日期 | 2027-01-01 |
 | 状态 | P1 已通过[构建与复现核查](../research/ENVIRONMENT.md)，P2 已验收 [D16 字段与网格](../research/D16_AUDIT.md)及[场诊断](../reports/D16_CAVITY.md)，完成 [D02](../research/D02_AUDIT.md) 与 [D01](../research/D01_AUDIT.md) 的首批诊断，物理核查未完成。[资源预算](../research/BUDGET.md)和[证明记录](../research/PROOFS.md)分别维护 |
 | 研究目标 | 从几何、边界条件和工况直接计算三维流场，确定可降低计算成本的数学结构及其适用边界 |
@@ -206,6 +206,8 @@ $$
 | T1 | 在有限维实内积空间中，若 $P$ 为子空间正交投影且 $\widehat U$ 属于该子空间，则 $\lVert U-\widehat U\rVert^2=\lVert U-PU\rVert^2+\lVert PU-\widehat U\rVert^2$ | 区分表示与系数预测误差。体积加权时投影和评价使用同一正权内积。真实场的投影只供离线诊断 |
 | T2 | 对具有所需连续二阶偏导的三维向量势，证明 $\nabla\cdot(\nabla\times\mathbf A)=0$，另证第 4.3 节制造解的边界性质 | 约束候选表示。散度为零不能推导出动量方程或任意边界条件成立 |
 | T3 | 对相容的离散散度矩阵 $D$ 与旋度矩阵 $K$，从选定网格的有向关联关系推导 $DK=0$，进而得到 $D(Ka)=0$ | 检验网格取向、边界处理和浮点残差。若仅假设 $DK=0$，结论只登记为条件命题 |
+
+P2 已完成[单锚压差的辅助证明与数值反例](../research/PROOFS.md)。仅用于核验压力参考与精确等价，未完成 T1–T3。
 
 P3 优先完成 T1 并校准制造解。T2、T3 随物理约束路线推进，分别记录连续与离散结论。证明所需库和定义可从 [Mathlib4](https://github.com/leanprover-community/mathlib4)、[正交投影](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Projection/Basic.html)、[矩阵运算](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Matrix/Mul.html)和 [Lean 浮点语义](https://lean-lang.org/doc/reference/latest/Basic-Types/Floating-Point-Numbers/)核对，实际采用版本以锁定记录为准。
 

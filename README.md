@@ -11,7 +11,7 @@ FluidSolver 研究如何从几何、边界条件和工况直接计算三维流�
 | [工作计划](docs/WORK_PLAN.md) | 研究范围、阶段任务、候选路线与验收标准 |
 | [当前进度](research/STATUS.md) · [下一步](research/NEXT.md) | 已验收成果、剩余条件与恢复入口 |
 | [本机环境](research/ENVIRONMENT.md) · [首轮预算](research/BUDGET.md) | 设备、工具链、资源上限与停机步骤 |
-| [Rust 核心](crates/fluid-core/src/lib.rs) · [证明记录](research/PROOFS.md) | 有向压差、共同平移恒等式及浮点反例 |
+| [Rust 核心](crates/fluid-core/src/lib.rs) · [证明记录](research/PROOFS.md) | 有向压差、单锚判定与共同平移的等价证明及浮点反例 |
 | [科研知识库](research/LITERATURE.md) | 公开题录、专题证据、近期预印本与适用边界 |
 | [工作计划审查](docs/PLAN_REVIEW.md) | 从文献证据到实验取舍，列出仍待验证的分歧 |
 | [启动数据验收单](research/STARTER_DATA.md) · [下载清单](research/manifests/STARTER_DATA.csv) | 本地样本、许可、字节范围、校验与适用边界 |
