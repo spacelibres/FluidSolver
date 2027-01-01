@@ -84,4 +84,22 @@ theorem gap_remove_iff {α ι : Type*} [CommRing α] [LinearOrder α] [IsStrictO
         ((xs.filter inner).map gap).sum := by
   rw [gap_partition inner gap xs, add_sub_assoc, neg_lt_iff_pos_add]
 
+/-- 共同权重下，压力差以 m 为中心。改用任意共同偏移 s 所产生的平方差增量。 -/
+theorem gauge_energy_shift {α ι : Type*} [CommRing α] (xs : List ι)
+    (w d : ι → α) (m s : α)
+    (h : (xs.map fun i => w i * (d i - m)).sum = 0) :
+    (xs.map fun i => w i * (d i - s)^2).sum =
+      (xs.map fun i => w i * (d i - m)^2).sum + (xs.map w).sum * (m - s)^2 := by
+  have aux (ys : List ι) :
+      (ys.map fun i => w i * (d i - s)^2).sum =
+        (ys.map fun i => w i * (d i - m)^2).sum + (ys.map w).sum * (m - s)^2 +
+          2 * (m - s) * (ys.map fun i => w i * (d i - m)).sum := by
+    induction ys with
+    | nil => simp
+    | cons i ys ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [ih]
+      grind
+  rw [aux, h, mul_zero, add_zero]
+
 end FluidMath

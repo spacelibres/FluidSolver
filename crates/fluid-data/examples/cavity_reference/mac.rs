@@ -2,6 +2,9 @@
 use super::{Sample, minima};
 use std::{io, path::Path};
 
+#[path = "mac/refinement.rs"]
+pub(super) mod refinement;
+
 type Index = [i32; 3];
 struct Field {
     n: i32,
@@ -22,7 +25,7 @@ impl Field {
             return Err(bad());
         }
         let n = i32::from_le_bytes(bytes[8..12].try_into().unwrap());
-        if !matches!(n, 8 | 16 | 32) || bytes.len() != 12 + 32 * (n as usize).pow(3) {
+        if !matches!(n, 8 | 16 | 32 | 48 | 64) || bytes.len() != 12 + 32 * (n as usize).pow(3) {
             return Err(bad());
         }
         let mut cells = Vec::new();
@@ -145,11 +148,15 @@ impl Field {
     }
 }
 
-pub(super) fn read(path: &Path) -> io::Result<()> {
-    if path.metadata()?.len() > 12 + 32 * 32u64.pow(3) {
+fn load(path: &Path) -> io::Result<Field> {
+    if path.metadata()?.len() > 12 + 32 * 64u64.pow(3) {
         return Err(bad());
     }
-    let f = Field::parse(&std::fs::read(path)?)?;
+    Field::parse(&std::fs::read(path)?)
+}
+
+pub(super) fn read(path: &Path) -> io::Result<()> {
+    let f = load(path)?;
     let [div, mom, net, mean] = f.verify()?;
     let n = f.n;
     let dp = f.pressure(3 * n / 4) - f.pressure(n / 4);

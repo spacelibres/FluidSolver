@@ -78,7 +78,15 @@ fn main() -> io::Result<()> {
     match args.as_slice() {
         [] => {}
         [mode, path] if mode == "--mac" => return mac::read(path.as_ref()),
-        _ => return Err(Error::other("只接受 --mac 文件或无参数")),
+        [mode, path] if mode == "--match" => return mac::refinement::paired(path.as_ref()),
+        [mode, dirs @ ..] if mode == "--refine" && dirs.len() == 5 => {
+            return mac::refinement::series(dirs);
+        }
+        _ => {
+            return Err(Error::other(
+                "只接受 --mac 文件、--match 文件、--refine 五个网格目录或无参数",
+            ));
+        }
     }
     let file = D16::open()?;
     let mut rows = Vec::new();

@@ -6,9 +6,9 @@ fn zero_motion_and_boundary_failure() {
         g.advance(0.).unwrap();
     }
     let r = g.residual(0.).unwrap();
-    assert!(r.passes() && r.energy == 0.);
+    assert!(r.passes(1e-7) && r.energy == 0.);
     let r = g.residual(1.).unwrap();
-    assert!(!r.passes() && (r.mom - 1.28).abs() < 1e-14);
+    assert!(!r.passes(1e-7) && (r.mom - 1.28).abs() < 1e-14);
     assert!(g.advance(f64::NAN).is_err());
     assert!(Grid::new(7).is_err());
 }
@@ -85,9 +85,9 @@ fn layout_and_stop_thresholds() {
         mean: 1e-12,
         ..Default::default()
     };
-    assert!(r.passes());
+    assert!(r.passes(1e-7));
     r.mom = r.mom.next_up();
-    assert!(!r.passes());
+    assert!(!r.passes(1e-7));
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn coarse_cavity_from_rest_reaches_steady_thresholds() {
         grid.advance(1.).unwrap();
         if step % CHECK == 0 {
             let r = grid.residual(1.).unwrap();
-            consecutive = if r.passes() { consecutive + 1 } else { 0 };
+            consecutive = if r.passes(1e-7) { consecutive + 1 } else { 0 };
             if consecutive == 3 {
                 assert!((r.energy - 0.01564009).abs() < 1e-7);
                 assert!((r.speed - 0.54624267).abs() < 1e-6);
@@ -107,4 +107,30 @@ fn coarse_cavity_from_rest_reaches_steady_thresholds() {
         }
     }
     panic!("粗网格未满足连续三次稳态检查")
+}
+
+#[test]
+fn two_thresholds_are_independent_and_one_shot() {
+    assert_eq!([8, 16, 32, 48, 64].map(lambda), [0.2, 0.2, 0.2, 0.15, 0.15]);
+    let mut stops = Stops::default();
+    let mut r = Residual {
+        mom: 1e-9,
+        div: 1e-9,
+        ..Default::default()
+    };
+    assert_eq!(stops.observe(&r), [false, false]);
+    r.mom = 1e-7;
+    assert_eq!(stops.observe(&r), [false, false]);
+    r.mom = 1e-9;
+    assert_eq!(stops.observe(&r), [true, false]);
+    r.net = 1e-10;
+    assert_eq!(stops.observe(&r), [false, false]);
+    r.net = 0.;
+    for expected in [false, false, true, false] {
+        assert_eq!(stops.observe(&r), [false, expected]);
+    }
+    let mut both = Stops::default();
+    for fire in [false, false, true, false] {
+        assert_eq!(both.observe(&r), [fire; 2]);
+    }
 }

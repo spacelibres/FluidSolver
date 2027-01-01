@@ -6,7 +6,9 @@ use std::{
 };
 
 type Velocity = [f64; 3];
-const LAMBDA: f64 = 0.20;
+fn lambda(n: usize) -> f64 {
+    if n <= 32 { 0.20 } else { 0.15 }
+}
 const DAMPING: f64 = 0.25;
 const LIMIT: usize = 60_000;
 const CHECK: usize = 50;
@@ -54,8 +56,8 @@ fn momentum<const J: usize>(
 
 impl Grid {
     fn new(n: usize) -> io::Result<Self> {
-        if !matches!(n, 8 | 16 | 32) {
-            return Err(error("网格限 8、16、32"));
+        if !matches!(n, 8 | 16 | 32 | 48 | 64) {
+            return Err(error("网格限 8、16、32、48、64"));
         }
         let s = n + 2;
         let len = s * s * s;
@@ -99,6 +101,7 @@ impl Grid {
         let n = self.n;
         let s = self.step;
         let visc = n as f64 / 100.;
+        let dt = lambda(n);
         let u = &self.u;
         let q = &self.q;
         for z in 1..=n {
@@ -108,17 +111,17 @@ impl Grid {
                     let i = base + x;
                     self.next[i] = [
                         if x < n {
-                            u[i][0] + LAMBDA * momentum::<0>(u, q, i, s, visc)
+                            u[i][0] + dt * momentum::<0>(u, q, i, s, visc)
                         } else {
                             0.
                         },
                         if y < n {
-                            u[i][1] + LAMBDA * momentum::<1>(u, q, i, s, visc)
+                            u[i][1] + dt * momentum::<1>(u, q, i, s, visc)
                         } else {
                             0.
                         },
                         if z < n {
-                            u[i][2] + LAMBDA * momentum::<2>(u, q, i, s, visc)
+                            u[i][2] + dt * momentum::<2>(u, q, i, s, visc)
                         } else {
                             0.
                         },
@@ -137,7 +140,7 @@ impl Grid {
                         return Err(error("速度失稳"));
                     }
                     let div = divergence(&self.u, i, s);
-                    self.p[i] -= LAMBDA * div;
+                    self.p[i] -= dt * div;
                     self.q[i] = self.p[i] - DAMPING * div;
                     sum += self.p[i];
                 }
@@ -227,8 +230,30 @@ struct Residual {
     energy: f64,
 }
 impl Residual {
-    fn passes(&self) -> bool {
-        self.div <= 1e-7 && self.mom <= 1e-7 && self.net.abs() <= 1e-12 && self.mean.abs() <= 1e-12
+    fn passes(&self, tol: f64) -> bool {
+        self.div <= tol && self.mom <= tol && self.net.abs() <= 1e-12 && self.mean.abs() <= 1e-12
+    }
+}
+
+#[derive(Default)]
+struct Stops {
+    counts: [usize; 2],
+}
+impl Stops {
+    // 在同一条轨迹独立计数，即便两项同一步达标也仅各保存一次。
+    fn observe(&mut self, r: &Residual) -> [bool; 2] {
+        std::array::from_fn(|j| {
+            let count = &mut self.counts[j];
+            if *count == 3 {
+                return false;
+            }
+            *count = if r.passes([1e-7, 1e-9][j]) {
+                *count + 1
+            } else {
+                0
+            };
+            *count == 3
+        })
     }
 }
 
@@ -239,11 +264,17 @@ fn main() -> io::Result<()> {
         .and_then(|s| s.to_str()?.parse().ok())
         .ok_or_else(|| error("需要网格大小"))?;
     let file = args.next().ok_or_else(|| error("需要新的终态路径"))?;
-    if args.next().is_some() || std::path::Path::new(&file).exists() {
+    let tight = args.next().map(std::path::PathBuf::from);
+    if args.next().is_some()
+        || std::path::Path::new(&file).exists()
+        || tight
+            .as_ref()
+            .is_some_and(|p| p.exists() || p.as_os_str() == file)
+    {
         return Err(error("参数多余或输出已存在"));
     }
     let mut grid = Grid::new(n)?;
-    let mut consecutive = 0;
+    let mut stops = Stops::default();
     println!("step,div_max,momentum_max,net_flux,mean_pressure,max_face_speed_component,energy");
     for step in 1..=LIMIT {
         grid.advance(1.)?;
@@ -255,9 +286,15 @@ fn main() -> io::Result<()> {
             "{step},{},{},{},{},{},{}",
             r.div, r.mom, r.net, r.mean, r.speed, r.energy
         );
-        consecutive = if r.passes() { consecutive + 1 } else { 0 };
-        if consecutive == 3 {
-            return grid.save(BufWriter::new(File::create_new(&file)?));
+        let [first, second] = stops.observe(&r);
+        if first {
+            grid.save(BufWriter::new(File::create_new(&file)?))?;
+            if tight.is_none() {
+                return Ok(());
+            }
+        }
+        if second && let Some(path) = &tight {
+            return grid.save(BufWriter::new(File::create_new(path)?));
         }
     }
     Err(error("步数上限，未达标"))

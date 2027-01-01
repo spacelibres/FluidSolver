@@ -120,3 +120,11 @@
 [FaceFlux](../proofs/FluidMath/FaceFlux.lean) 的 `flux_line` 用归纳消去一条线上的共享内面。`closed_flux` 复用它，对有限条两端通量相同的线求和得到零。三维规则网格的三个方向可用带方向的线索引合并。命题只涉及加法交换群上的精确有向通量。`corrected_gradient` 复用 `pressureDifference_add_right`，证明两侧散度修正相同时，去共同均值及共同修正不改变面压差。
 
 2027-01-02 运行 `lake --wfail build` 和 `lake env lean FluidMath/FaceFluxChecks.lean`。[公理核对](../proofs/FluidMath/FaceFluxChecks.lean)前两项仅列 propext、Classical.choice、Quot.sound，第三项仅列 propext。等级 M2。未证明浮点守恒或迭代稳定性。[校准检查](MAC_CAVITY.md)保留单个面速度扰动，全域抵消仍伴随非零局部散度。
+
+## 面通量合并与带权压力零点
+
+[FaceFlux](../proofs/FluidMath/FaceFlux.lean) 的 `bundled_flux` 对截面中任意有限条等长线复用 `flux_line`，把各线逐格有向体积流率差的总和化为两端流率和之差。取四条线、每条两格，按三个方向相加就是八格合并的守恒关系。细面面积是粗面的四分之一，粗格体积是细格的八倍，因此面速度取四个细面均值时，粗格散度为八个细格散度的均值。形式化部分止于体积流率求和，面积体积换算及下标映射由[单面扰动与实测](CAVITY_REFINEMENT.md)核对。
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `gauge_energy_shift` 用加权中心化条件推广此前等权分解。若压力差减去 m 后的加权和为零，改用 s 会使加权平方差增加权重和乘 (m−s)²。实数、正总体积下，m 因此是唯一最小点。等式对精确交换环证明，最小性为实数上的推论。不能据此在单独区域各自重置压力基准。
+
+2027-01-02 执行 `lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean`，两条新增定理的[公理核查](../proofs/FluidMath/FaceFluxChecks.lean)均只列 propext、Classical.choice、Quot.sound。等级 M2。

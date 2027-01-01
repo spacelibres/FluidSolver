@@ -16,6 +16,13 @@ theorem flux_line (f : ℕ → α) (n : ℕ) :
   | zero => simp
   | succ n ih => rw [Finset.sum_range_succ, ih, add_comm, sub_add_sub_cancel]
 
+/-- 一个方向上将细面体积流率按截面求和。内部共享面抵消，剩下两侧粗面之差。 -/
+theorem bundled_flux {ι : Type*} (lines : Finset ι) (f : ι → ℕ → α) (n : ℕ) :
+    (∑ i ∈ lines, ∑ j ∈ Finset.range n, (f i (j+1) - f i j)) =
+      (∑ i ∈ lines, f i n) - ∑ i ∈ lines, f i 0 := by
+  simp only [flux_line]
+  rw [Finset.sum_sub_distrib]
+
 /-- 各方向网格线可合并为同一有限指标集，边界净通量为零不要求每个单元满足连续性。 -/
 theorem closed_flux {ι : Type*} (lines : Finset ι) (f : ι → ℕ → α) (n : ℕ)
     (closed : ∀ i ∈ lines, f i n = f i 0) :
