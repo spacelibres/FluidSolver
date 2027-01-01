@@ -160,3 +160,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `cell_average_line` 复用 [FaceFlux](../proofs/FluidMath/FaceFlux.lean) 的 `flux_line`。在交换环上，若 2n 个单元均满足 2yᵢ = mᵢ + mᵢ₊₁，将两项之差写成负偶数面均值的前向差，就得到 m₀ − m₂ₙ。适用于 n = 0。无需假设面均值单调、速度光滑或物理模型稳态。不能反推三维节点兼容性。
 
 [端面核查](FLOWBENCH_RAYS.md)取 n = 64。首次构建未导入 ring 策略，改用现有 grind。2027-01-02 通过 `lake --wfail build`，`lake env lean FluidMath/FieldScaleChecks.lean` 仅列 propext、Classical.choice、Quot.sound。等级 M2。整数分桶、误差敏感性和实际采样语义均不在本命题内。
+
+## 几何最近距离的剪枝
+
+[Coverage](../proofs/FluidMath/Coverage.lean) 的 `nearest_of_pruned` 复用 `extendChecks`。对任意预序，已检查集合中存在最小代价候选。对每个未检查元素，如果最终候选不差于剪枝时的候选，后者不超过当时的下界，且下界不超过该元素的实际代价，则最终候选在全集仍取最小代价。允许并列，不能据此唯一识别最近三角形。
+
+用于 [D01 外壁](ANEUMO_REGISTRATION.md)时，代价是向下取整的点到闭三角形距离平方。整数盒距离平方作下界，候选更新只取较小代价。该对应关系由实现、合成测试及抽点穷举检查。定理没有形式化三角形投影、树的构造或坐标误差。2027-01-02 通过 `lake --wfail build` 及 `lake env lean FluidMath/CoverageChecks.lean`，[公理核查](../proofs/FluidMath/CoverageChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。

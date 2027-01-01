@@ -6,6 +6,7 @@ use std::{
     io,
     path::Path,
 };
+pub mod registration;
 type Key = [i64; 3];
 const PINS: [(usize, &str, &str); 3] = [
     (
@@ -112,7 +113,7 @@ pub struct Overlap {
     pub same_order: bool,
 }
 
-pub fn audit_at(root: &Path) -> io::Result<[Overlap; 3]> {
+fn load(root: &Path) -> io::Result<Vec<Surface>> {
     let mut surfaces = Vec::new();
     for (i, (length, sha, content)) in PINS.into_iter().enumerate() {
         let id = i + 1;
@@ -123,6 +124,11 @@ pub fn audit_at(root: &Path) -> io::Result<[Overlap; 3]> {
         }
         surfaces.push(parse(&raw)?);
     }
+    Ok(surfaces)
+}
+
+pub fn audit_at(root: &Path) -> io::Result<[Overlap; 3]> {
+    let surfaces = load(root)?;
     Ok([[1, 2], [1, 3], [2, 3]].map(|pair| {
         let [a, b] = pair.map(|i| &surfaces[i - 1]);
         Overlap {

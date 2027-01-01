@@ -38,4 +38,17 @@ theorem allZeroBounds_iff_coverage {ι : Type*} (seen : ι → Prop) :
     simp [hi] at bound
   · exact fun h _ checked i => checked i (h i)
 
+/-- 允许分支检查过程中候选不断改进。被剪去的每个元素都有剪枝时的
+候选值和包围盒下界，最终候选不比当时的候选差。距离也可取向下取整后的值。 -/
+theorem nearest_of_pruned {ι α : Type*} [Preorder α]
+    (seen : ι → Prop) (cost : ι → α) (best : ι)
+    (sample : seen best ∧ ∀ i, seen i → cost best ≤ cost i)
+    (pruned : ∀ i, ¬ seen i → ∃ old lower : α,
+      cost best ≤ old ∧ old ≤ lower ∧ lower ≤ cost i) :
+    seen best ∧ ∀ i, cost best ≤ cost i := by
+  refine ⟨sample.1, (extendChecks seen (fun i => cost best ≤ cost i) sample.2).mpr ?_⟩
+  intro i hi
+  obtain ⟨_, _, h₁, h₂, h₃⟩ := pruned i hi
+  exact le_trans (le_trans h₁ h₂) h₃
+
 end FluidMath

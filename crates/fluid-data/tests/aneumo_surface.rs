@@ -17,3 +17,29 @@ fn discovery_surfaces_share_geometry() {
         assert!(r.same_order);
     }
 }
+
+#[test]
+#[ignore = "需要 D01 三份 STL 及对应 VTK 发现区段"]
+fn cross_registration_does_not_identify_individual_points() {
+    let rows = fluid_data::aneumo::surface::registration::audit_at(Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.."
+    )))
+    .unwrap();
+    assert_eq!(rows.len(), 9);
+    let mut comparisons = 0;
+    for (a, b, s) in &rows {
+        let own = &rows[4 * (*a - 1)].2;
+        assert_eq!(s.n, [9399, 8867, 8962][a - 1]);
+        assert_eq!(s.checked, [11, 10, 10][a - 1]);
+        assert!(s.control_min.iter().all(|&l| l > s.quantiles[2].hi));
+        if a != b {
+            comparisons += 1;
+            assert!(own.rms.hi < s.rms.lo && own.trimmed.hi < s.trimmed.lo);
+            assert!(s.own_closer > 0 && s.other_closer > 0);
+            assert!(2 * (s.own_closer + s.other_closer) < s.n);
+        }
+    }
+    assert_eq!(comparisons, 6);
+    assert_eq!((rows[5].2.own_closer, rows[5].2.other_closer), (2971, 978));
+}

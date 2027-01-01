@@ -3,6 +3,7 @@ import FluidMath
 
 open FluidMath
 #print axioms FluidMath.extendChecks
+#print axioms FluidMath.nearest_of_pruned
 #print axioms FluidMath.sampledPeak_iff_unseen
 #print axioms FluidMath.allZeroBounds_iff_coverage
 #print axioms FluidMath.pressureDifference_order_iff_all
