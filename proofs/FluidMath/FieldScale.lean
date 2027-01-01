@@ -131,4 +131,31 @@ theorem profile_rotate {α : Type*} [CommRing α] (u v w a b c : α) :
     (v-b)^2 + (-u - -a)^2 + (w-c)^2 = (u-a)^2 + (v-b)^2 + (w-c)^2 := by
   grind
 
+/-- 评分时把参考压力加 c，压差及其中心一起减 c，中心化条件和加权平方和保持。 -/
+theorem score_reference_shift {α ι : Type*} [CommRing α] (xs : List ι)
+    (w d : ι → α) (m c : α) (h : (xs.map fun i => w i * (d i - m)).sum = 0) :
+    (xs.map fun i => w i * ((d i - c) - (m - c))).sum = 0 ∧
+    (xs.map fun i => w i * ((d i - c) - (m - c))^2).sum =
+      (xs.map fun i => w i * (d i - m)^2).sum := by
+  have point (i : ι) : (d i - c) - (m - c) = d i - m := by
+    simpa only [pressureDifference, sub_eq_add_neg] using
+      pressureDifference_add_right (d i) m (-c)
+  simp only [point, h, and_self]
+
+/-- 总权相等不保证能量相等。偏差由权重差与局部偏离共同决定。 -/
+theorem weight_gap_centered {α ι : Type*} [CommRing α] (xs : List ι)
+    (w v e : ι → α) (m : α) (h : (xs.map w).sum = (xs.map v).sum) :
+    (xs.map fun i => w i * e i).sum - (xs.map fun i => v i * e i).sum =
+      (xs.map fun i => (w i - v i) * (e i - m)).sum := by
+  have aux (ys : List ι) :
+      (ys.map fun i => w i * e i).sum - (ys.map fun i => v i * e i).sum =
+        (ys.map fun i => (w i - v i) * (e i - m)).sum +
+          ((ys.map w).sum - (ys.map v).sum) * m := by
+    induction ys with
+    | nil => simp
+    | cons i ys ih =>
+      simp only [List.map_cons, List.sum_cons]
+      grind
+  rw [aux, h, sub_self, zero_mul, add_zero]
+
 end FluidMath

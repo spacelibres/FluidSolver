@@ -1,4 +1,4 @@
-//! Windows 进程边界。句柄只在单线程协调进程内短暂可继承。
+//! Windows 进程边界。创建子进程时协调方单线程，收取线程在创建后启动并在下一次启动前结束。
 //! 仅创建本轮临时容器配置，不接受命令行提供的路径、身份或 ACL。
 use std::{
     ffi::OsStr,
@@ -264,10 +264,10 @@ pub struct Reply {
     pub cpu_100ns: i64,
 }
 
-fn bounded(pipe: io::PipeReader) -> io::Result<Vec<u8>> {
+fn bounded(pipe: io::PipeReader, limit: usize) -> io::Result<Vec<u8>> {
     let mut buf = Vec::new();
-    pipe.take(129).read_to_end(&mut buf)?;
-    require(buf.len() <= 128, "output exceeded limit")?;
+    pipe.take(limit as u64 + 1).read_to_end(&mut buf)?;
+    require(buf.len() <= limit, "output exceeded limit")?;
     Ok(buf)
 }
 
@@ -357,6 +357,13 @@ pub fn run(
     let thread = unsafe { OwnedHandle::from_raw_handle(pi.hThread) };
     let proc = process.as_raw_handle();
     Token::open(proc)?.verify(role)?;
+    // 只有固定流场程序需要大输出。及时排空管道，超长时关读端并拒收。
+    let cap = if (name, arg) == ("mac.exe", "--stream-48") {
+        12 + 48 * 48 * 48 * 32
+    } else {
+        128
+    };
+    let reader = std::thread::Builder::new().spawn(move || bounded(out, cap))?;
     let mut assigned = 0;
     let mut code = 0;
     let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
@@ -425,8 +432,10 @@ pub fn run(
     Ok(Reply {
         code,
         timed_out,
-        bytes: bounded(out)?,
-        error: bounded(err)?,
+        bytes: reader
+            .join()
+            .map_err(|_| io::Error::other("output reader"))??,
+        error: bounded(err, 128)?,
         peak: limits.PeakProcessMemoryUsed,
         cpu_100ns: times.TotalUserTime + times.TotalKernelTime,
     })

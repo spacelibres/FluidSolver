@@ -8,3 +8,5 @@ import FluidMath
 #print axioms FluidMath.pressure_partition
 #print axioms FluidMath.profile_magnitude_ne
 #print axioms FluidMath.profile_rotate
+#print axioms FluidMath.score_reference_shift
+#print axioms FluidMath.weight_gap_centered

@@ -140,3 +140,11 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `profile_rotate` 在交换环上证明同时旋转两组速度不改变差向量的平方范数。`profile_magnitude_ne` 在有序环上复用 `enclosure_add`、`enclosure_sub` 与 `enclosure_excludes_zero`。若两值与名义值的偏差各有上界，且两半径之和分别小于名义和与名义差的绝对值，实际值就不可能同号相等或反号相等。
 
 [逐点核对](CAVITY_SPECTRAL.md)在 Rust 里用区间和差之积的符号再区分谁大谁小。证明没有验证表格转录、牛顿插值程序或浮点区间实现。2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean`。[公理核查](../proofs/FluidMath/FaceFluxChecks.lean)两条定理只列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 评分中的参考平移与权重变化
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `score_reference_shift` 复用 `pressureDifference_add_right`。对给定权重，若压差 d 减 m 后的加权和为零，则把参考压力加 c、中心改为 m−c，中心化条件与加权平方和保持。实数上总权为正时这个中心即新的加权平均。
+
+`weight_gap_centered` 说明若两组权重总和相等，两组加权和之差等于逐点权重差乘以相对任意共同基准的局部偏离再求和。应用于[流场演练](FIELD_ISOLATION.md)时，先将各组权重分别归一，局部量取速度模平方。这一等式不保证更换权重无影响。精确证明不涵盖浮点舍入、网格读取、Windows 进程或参考场质量。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean`。[公理检查](../proofs/FluidMath/FaceFluxChecks.lean)前者列 propext、Quot.sound，后者另列 Classical.choice。等级 M2。

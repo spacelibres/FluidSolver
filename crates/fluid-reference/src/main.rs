@@ -257,7 +257,26 @@ impl Stops {
     }
 }
 
+// 固定校准路径，无文件输入。仅在严格停机后向受限管道发送整份原生场。
+fn stream_48() -> io::Result<()> {
+    let mut grid = Grid::new(48)?;
+    let mut stops = Stops::default();
+    for step in 1..=LIMIT {
+        grid.advance(1.)?;
+        if step % CHECK == 0 && stops.observe(&grid.residual(1.)?)[1] {
+            return grid.save(BufWriter::new(io::stdout().lock()));
+        }
+    }
+    Err(error("步数上限，未达标"))
+}
+
 fn main() -> io::Result<()> {
+    if std::env::args_os()
+        .skip(1)
+        .eq([std::ffi::OsStr::new("--stream-48")])
+    {
+        return stream_48();
+    }
     let mut args = std::env::args_os().skip(1);
     let n = args
         .next()
