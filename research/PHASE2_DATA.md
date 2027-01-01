@@ -89,7 +89,7 @@ D17 公开说明给出驱动面 x=0，速度沿 +y。D16 到 D17 的候选坐标
 |---|---|---|
 | [D19 粗糙通道](https://zenodo.org/records/24707624) | 补充包及说明，含周期粗糙面、阻力矩阵与网格收敛资料 | 先核方向、归一化、驱动力和周期定义，再与 D03 比较 |
 | [D20 平板间 Poiseuille 流](https://zenodo.org/records/20009661) | 实读 canonical_results.csv 的 72 行。D3Q15、19、27 三种格子，BGK、TRT、MRT 和 MRT-eq 四组，N=32、48、64、96、128、192。Ma≈0.05、Re=100 | MRT-eq 是对照。周期方向和半格反弹壁面不同于圆管，原表误差尚未复算 |
-| [D21 ASiMoV-CCS](https://zenodo.org/records/14357034) | 核查目录与说明。Re=100、1000 的方腔多网格中心线和探针，另含 Re=1600 的 Taylor–Green 涡资料 | 先核维度、采样和边界，中心线不能代替体积分 |
+| [D21 ASiMoV-CCS](https://zenodo.org/records/14357034) | 核查目录与说明。Re=100、1000 的方腔多网格中心线和探针，另含 Re=1600 的 Taylor–Green 涡资料 | [六份配置均为二维方腔](CAVITY_REFERENCE.md)，采样和边界待核，中心线不能代替体积分 |
 | [D22 Ground-Wing](https://huggingface.co/datasets/andreacenzato/Ground-Wing) | 固定 f47db91，取 run_0185_3030 的 STL、VTP、VTU 和四份说明或索引。VTU 头为 29,863,952 点、28,358,077 单元。数据卡给出不可压 Realizable k-ε RANS，入口 50 m/s | 尚未扫描全部数值。区分平均压强系数、无量纲平均速度和有量纲变量，单例不能验证几何泛化 |
 | [D23 ONERA M6 论文](https://doi.org/10.2514/1.J063545) · [数据](https://zenodo.org/records/17104981) | SU2 的 Spalart–Allmaras 稳态 RANS，Ma=0.70–0.84，攻角 0–5°。NPY 头为 (70,149700,9)，说明中的 130816 对应另一机翼 BSCW | 仅表面。逐例参数与节点排列待核，不能替代三维体场 |
 | [D24 高速边界层论文](https://doi.org/10.1007/s00162-022-00623-0) · [数据](https://zenodo.org/records/12810196) | 仅取 M2.zip，核对三组 cf_fav 和 meanfields.profs 文件 | 区分 Favre 与 Reynolds 平均量，未取 M5，零压梯度不代表激波干扰 |

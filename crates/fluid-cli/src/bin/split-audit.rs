@@ -24,7 +24,7 @@ const PINS: [(&str, &str); 4] = [
     ),
     (
         "SPLITS.jsonl",
-        "1064473aa17ff2a6f8582043473a56b5eaeee7736fa05c9d31e916c8cbdadcfe",
+        "136416078ab1e9ef487f6133df50f1e40c9d6ae1d6199b3c7b7ed9ddbf683757",
     ),
 ];
 type Checked<T> = Result<T, String>;
@@ -264,7 +264,7 @@ mod tests {
         pinned(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).unwrap()
     }
     #[test]
-    fn known_groups_preserve_all_three_overlap_warnings() {
+    fn known_groups_exclude_two_dimensional_asimov_from_cube_family() {
         let t = tables();
         let files = parse(&t).unwrap();
         assert_eq!(files.len(), 53);
@@ -273,7 +273,6 @@ mod tests {
         assert_eq!(
             overlaps(&g),
             BTreeSet::from([
-                ("cavity-coupled", "asimov"),
                 ("cavity-coupled", "cavity-li"),
                 ("rotation-2d", "circle-2d")
             ])

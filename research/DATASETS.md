@@ -13,7 +13,7 @@
 | D18 [Hasler 与 Obrist，Tomo-PIV](https://zenodo.org/records/1163562) | 小型主动脉根部模型的实验速度与几何 | 非定常、含缺测、无压力，仅供观测专项 |
 | D19 [Azam 等，粗糙通道 Stokes 流](https://zenodo.org/records/24707624) | 数值补充包 | 低惯性阻力与各向异性校准候选 |
 | D20 [Pavlov，Poiseuille 对照矩阵](https://zenodo.org/records/20009661) | 72 条汇总记录及配套文件 | 格子 Boltzmann 壁面与分辨率对照，区别于 D15 圆管 |
-| D21 [Bartholomew 等，ASiMoV-CCS](https://zenodo.org/records/14357034) | 方腔中心线、探针与 Taylor–Green 涡资料 | 剖面与时变校准，不充作三维稳态全场 |
+| D21 [Bartholomew 等，ASiMoV-CCS](https://zenodo.org/records/14357034) | [二维方腔配置](CAVITY_REFERENCE.md)、中心线、探针与 Taylor–Green 涡资料 | 剖面与时变校准，不充作三维稳态全场 |
 | D22 [Cenzato 等，Ground-Wing](https://huggingface.co/datasets/andreacenzato/Ground-Wing) | 单个近地机翼工况的几何、表面与体网格文件 | 不可压 RANS，限大网格与外流专项 |
 | D23 [Immordino，ONERA M6](https://zenodo.org/records/17104981) | M6 表面包与说明 | 跨声速表面分析，不能计算体场误差 |
 | D24 [Ceci，超声速零压梯度边界层](https://zenodo.org/records/12810196) | M2 包 | 统计剖面，不能替代激波工况 |
