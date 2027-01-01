@@ -6,3 +6,5 @@ import FluidMath
 #print axioms FluidMath.bundled_flux
 #print axioms FluidMath.gauge_energy_shift
 #print axioms FluidMath.pressure_partition
+#print axioms FluidMath.profile_magnitude_ne
+#print axioms FluidMath.profile_rotate

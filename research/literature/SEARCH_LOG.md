@@ -64,3 +64,7 @@ Crossref 产生 356 条唯一 DOI，arXiv 产生 495 条唯一基础编号。共
 ## 2027-01-02 公开程序与数值表区分
 
 按[方腔检索](CAVITY_SEARCH.md)的线索下载并核对 [Palabos 附件](PALABOS_CAVITY.md)。另列[六项摘要](PALABOS_2027-01-02.csv)，分别对应两个接口响应、两层压缩包和两个成员。核查 GPU 方腔目录、普通示例回归量和原论文图 6 的参考来源。软件材料不计入独立流场或新的发现实验。
+
+## 2027-01-02 从谱方法论文追查转录表
+
+按论文标题、Albensoeder、Kuhlmann、3D、Re=1000、centerline 和 benchmark 交叉检索。[PICT 验证页](https://tum-pbs.github.io/PICT-web/background/validation/)指向同一谱方法论文。查阅主仓库与文档库目录，表值嵌于测试文件。以固定提交重取原始文件，对照 Git blob 和大小，保留[本地文件清单](PICT_2027-01-02.csv)。目录请求当次使用 HEAD，清单链接改为当次响应给出的树标识。资料位于 `tmp/p2/spectral/`，软件仓库的 [Apache 2.0 许可](https://github.com/tum-pbs/PICT/blob/a0f183814f40b5093dfce037698738863e7854e4/LICENSE)不用于推断原论文许可。没有复制第三方代码到项目或执行 Python。表 5、6 的立方体非周期列用于[外部逐点核查](../CAVITY_SPECTRAL.md)。原始期刊表与逐点参考误差仍需直接核对。

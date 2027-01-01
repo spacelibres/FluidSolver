@@ -134,3 +134,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `pressure_partition` 将 `gauge_energy_shift` 分别用于两列带权数据。给定各自的加权中心化条件和任意共同基准，两列合并后的平方和等于区内平方和加两个均压偏移项。未要求两区等权。定理不证明给定网格索引互斥完备，区域划分、浮点累加及权重正性另由[分区实测](CAVITY_EDGE.md)检查。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean`。[公理核查](../proofs/FluidMath/FaceFluxChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 剖面旋转和绝对值不等
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `profile_rotate` 在交换环上证明同时旋转两组速度不改变差向量的平方范数。`profile_magnitude_ne` 在有序环上复用 `enclosure_add`、`enclosure_sub` 与 `enclosure_excludes_zero`。若两值与名义值的偏差各有上界，且两半径之和分别小于名义和与名义差的绝对值，实际值就不可能同号相等或反号相等。
+
+[逐点核对](CAVITY_SPECTRAL.md)在 Rust 里用区间和差之积的符号再区分谁大谁小。证明没有验证表格转录、牛顿插值程序或浮点区间实现。2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean`。[公理核查](../proofs/FluidMath/FaceFluxChecks.lean)两条定理只列 propext、Classical.choice、Quot.sound。等级 M2。

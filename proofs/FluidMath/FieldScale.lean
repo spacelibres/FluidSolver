@@ -114,4 +114,21 @@ theorem pressure_partition {α ι : Type*} [CommRing α] (a b : List ι)
     gauge_energy_shift b w p v m hb]
   ac_rfl
 
+/-- 同时排除同号相等和反号相等。两路共享输入，不需要误差独立。 -/
+theorem profile_magnitude_ne {α : Type*} [CommRing α] [LinearOrder α]
+    [IsStrictOrderedRing α] {d r a b s t : α}
+    (hd : |d - a| ≤ s) (hr : |r - b| ≤ t)
+    (minus : s + t < |a - b|) (plus : s + t < |a + b|) : |d| ≠ |r| := by
+  have h₁ := enclosure_excludes_zero (enclosure_sub hd hr) minus
+  have h₂ := enclosure_excludes_zero (enclosure_add hd hr) plus
+  intro h
+  rcases abs_eq_abs.mp h with h | h
+  · exact h₁ (sub_eq_zero.mpr h)
+  · exact h₂ (by rw [h, neg_add_cancel])
+
+/-- 同一平面旋转保持速度差的平方范数，第三分量不变。 -/
+theorem profile_rotate {α : Type*} [CommRing α] (u v w a b c : α) :
+    (v-b)^2 + (-u - -a)^2 + (w-c)^2 = (u-a)^2 + (v-b)^2 + (w-c)^2 := by
+  grind
+
 end FluidMath

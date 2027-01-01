@@ -1,0 +1,6 @@
+file,bytes,sha256,source
+pict-tree.json,23637,1dfc438143d5faaf72d9dcf22609088cb444462c07c661b3fb8f65359ed420ac,https://api.github.com/repos/tum-pbs/PICT/git/trees/a0f183814f40b5093dfce037698738863e7854e4?recursive=1
+web-tree.json,41945,e17bc9ab92856702315800a21b9faca72df044facaaba1b91c815e5a44ec0726,https://api.github.com/repos/tum-pbs/PICT-web/git/trees/0b70163b5809fe89f1a69327ebfe19bc9ca67bcb?recursive=1
+LICENSE,11357,c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4,https://raw.githubusercontent.com/tum-pbs/PICT/a0f183814f40b5093dfce037698738863e7854e4/LICENSE
+run_validations.py,2452,2bf5b303010d4e0a793498fcb7fbdbb9a3a4fa0ed32e159773b881061e87c403,https://raw.githubusercontent.com/tum-pbs/PICT/a0f183814f40b5093dfce037698738863e7854e4/run_validations.py
+validations.py,73163,25809f7b301dc0ea77013a14fe8d644c2e5ae6b061b37f16740d06ae73e8e57a,https://raw.githubusercontent.com/tum-pbs/PICT/a0f183814f40b5093dfce037698738863e7854e4/tests/validations.py

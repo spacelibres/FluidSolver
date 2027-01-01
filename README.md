@@ -4,7 +4,7 @@ FluidSolver 研究如何从几何、边界条件和工况直接计算三维流�
 
 以[启发式学习（HL）](research/HEURISTIC_LEARNING.md)贯穿研究。用历史观察选择新检验，以已证定理构造新证明，并对选择和学习的方法本身进行版本管理、反证和对照。查看[方法演化](research/EVOLUTION.md)或运行 `cargo run --locked -p fluid-cli --bin hl-review -- --check` 核对档案。
 
-已完成环境与复现阶段，进入数据审查。当前可读取三维方腔数据、重建中面与剖面、运行运动学压力测试并核验压差恒等式。已用 Rust 实现 [Re=100 方腔五档交错网格校准与 48³ 对照](research/CAVITY_REFINEMENT.md)，记录原生面速度与局部残差，并单独复核[顶盖边缘的压力与速度差](research/CAVITY_EDGE.md)。候选求解器和性能验证仍待完成。首轮将研究三维稳态不可压缩层流。Rust 负责数值计算和实验，Lean 4 与 Mathlib4 负责数学建模、推导与证明核验。
+已完成环境与复现阶段，进入数据审查。当前可读取三维方腔数据、重建中面与剖面、运行运动学压力测试并核验压差恒等式。已用 Rust 实现 [Re=100 方腔五档交错网格校准与 48³ 对照](research/CAVITY_REFINEMENT.md)，记录原生面速度与局部残差，并单独复核[顶盖边缘的压力与速度差](research/CAVITY_EDGE.md)。已用[外部转录表](research/CAVITY_SPECTRAL.md)核查 Re=1000 的两条中心线。候选求解器和性能验证仍待完成。首轮将研究三维稳态不可压缩层流。Rust 负责数值计算和实验，Lean 4 与 Mathlib4 负责数学建模、推导与证明核验。
 
 | 阅读入口 | 内容 |
 |---|---|
