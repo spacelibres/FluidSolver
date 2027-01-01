@@ -19,7 +19,7 @@ DOI 转小写后按精确字符串合并。两次 DataCite 合并 76 个，和 Z
 
 - [El Halabi 与 Takahashi 的软件附件](https://doi.org/10.5281/zenodo.25578162)仅在本轮 Zenodo 检索中命中。题名未点明方腔，资源类型为软件，包含 Re=1000 的 64³ 参考场。已取作 [D26 同族校准](../XPINN_CAVITY.md)。后续检索须同时检查软件附件说明，不能只看数据集分类。
 - [D16 旧记录](https://zenodo.org/records/23085681)与[本地对应版本](https://zenodo.org/records/23178513)均属 10.5281/zenodo.23085680。查 versions/latest 返回 23178513。两版的方腔文件名不同，均为 7,935,823 字节且发布 MD5 同为 `3f43e7c125a7fcec05dc8dae67e098bb`。这支持把二者计作同一来源。没有下载旧文件逐字节复查。
-- [NSLW](https://doi.org/10.5281/zenodo.24664957)提供单位立方体上的 Legendre 离散与数值记录。[另一份方腔及 Lean 附件](https://doi.org/10.5281/zenodo.20665834)自述含 Chorin 投影、稳定性与索引证明。均只读元数据，未确认顶盖正则化、可复用三维场或证明前提，不计作已验证参考。
+- [NSLW](https://doi.org/10.5281/zenodo.24664957)提供单位立方体上的 Legendre 离散与数值记录。[另一份方腔及 Lean 附件](https://doi.org/10.5281/zenodo.20665834)自述含 Chorin 投影、稳定性与索引证明。[两包原件复核](CAVITY_ATTACHMENTS.md)已确认前者采用正则化顶盖，后者的证明有网距下界等前提。均未提供可用的独立稳态全场。
 - [SISSA](https://huggingface.co/datasets/SISSAmathLab/lid-cavity/tree/e37a9b54a101692d9e7c2726b6406a9ccc75a2e8)说明为方形区域及速度大小。[kshitij-pandey](https://huggingface.co/datasets/kshitij-pandey/lid_cavity_dataset/tree/131b8822fad55a3927aa2f0b43107ccfd54c8188)坐标配置仅两列。[Ghia 留出集](https://huggingface.co/datasets/PINNeAPPle-Labs/lpm-cavity-ghia-heldout/tree/01d109f8073373532e277d62f63516797b83408a)以中心线为主。[danelcsb](https://huggingface.co/datasets/danelcsb/cavity/tree/5f60cc7a1c0c476d1d41f8f420659b740d26ebfd)为图像对象标注。[azx](https://huggingface.co/datasets/azx-u6763786te/cavity_dataset/tree/95e00dbdba462282f9143be687780d0308d49b6d)只列压缩包及属性，缺少物理定义。均未取得与目标匹配的三维全场证据。
 
-本轮没有确认新的 Re=100 独立全场，也没有检测预留标签。先核查新附件的证据范围，再考虑能否作为参考。
+本轮没有确认新的 Re=100 独立全场，也没有检测预留标签。后续检索继续要求全场、与工况匹配的边界条件和独立质量证据。

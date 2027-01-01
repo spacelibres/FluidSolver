@@ -43,4 +43,16 @@ theorem enclosure_excludes_zero (hx : |x - a| ≤ r) (h : r < |a|) : x ≠ 0 := 
   rw [ex, zero_sub, abs_neg] at hx
   exact (not_lt_of_ge hx) h
 
+/-- 将网距和判据左端的误差同时计入。只证明标量不等式，不保证时间推进稳定。 -/
+theorem square_margin {c d : α} (hx : |x - a| ≤ r) (hc : |c - d| ≤ s)
+    (gap : r * (|a| + r) + |a| * r + s ≤ a * a - d) :
+    c ≤ x * x := by
+  have h := enclosure_sub (enclosure_mul hx hx) hc
+  have lo := (abs_le.mp (h.trans gap)).1
+  exact sub_nonneg.mp (by
+    have t := sub_le_iff_le_add.mp (by
+      rw [zero_sub]
+      exact lo : 0 - (a * a - d) ≤ x * x - c - (a * a - d))
+    simpa using t)
+
 end FluidMath
