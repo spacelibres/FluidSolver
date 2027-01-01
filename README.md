@@ -23,6 +23,7 @@ FluidSolver 研究如何从几何、边界条件和工况直接计算三维流�
 | [第二批数据验收单](research/PHASE2_DATA.md) · [下载与划分清单](research/manifests/PHASE2_DATA.csv) | 三维方腔、网格加密、实验测量、预留数据与专项对照 |
 | [数据与基准台账](research/DATASETS.md) | 区分三维稳态候选、校准问题和后续专项 |
 | [D16 读取与复核](research/D16_AUDIT.md) · [运行档案](research/EXPERIMENTS.jsonl) | 用 Rust 读取四组三维方腔数据并核查 24 个字段摘要 |
+| [方腔低维性与梯度检查](research/CAVITY_SPAN.md) | 分开核对样本内变化、逐工况仿射表示能力和梯度差异 |
 | [方腔诊断报告与复现命令](reports/D16_CAVITY.md) · [对照图](reports/figures/d16-cavity.svg) | 对比四个雷诺数下的压力、近壁速度、镜像、重建通量及插值差异 |
 | [独立评价协议](docs/WORK_PLAN.md#7-独立评价协议) | 误差定义、成本核算与盲测要求 |
 | [仓库规范](AGENTS.md) | 文件归类、命名、版本管理及提交检查 |

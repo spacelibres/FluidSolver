@@ -12,6 +12,7 @@ use std::io::{self, Read};
 pub mod aneumo;
 pub mod cavity_fields;
 pub mod cavity_grid;
+pub mod cavity_span;
 pub mod flowbench;
 pub mod pressure_anchor;
 
