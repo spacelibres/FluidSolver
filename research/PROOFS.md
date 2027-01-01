@@ -96,3 +96,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean)中，stored_distance_jump 复用 enclosure_sub 和绝对值三角不等式，把未舍入值的相邻跳差上限扩为步长上限加两个端点误差。距离是同一集合的精确距离且邻点实际相隔给定步长，属于应用层前提。momentum_same_scale 复用 pressureDifference_add_right，在域上证明压力共同平移和非零步长下保持 a/h 的缩放都不改变标量动量项。block_energy 对任意有限列表在交换环上归纳，若离均差之和为零，则平方和等于离均差平方和加上重复均值的平方和。分量相加即可用于块向量。
 
 2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/FieldScaleChecks.lean`。[三项检查](../proofs/FluidMath/FieldScaleChecks.lean)均只列出 propext、Classical.choice、Quot.sound。等级 M2。未形式化距离生成、浮点区间、读写和求解器。对[D02 的使用](FLOWBENCH_SCALE.md)另行核查前提、反例和数值分解误差。
+
+## P2-SCORE · 核查顺序与冲突计数
+
+[评分证明](../proofs/FluidMath/PressureScore.lean)在可判等的加法交换群上把评分定义为相对同一锚点的压差冲突项数。pressureScore_perm 对任意排列复用列表过滤的排列性质，得到计数不变。保留重数是充分条件。仅覆盖时，重复一个冲突点就可能改变计数。pressureScore_zero_iff_all 以列表所含位置的子类型为指标，复用 pressureDifference_order_iff_all，证明覆盖所有非锚点时零冲突当且仅当全体有向压差相等。
+
+2027-01-02 执行 `lake --wfail build` 和 `lake env lean FluidMath/PressureScoreChecks.lean`。[公理核验](../proofs/FluidMath/PressureScoreChecks.lean)中，排列计数定理只列出 propext、Quot.sound，零冲突等价定理另列 Classical.choice。等级 M2。[受限进程试验](PROCESS_ISOLATION.md)用 64 个位置和小整数实现，两侧差均在 i32 表示范围内。未形式化 Rust 到 Lean 的精化、操作系统权限或实际流场评分。
