@@ -3,7 +3,9 @@ use super::invalid;
 use std::io;
 mod mesh;
 pub mod rounding;
+mod sections;
 mod source;
+pub use sections::sections;
 #[cfg(test)]
 mod tests;
 

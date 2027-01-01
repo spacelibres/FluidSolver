@@ -6,7 +6,9 @@ use sha2::{Digest, Sha256};
 use std::io::{self, Cursor, Read};
 
 mod ordering;
+mod sections;
 pub use ordering::Score;
+pub use sections::sections;
 #[cfg(test)]
 mod tests;
 

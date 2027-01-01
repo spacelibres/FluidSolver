@@ -298,6 +298,7 @@ fn grid(points: Vec<Point>, node: Node<'_, '_>, count: usize) -> io::Result<Grid
 
 pub(super) struct Case {
     pub grid: Option<Grid>,
+    pub fields: Vec<[f64; 4]>,
     pub patches: [Patch; 3],
     pub fingerprint: [u8; 32],
 }
@@ -306,6 +307,7 @@ impl Archive {
     pub fn case(&self, id: usize, rate: &str, first: bool) -> io::Result<Case> {
         let mut hash = Sha256::new();
         let mut volume = None;
+        let mut fields = Vec::new();
         let mut patches = Vec::new();
         for part in PARTS {
             let raw = self.read(&format!("{id}/VTK/m={rate}/{part}"))?;
@@ -344,6 +346,11 @@ impl Archive {
             let u = floats::<3>(cell, "U", count)?;
             let p = floats::<1>(cell, "p", count)?.into_flattened();
             if internal {
+                fields = u
+                    .into_iter()
+                    .zip(p)
+                    .map(|([u, v, w], p)| [u, v, w, p])
+                    .collect();
                 if first {
                     volume = Some(grid(floats(coords, "Points", n)?, conn, count)?);
                 }
@@ -363,6 +370,7 @@ impl Archive {
         }
         Ok(Case {
             grid: volume,
+            fields,
             patches: patches.try_into().map_err(|_| invalid("边界组数不符"))?,
             fingerprint: hash.finalize().into(),
         })

@@ -15,6 +15,7 @@ pub mod cavity_grid;
 pub mod cavity_span;
 pub mod flowbench;
 pub mod pressure_anchor;
+pub mod section;
 
 const PATH: &str = "datasets/openfoam/23178513/LDC_3D_lid_driven_cavity.h5";
 const FILE_BYTES: usize = 7_935_823;

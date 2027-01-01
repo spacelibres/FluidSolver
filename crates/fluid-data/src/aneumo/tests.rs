@@ -1,6 +1,6 @@
 use super::*;
 
-fn cube() -> (Grid, [Patch; 3]) {
+pub(super) fn cube() -> (Grid, [Patch; 3]) {
     let mut points = vec![[0., 0., 0.], [1., 0., 0.], [1., 1., 0.], [0., 1., 0.]];
     for i in 0..4 {
         let [x, y, _] = points[i];

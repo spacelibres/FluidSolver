@@ -97,9 +97,10 @@ dependencies = [
 
 [[package]]
 name = "fluid-cli"
-version = "0.0.20"
+version = "0.0.21"
 dependencies = [
  "fluid-data",
+ "roxmltree",
  "serde",
  "serde_json",
  "sha2",
@@ -107,11 +108,11 @@ dependencies = [
 
 [[package]]
 name = "fluid-core"
-version = "0.0.20"
+version = "0.0.21"
 
 [[package]]
 name = "fluid-data"
-version = "0.0.20"
+version = "0.0.21"
 dependencies = [
  "base64",
  "crc32fast",
@@ -125,7 +126,7 @@ dependencies = [
 
 [[package]]
 name = "fluid-discovery"
-version = "0.0.20"
+version = "0.0.21"
 dependencies = [
  "fluid-core",
  "fluid-data",
