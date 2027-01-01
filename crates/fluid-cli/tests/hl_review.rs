@@ -1,0 +1,70 @@
+use std::{fs, process::Command};
+
+fn invoke(args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_hl-review"))
+        .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn real_registry_tracks_failures_and_does_not_offer_obsolete_rules() {
+    let check = invoke(&["--check"]);
+    assert!(
+        check.status.success(),
+        "{}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+    let out = invoke(&["D01"]);
+    assert!(out.status.success());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("HL-002") && text.contains("HL-004"));
+    assert!(!text.contains("直接套用当前 VTK"));
+    assert!(!text.contains("HL-006"));
+    assert!(text.contains("待查") && text.contains("P2-D01-004"));
+    assert!(!invoke(&["all"]).status.success());
+    assert!(!invoke(&["D01", "extra"]).status.success());
+}
+
+#[test]
+fn unknown_scope_never_falls_back_to_another_source() {
+    let out = invoke(&["D99"]);
+    assert!(!out.status.success());
+    assert!(out.stdout.is_empty());
+}
+
+#[test]
+fn refuses_blind_evidence_before_emitting_any_recommendation() {
+    let dir = std::env::temp_dir().join(format!(
+        "fluid-hl-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    fs::create_dir(dir.join("research")).unwrap();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../research");
+    fs::copy(
+        root.join("HEURISTICS.jsonl"),
+        dir.join("research/HEURISTICS.jsonl"),
+    )
+    .unwrap();
+    let lines = fs::read_to_string(root.join("EXPERIMENTS.jsonl")).unwrap();
+    fs::write(
+        dir.join("research/EXPERIMENTS.jsonl"),
+        lines.replace("\"split\":\"discovery\"", "\"split\":\"blind\""),
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_hl-review"))
+        .arg("D01")
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    assert!(!out.status.success());
+    assert!(out.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("发现集"));
+    fs::remove_dir_all(dir).unwrap();
+}
