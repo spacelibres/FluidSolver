@@ -114,3 +114,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 对交换环上的单分量定义 `momentumEnergy`。定理 `momentum_gap_expand` 展开两档联合差额，消去相同的对流平方项。`momentum_interaction` 证明固定黏性系数改变压力的两次效应之差等于 −2GT。两式按分量逐点适用。`gap_remove_iff` 复用 `gap_partition`，在线序严格有序交换环上给出扣除差集指定项后整体转正的充要条件。
 
 2027-01-02 执行 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。三条新增定理的[公理检查](../proofs/FluidMath/FieldScaleChecks.lean)均只列 propext、Classical.choice、Quot.sound。等级 M2。适用边界见 [D02 交叉项实验](FLOWBENCH_BALANCE.md)，不保证浮点计算、观测误差模型或原始物理含义。
+
+## 交错网格上的共享面与压力修正
+
+[FaceFlux](../proofs/FluidMath/FaceFlux.lean) 的 `flux_line` 用归纳消去一条线上的共享内面。`closed_flux` 复用它，对有限条两端通量相同的线求和得到零。三维规则网格的三个方向可用带方向的线索引合并。命题只涉及加法交换群上的精确有向通量。`corrected_gradient` 复用 `pressureDifference_add_right`，证明两侧散度修正相同时，去共同均值及共同修正不改变面压差。
+
+2027-01-02 运行 `lake --wfail build` 和 `lake env lean FluidMath/FaceFluxChecks.lean`。[公理核对](../proofs/FluidMath/FaceFluxChecks.lean)前两项仅列 propext、Classical.choice、Quot.sound，第三项仅列 propext。等级 M2。未证明浮点守恒或迭代稳定性。[校准检查](MAC_CAVITY.md)保留单个面速度扰动，全域抵消仍伴随非零局部散度。

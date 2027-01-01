@@ -5,6 +5,9 @@ use fluid_data::{
 };
 use std::io::{self, Error, ErrorKind};
 
+#[path = "cavity_reference/mac.rs"]
+mod mac;
+
 type Point = (f64, f64); // 坐标、速度
 const REFERENCE: [(u32, [Point; 2]); 3] = [
     (100, [(0.47702, -0.21361), (0.81026, -0.24971)]),
@@ -71,6 +74,12 @@ fn report(values: [f64; 4], reference: f64) -> String {
 }
 
 fn main() -> io::Result<()> {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    match args.as_slice() {
+        [] => {}
+        [mode, path] if mode == "--mac" => return mac::read(path.as_ref()),
+        _ => return Err(Error::other("只接受 --mac 文件或无参数")),
+    }
     let file = D16::open()?;
     let mut rows = Vec::new();
     for (re, refs) in REFERENCE {
