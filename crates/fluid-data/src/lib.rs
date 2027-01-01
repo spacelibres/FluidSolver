@@ -1,3 +1,5 @@
+//! 三维流场发现集。D02 的固定前缀、原始通道与索引诊断见 [flowbench]。
+//!
 //! D16 发现集的三维顶盖驱动方腔。文件大小与 SHA-256 来自
 //! `research/manifests/PHASE2_DATA.csv` 的 discovery 行（Li，Zenodo 23178513）。
 //! 采用发布方的稳态分组和单位，未独立确认收敛性、面通量守恒或压力参考值。
@@ -9,6 +11,7 @@ use std::io::{self, Read};
 
 pub mod cavity_fields;
 pub mod cavity_grid;
+pub mod flowbench;
 
 const PATH: &str = "datasets/openfoam/23178513/LDC_3D_lid_driven_cavity.h5";
 const FILE_BYTES: usize = 7_935_823;
