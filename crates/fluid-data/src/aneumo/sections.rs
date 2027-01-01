@@ -2,6 +2,9 @@
 use super::*;
 use crate::section::{self, Check, Plane, Reading, Section};
 
+mod peak;
+pub use peak::{PeakAudit, peak_audit};
+
 type Segment = [[f64; 2]; 2];
 
 fn cut(points: &[Point], rings: &[Vec<usize>], z: f64) -> Vec<Segment> {
@@ -175,6 +178,19 @@ impl Raster {
 
 /// 三套存档网格各生成一对定位表。工况几何或场长不一致即拒绝复用。
 pub fn sections() -> io::Result<Vec<Section>> {
+    inspect(|id, rate, _, coarse, fine, fields| {
+        Ok(Section {
+            group: id,
+            condition: rate.to_owned(),
+            plane: coarse.plane(fields),
+            check: Check::Finer(section::stats(fine.readings(fields))?),
+        })
+    })
+}
+
+fn inspect<T>(
+    visit: impl Fn(usize, &'static str, &Grid, &Raster, &Raster, &[[f64; 4]]) -> io::Result<T>,
+) -> io::Result<Vec<T>> {
     let mut out = Vec::new();
     for id in 1..=3 {
         let archive = source::Archive::open(std::path::Path::new(ROOT), id)?;
@@ -194,12 +210,7 @@ pub fn sections() -> io::Result<Vec<Section>> {
             if case.fingerprint != first.fingerprint || case.fields.len() != grid.cells.len() {
                 return Err(invalid("场与切片定位表不匹配"));
             }
-            out.push(Section {
-                group: id,
-                condition: rate.to_owned(),
-                plane: coarse.plane(&case.fields),
-                check: Check::Finer(section::stats(fine.readings(&case.fields))?),
-            });
+            out.push(visit(id, rate, grid, &coarse, &fine, &case.fields)?);
         }
     }
     Ok(out)

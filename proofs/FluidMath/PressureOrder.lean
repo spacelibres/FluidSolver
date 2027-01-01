@@ -1,6 +1,7 @@
 module
 
 public import FluidMath.PressureAnchor
+public import FluidMath.Coverage
 
 @[expose] public section
 
@@ -15,11 +16,18 @@ theorem pressureDifference_order_iff_all {α ι κ : Type*} [AddCommGroup α]
     ∀ i j, pressureDifference (p i) (p j) = pressureDifference (q i) (q j) := by
   rw [pressureDifference_all_iff_anchor p q a]
   constructor
-  · intro h i
-    by_cases hi : i = a
-    · simp only [hi, pressureDifference, sub_self]
-    · obtain ⟨k, rfl⟩ := cover i hi
+  · intro h
+    have checked : ∀ i, (∃ k, order k = i) → pressureDifference (p i) (p a) =
+        pressureDifference (q i) (q a) := by
+      rintro i ⟨k, rfl⟩
       exact h k
+    refine (extendChecks _ _ checked).mpr ?_
+    · intro i missing
+      have hi : i = a := by
+        apply Classical.byContradiction
+        intro ne
+        exact missing (cover i ne)
+      simp only [hi, pressureDifference, sub_self]
   · exact fun h k => h (order k)
 
 end FluidMath

@@ -74,3 +74,9 @@
 [新定理](../proofs/FluidMath/PressureOrder.lean)复用 pressureDifference_all_iff_anchor。在加法交换群上，任一覆盖所有非锚点的顺序中，每项对锚点的压差都相等，当且仅当所有点对的压差相等。锚点本身由自减为零消去。定理允许重复。Rust 接口额外禁止重复以锁定最坏比较次数。[整数反例](../proofs/FluidMath/PressureOrderChecks.lean)只检查锚点，漏掉唯一非锚点，给出局部通过但全局不等的见证。
 
 2027-01-02 执行 `lake --wfail build` 及 `lake env lean FluidMath/PressureOrderChecks.lean` 通过，依赖 propext、Classical.choice、Quot.sound。等级 M2。[Rust 合成对照](ISOLATION.md)另查有限例。未证明 Wasm 隔离、Rust 循环、压力容差或一般浮点舍入。
+
+## P2-COVER · 从检查顺序到采样上界
+
+从[单锚顺序证明](../proofs/FluidMath/PressureOrder.lean)抽出[覆盖引理](../proofs/FluidMath/Coverage.lean)。extendChecks 在已查部分满足性质的前提下，将全域检查化成核对未查部分。单锚检验中唯一可能漏掉的是锚点，性质由自减为零给出。sampledPeak_iff_unseen 用相同引理推出，某个采样极大点是全域极大点，当且仅当所有漏采点的值不超过它。allZeroBounds_iff_coverage 则说明，若要对任意自然数值场从采样零上界推出全域零上界，必须且只须完整覆盖。反向构造取已查处为零、遗漏处为一。
+
+2027-01-02 执行 `lake --wfail build`、`lake env lean FluidMath/CoverageChecks.lean` 和 `lake env lean FluidMath/PressureOrderChecks.lean`。三条新命题和原顺序定理均列出 propext、Classical.choice、Quot.sound。[反例与公理检查](../proofs/FluidMath/CoverageChecks.lean)同次通过。等级 M2。证明的类型域由调用方指定，未形式化三角扇、顶点包围、VTK 读取、整数位拆分或 Rust 实现。[D01 实例](SECTION_PEAK.md)独立核对数值与集合条件。

@@ -5,7 +5,7 @@ mod mesh;
 pub mod rounding;
 mod sections;
 mod source;
-pub use sections::sections;
+pub use sections::{PeakAudit, peak_audit, sections};
 #[cfg(test)]
 mod tests;
 
