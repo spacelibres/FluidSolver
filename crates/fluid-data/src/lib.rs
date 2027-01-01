@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 use std::fs::File;
 use std::io::{self, Read};
 
+pub mod aneumo;
 pub mod cavity_fields;
 pub mod cavity_grid;
 pub mod flowbench;

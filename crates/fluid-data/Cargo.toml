@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+base64 = "0.22.1"
+crc32fast = "1"
+roxmltree = "0.20.0"
 flate2 = { version = "1.2.0", default-features = false, features = ["rust_backend"] }
 hdf5-reader = { version = "=0.13.1", default-features = false }
 sha2 = "0.10.9"

@@ -15,6 +15,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
+name = "base64"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
+[[package]]
 name = "bitflags"
 version = "2.13.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -85,21 +91,24 @@ dependencies = [
 
 [[package]]
 name = "fluid-cli"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "fluid-data",
 ]
 
 [[package]]
 name = "fluid-core"
-version = "0.0.10"
+version = "0.0.11"
 
 [[package]]
 name = "fluid-data"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
+ "base64",
+ "crc32fast",
  "flate2",
  "hdf5-reader",
+ "roxmltree",
  "sha2",
 ]
 
@@ -319,6 +328,12 @@ checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
 dependencies = [
  "bitflags",
 ]
+
+[[package]]
+name = "roxmltree"
+version = "0.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97"
 
 [[package]]
 name = "scopeguard"
