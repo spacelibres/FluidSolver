@@ -5,3 +5,6 @@ import FluidMath
 #print axioms FluidMath.block_energy
 #print axioms FluidMath.gap_partition
 #print axioms FluidMath.gap_reversal
+#print axioms FluidMath.momentum_gap_expand
+#print axioms FluidMath.momentum_interaction
+#print axioms FluidMath.gap_remove_iff

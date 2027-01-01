@@ -2,6 +2,7 @@
 use super::{Coverage, Fields, N, Prefixes, ROOT, check_regimes, indices, invalid};
 use std::io;
 
+pub mod balance;
 mod neighborhood;
 pub use neighborhood::BANDS;
 mod partition;
@@ -261,6 +262,14 @@ pub struct Report {
 }
 
 pub fn audit_at(root: &std::path::Path) -> io::Result<Report> {
+    scan(root, |_, _, _, _| Ok(()))
+}
+
+// 额外检查与旧表共用同一次解码、字段身份核对和中心集合。
+fn scan(
+    root: &std::path::Path,
+    mut inspect: impl FnMut(&Fields, &[usize], &[u8], &Partition) -> io::Result<()>,
+) -> io::Result<Report> {
     let mut reader = Prefixes::open(&root.join(ROOT), Coverage::FirstGroup)?;
     let mut samples = Vec::new();
     let mut field = reader.next_case()?;
@@ -285,8 +294,10 @@ pub fn audit_at(root: &std::path::Path) -> io::Result<Report> {
         }
         let [a, b, c] = STRIDES.map(|s| scores(&field, N, &centers, s));
         let [x, y, z] = WIDTHS.map(|w| evaluate(common.iter().map(|&i| local(&field, N, i, w))));
+        let partition = partition::partition(&field, N, &centers, &common, &distance)?;
+        inspect(&field, &centers, &distance, &partition)?;
         samples.push(Sample {
-            partition: partition::partition(&field, N, &centers, &common, &distance)?,
+            partition,
             local: [x?, y?, z?],
             re,
             gauge: gauge(&first, &field[5], N)?,

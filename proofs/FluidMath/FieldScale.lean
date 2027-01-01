@@ -59,4 +59,29 @@ theorem gap_reversal {α ι : Type*} [CommRing α] [LinearOrder α] [IsStrictOrd
       -((xs.filter fun i => !(near i)).map gap).sum < ((xs.filter near).map gap).sum := by
   rw [gap_partition near gap xs, neg_lt_iff_pos_add]
 
+/-- 一个中心的一个分量，T 已吸收低档黏性系数。 -/
+def momentumEnergy {α : Type*} [CommRing α] (c g t k b : α) : α :=
+  (c + b * g - k * t)^2
+
+theorem momentum_gap_expand {α : Type*} [CommRing α] (c g t : α) :
+    momentumEnergy c g t 2 1 - momentumEnergy c g t 1 0 =
+      g^2 + 3*t^2 + 2*c*g - 2*c*t - 4*g*t := by
+  unfold momentumEnergy
+  grind
+
+/-- 压力项的差额随黏性系数而变，不能把两种调整当成相互独立。 -/
+theorem momentum_interaction {α : Type*} [CommRing α] (c g t : α) :
+    (momentumEnergy c g t 2 1 - momentumEnergy c g t 2 0) -
+    (momentumEnergy c g t 1 1 - momentumEnergy c g t 1 0) = -2*g*t := by
+  unfold momentumEnergy
+  grind
+
+/-- 由已有分区定理推出扣项后转正的充要条件，未假设扣项能对应独立物理过程。 -/
+theorem gap_remove_iff {α ι : Type*} [CommRing α] [LinearOrder α] [IsStrictOrderedRing α]
+    (inner : ι → Bool) (gap : ι → α) (xs : List ι) (term : α) :
+    0 < (xs.map gap).sum - term ↔
+      -(((xs.filter fun i => !(inner i)).map gap).sum - term) <
+        ((xs.filter inner).map gap).sum := by
+  rw [gap_partition inner gap xs, add_sub_assoc, neg_lt_iff_pos_add]
+
 end FluidMath

@@ -98,3 +98,49 @@ fn flowbench_gauge_and_differencing_counterexamples() {
         assert!((p.scatter + p.mean_energy - included).abs() < 1e-9 * included);
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首组两个前缀和两个补段"]
+fn momentum_interaction_needs_two_controls() {
+    use fluid_data::flowbench::scale::balance::{Energy, audit_at};
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let data = audit_at(&root).unwrap();
+    assert_eq!(data.len(), 10);
+    // 五种差额，只有端点严格分离才返回方向。零和非有限不能蒙混过关。
+    let positive = |e: Energy, a: usize, b: usize| {
+        let (x, y) = (e.bounds[a], e.bounds[b]);
+        assert!(x.hi < y.lo || y.hi < x.lo);
+        assert_eq!(x.lo > y.hi, e.scores[a] > e.scores[b]);
+        x.lo > y.hi
+    };
+    for r in data {
+        let [inner, shell, far] = r.zones;
+        let wide = r.near();
+        let all = r.total();
+        assert_eq!(r.zones.map(|z| z.count), [37144, 47848, 967168]);
+        assert_eq!(r.edge.map(|z| z.count), [0, 0, 26624]);
+        let share = r.edge[2].scores[3] / all.scores[3];
+        assert!((0.00052..0.00208).contains(&share));
+        for e in [inner, shell, far, wide, all, r.edge[2]] {
+            for (a, b) in [(3, 0), (1, 0), (3, 2), (2, 0), (3, 1)] {
+                positive(e, a, b);
+            }
+        }
+        let high = matches!(r.re, 734. | 877.);
+        assert!(positive(inner, 3, 0));
+        assert!(!positive(shell, 3, 0) && !positive(far, 3, 0));
+        assert_eq!(positive(wide, 3, 0), !high);
+        assert_eq!(positive(all, 3, 0), matches!(r.re, 20. | 28.));
+        assert!(!positive(all, 3, 2));
+        assert_eq!(positive(all, 1, 0), matches!(r.re, 20. | 28. | 42.));
+        if high {
+            let flips = shell.gap_terms().map(|term| {
+                let gap = wide.gap() - term;
+                assert!(gap.abs() > 1e-9 * (wide.scores[3] + wide.scores[0] + term.abs()));
+                gap > 0.
+            });
+            assert_eq!(flips, [false, false, true, r.re == 734., r.re == 734.]);
+            assert!(positive(shell, 2, 0) && !positive(shell, 3, 1));
+        }
+    }
+}

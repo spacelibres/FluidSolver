@@ -2,12 +2,13 @@ use fluid_data::flowbench::scale::{STRIDES, audit_at};
 fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
+        [flag] if flag == "--balance" => return balance(),
         [flag] if flag == "--blocks" => "blocks",
         [flag] if flag == "--neighborhood" => "neighborhood",
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -93,6 +94,39 @@ fn main() -> std::io::Result<()> {
                     r.re, r.gauge.points, r.gauge.zeros, row.h, row.a, row.b, row.score
                 );
             }
+        }
+    }
+    Ok(())
+}
+
+fn balance() -> std::io::Result<()> {
+    let samples = fluid_data::flowbench::scale::balance::audit_at(std::path::Path::new("."))?;
+    println!(
+        "sample,re,zone,count,cc,gg,tt,cg2,ct2,gt2,e10,e11,e20,e21,l10,h10,l11,h11,l20,h20,l21,h21"
+    );
+    for (i, r) in samples.iter().enumerate() {
+        let [inner, shell, far] = r.zones;
+        let [a, b, c] = r.edge;
+        for (name, e) in [
+            ("inner", inner),
+            ("shell", shell),
+            ("far", far),
+            ("near", r.near()),
+            ("all", r.total()),
+            ("edge_inner", a),
+            ("edge_shell", b),
+            ("edge_far", c),
+        ] {
+            print!("{i},{},{name},{}", r.re, e.count);
+            for x in e
+                .moments
+                .into_iter()
+                .chain(e.scores)
+                .chain(e.bounds.into_iter().flat_map(|b| [b.lo, b.hi]))
+            {
+                print!(",{x}");
+            }
+            println!();
         }
     }
     Ok(())

@@ -108,3 +108,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `gap_partition` 对任意列表、布尔分区和交换环值的逐点差额，证明总和等于两区之和。由此得到 `gap_reversal`，在线序严格有序交换环上，总差额为正当且仅当近区差额大于补集差额的相反数。补集支持 A 时，后者恰为 A 的优势。重复点按出现次数计，空列表亦成立。
 
 2027-01-02 运行 `lake --wfail build` 和 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理检查文件](../proofs/FluidMath/FieldScaleChecks.lean)显示第一条仅含 propext，第二条另含 Classical.choice、Quot.sound。等级 M2。[D02 分区](FLOWBENCH_NEIGHBORHOOD.md)取两种残差向量的平方范数差作逐点差额。精确恒等式未验证浮点累加、距离实现或所选物理模型。
+
+## 动量残差平方和的交叉项
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 对交换环上的单分量定义 `momentumEnergy`。定理 `momentum_gap_expand` 展开两档联合差额，消去相同的对流平方项。`momentum_interaction` 证明固定黏性系数改变压力的两次效应之差等于 −2GT。两式按分量逐点适用。`gap_remove_iff` 复用 `gap_partition`，在线序严格有序交换环上给出扣除差集指定项后整体转正的充要条件。
+
+2027-01-02 执行 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。三条新增定理的[公理检查](../proofs/FluidMath/FieldScaleChecks.lean)均只列 propext、Classical.choice、Quot.sound。等级 M2。适用边界见 [D02 交叉项实验](FLOWBENCH_BALANCE.md)，不保证浮点计算、观测误差模型或原始物理含义。
