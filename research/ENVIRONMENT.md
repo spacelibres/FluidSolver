@@ -83,3 +83,7 @@ import FluidMath
 #check FluidMath.pressureDifference_add_right
 example : FluidMath.pressureDifference ((3 : ℤ) + 7) (1 + 7) = 2 := by rfl
 ```
+
+### P2 数据工具
+
+0.0.6 的 [fluid-data](../crates/fluid-data/Cargo.toml) 使用 hdf5-reader 0.13.1（关闭默认特性）和 sha2，具体修订与校验值见 [Cargo.lock](../Cargo.lock)。从空依赖缓存复建时先运行 `cargo fetch --locked`。读取无需本机 HDF5 动态库。HDF5 官方工具仅用于独立导出对照。常规测试默认跳过真实文件，完整命令见 [D16 核验](D16_AUDIT.md)。已有压差定理的构建和假设不变。

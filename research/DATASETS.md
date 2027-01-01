@@ -8,7 +8,7 @@
 
 | 来源 | 已取得 | 准入决定 |
 |---|---|---|
-| D16 [Li，OpenFOAM 方腔与热流体](https://zenodo.org/records/23178513) | 记录下全部五个文件。核查三维顶盖方腔与自然对流共九个工况 | 顶盖方腔四个稳态工况用于发现，时间平均场与热流体分组 |
+| D16 [Li，OpenFOAM 方腔与热流体](https://zenodo.org/records/23178513) | 五个文件，核查三维顶盖方腔与自然对流共九个工况。[Rust 已复核方腔稳态组](D16_AUDIT.md) | 顶盖方腔四个稳态工况用于发现，时间平均场与热流体分组 |
 | D17 [Hinder，LUMA 与 Code_Saturne](https://zenodo.org/records/7232085) | Re=400 三维耦合方腔整包 | 仅核验文件完整性，预留跨求解器核查 |
 | D18 [Hasler 与 Obrist，Tomo-PIV](https://zenodo.org/records/1163562) | 小型主动脉根部模型的实验速度与几何 | 非定常、含缺测、无压力，仅供观测专项 |
 | D19 [Azam 等，粗糙通道 Stokes 流](https://zenodo.org/records/24707624) | 数值补充包 | 低惯性阻力与各向异性校准候选 |

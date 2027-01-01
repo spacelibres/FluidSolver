@@ -1,7 +1,7 @@
 [workspace]
-members = ["crates/fluid-core"]
+members = ["crates/fluid-core", "crates/fluid-data"]
 resolver = "3"
 
 [workspace.package]
-version = "0.0.5"
+version = "0.0.6"
 edition = "2024"
