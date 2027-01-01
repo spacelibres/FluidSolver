@@ -144,3 +144,41 @@ fn momentum_interaction_needs_two_controls() {
         }
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首组两个前缀和两个补段"]
+fn stride_counterexamples_and_common_centers() {
+    use fluid_data::flowbench::scale::balance::strides::audit_at;
+    use std::collections::BTreeMap;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut grouped = BTreeMap::new();
+    let rows = audit_at(&root).unwrap();
+    assert_eq!(rows.len(), 1230);
+    for row in rows {
+        assert!(row.both.contains(row.value));
+        assert!(!row.direct.contains(0.) && !row.factored.contains(0.));
+        let key = (row.re as u32, row.region, row.metric);
+        let series = grouped.entry(key).or_insert(([None; 3], row.count));
+        assert_eq!(series.1, row.count);
+        let i = [1, 2, 4].iter().position(|s| *s == row.stride).unwrap();
+        assert!(series.0[i].replace(row.both.lo > 0.).is_none());
+    }
+    assert_eq!(grouped.len(), 410);
+    let mut changed = [0; 2];
+    for ((r, region, metric), (slots, _)) in grouped {
+        let signs = slots.map(Option::unwrap);
+        if signs[1] != signs[0] || signs[2] != signs[0] {
+            changed[usize::from(metric.starts_with("omit_"))] += 1;
+        }
+        match (region, metric) {
+            ("all", "k0") if r == 418 => assert_eq!(signs, [true, false, true]),
+            ("all", "delta") => assert_eq!(signs, [matches!(r, 20 | 28), false, false]),
+            ("inner", "k1") => assert_eq!(signs, [true, true, false]),
+            ("near", "omit_2cg") => assert_eq!(signs, [true; 3]),
+            ("near", "omit_neg4gt") if r == 734 => assert_eq!(signs, [true, false, false]),
+            ("near", "omit_neg4gt") if r == 877 => assert_eq!(signs, [false; 3]),
+            _ => {}
+        }
+    }
+    assert_eq!(changed, [50, 22]);
+}

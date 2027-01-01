@@ -74,8 +74,9 @@ fn d02_retains_momentum_counterexample_and_revises_axis_rule() {
     let out = invoke(&["D02"]);
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
-    assert!(text.contains("HL-022") && text.contains("HL-025"));
+    assert!(text.contains("HL-022") && text.contains("HL-027") && !text.contains("HL-025"));
     assert!(!text.contains("HL-023") && !text.contains("HL-024"));
+    assert!(text.contains("P2-D02-027") && text.contains("正负正"));
     assert!(text.contains("P2-D02-024") && text.contains("2CG"));
     assert!(text.contains("P2-D02-020") && text.contains("84992"));
     assert!(text.contains("P2-D02-017") && text.contains("76232"));

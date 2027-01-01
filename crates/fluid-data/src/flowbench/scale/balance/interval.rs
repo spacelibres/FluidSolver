@@ -31,11 +31,11 @@ impl Interval {
             hi: hi.next_up(),
         }
     }
-    fn scale(self, k: f64) -> Self {
+    pub(super) fn scale(self, k: f64) -> Self {
         debug_assert!(k > 0.);
         Self::outward(self.lo * k, self.hi * k)
     }
-    fn square(self) -> Self {
+    pub(super) fn square(self) -> Self {
         let a = self.lo * self.lo;
         let b = self.hi * self.hi;
         let lo = if self.lo <= 0. && self.hi >= 0. {
@@ -74,26 +74,48 @@ impl Mul for Interval {
     }
 }
 
-pub(super) fn scores(f: &Fields, n: usize, i: usize) -> io::Result<[Interval; 4]> {
+pub(super) fn components(
+    f: &Fields,
+    n: usize,
+    i: usize,
+    stride: usize,
+) -> io::Result<[[Interval; 3]; 3]> {
+    if !matches!(stride, 1 | 2 | 4)
+        || super::indices(i, n)
+            .into_iter()
+            .any(|x| x < stride || x + stride >= n)
+    {
+        return Err(invalid("差分步幅或中心越界"));
+    }
+    let width = stride as f64;
     let r = f64::from(f[1][i]);
     if !r.is_finite() || r <= 0. {
         return Err(invalid("雷诺数必须为有限正数"));
     }
     let read = |k: usize, j: usize| Interval::stored(f[k + 2][j]);
     let u = [read(0, i)?, read(1, i)?, read(2, i)?];
-    let mut sum = [Interval::default(); 4];
-    let steps = [n * n, n, 1];
+    let mut terms = [[Interval::default(); 3]; 3];
+    let steps = [n * n * stride, n * stride, stride];
     for k in 0..3 {
         let mut c = Interval::default();
         let mut lap = Interval::default();
         for (speed, d) in u.into_iter().zip(steps) {
             let a = read(k, i + d)?;
             let b = read(k, i - d)?;
-            c = c + speed * (a - b).scale(0.5);
+            c = c + speed * (a - b).scale(0.5 / width);
             lap = lap + ((a - u[k]) + (b - u[k]));
         }
-        let g = (read(3, i + steps[k])? - read(3, i - steps[k])?).scale(0.5);
-        let t = Interval::outward(lap.lo / r, lap.hi / r).scale(63.5);
+        let g = (read(3, i + steps[k])? - read(3, i - steps[k])?).scale(0.5 / width);
+        let denom = r * width * width;
+        let t = Interval::outward(lap.lo / denom, lap.hi / denom).scale(63.5);
+        terms[k] = [c, g, t];
+    }
+    Ok(terms)
+}
+
+pub(super) fn energies(terms: [[Interval; 3]; 3]) -> [Interval; 4] {
+    let mut sum = [Interval::default(); 4];
+    for [c, g, t] in terms {
         let twice = t.scale(2.);
         for (s, v) in sum
             .iter_mut()
@@ -102,7 +124,11 @@ pub(super) fn scores(f: &Fields, n: usize, i: usize) -> io::Result<[Interval; 4]
             *s = *s + v.square();
         }
     }
-    Ok(sum)
+    sum
+}
+
+pub(super) fn scores(f: &Fields, n: usize, i: usize) -> io::Result<[Interval; 4]> {
+    Ok(energies(components(f, n, i, 1)?))
 }
 
 #[cfg(test)]

@@ -148,3 +148,9 @@
 `weight_gap_centered` 说明若两组权重总和相等，两组加权和之差等于逐点权重差乘以相对任意共同基准的局部偏离再求和。应用于[流场演练](FIELD_ISOLATION.md)时，先将各组权重分别归一，局部量取速度模平方。这一等式不保证更换权重无影响。精确证明不涵盖浮点舍入、网格读取、Windows 进程或参考场质量。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean`。[公理检查](../proofs/FluidMath/FaceFluxChecks.lean)前者列 propext、Quot.sound，后者另列 Classical.choice。等级 M2。
+
+## 动量效应的双路计算
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `momentum_effect` 将两组系数的平方差化成残差差与残差和的乘积。给定 C、G、T，残差之差中 C 直接消去。`momentum_interaction_sum` 复用逐点 `momentum_interaction`，在有限列表上证明两个压力效应的差等于 −2GT 的总和。对所有分量和格点按列表展开即可。两个命题不要求未知量统计独立。
+
+[步幅复核](FLOWBENCH_STRIDES.md)逐项检查两条数值路径，区间外扩和掩码仍由 Rust 测试。2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理核查](../proofs/FluidMath/FieldScaleChecks.lean)两条新命题仅列 propext、Classical.choice、Quot.sound。等级 M2。

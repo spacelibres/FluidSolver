@@ -8,3 +8,5 @@ import FluidMath
 #print axioms FluidMath.momentum_gap_expand
 #print axioms FluidMath.momentum_interaction
 #print axioms FluidMath.gap_remove_iff
+#print axioms FluidMath.momentum_effect
+#print axioms FluidMath.momentum_interaction_sum

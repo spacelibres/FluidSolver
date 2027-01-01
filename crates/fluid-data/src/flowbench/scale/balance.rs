@@ -2,6 +2,7 @@
 use super::{Fields, N, Partition, indices, invalid, terms};
 use std::{io, path::Path};
 mod interval;
+pub mod strides;
 pub use interval::Interval;
 
 #[derive(Clone, Copy, Debug, Default)]

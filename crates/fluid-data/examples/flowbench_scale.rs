@@ -2,13 +2,14 @@ use fluid_data::flowbench::scale::{STRIDES, audit_at};
 fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
+        [flag] if flag == "--strides" => return strides(),
         [flag] if flag == "--balance" => return balance(),
         [flag] if flag == "--blocks" => "blocks",
         [flag] if flag == "--neighborhood" => "neighborhood",
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -128,6 +129,43 @@ fn balance() -> std::io::Result<()> {
             }
             println!();
         }
+    }
+    Ok(())
+}
+
+fn strides() -> std::io::Result<()> {
+    use fluid_data::flowbench::scale::balance::{Interval, strides::audit_at};
+    let sign = |x: Interval| {
+        if x.lo > 0. {
+            "+"
+        } else if x.hi < 0. {
+            "-"
+        } else {
+            "?"
+        }
+    };
+    let rows = audit_at(std::path::Path::new("."))?;
+    println!("re,stride,region,count,metric,value,d_lo,d_hi,f_lo,f_hi,lo,hi,direct,factored,sign");
+    for r in rows {
+        let (d, f, b) = (r.direct, r.factored, r.both);
+        println!(
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            r.re,
+            r.stride,
+            r.region,
+            r.count,
+            r.metric,
+            r.value,
+            d.lo,
+            d.hi,
+            f.lo,
+            f.hi,
+            b.lo,
+            b.hi,
+            sign(d),
+            sign(f),
+            sign(b)
+        );
     }
     Ok(())
 }

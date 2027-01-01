@@ -158,4 +158,26 @@ theorem weight_gap_centered {α ι : Type*} [CommRing α] (xs : List ι)
       grind
   rw [aux, h, sub_self, zero_mul, add_zero]
 
+/-- 复用同一残差的平方差分解，方便取消共同项后再作区间计算。 -/
+theorem momentum_effect {α : Type*} [CommRing α] (c g t k b a d : α) :
+    momentumEnergy c g t k b - momentumEnergy c g t a d =
+      ((b-d)*g - (k-a)*t) * (2*c + (b+d)*g - (k+a)*t) := by
+  unfold momentumEnergy
+  grind
+
+/-- 逐点交叉项汇总后仍为两档压力效应之差，无需假设各点独立。 -/
+theorem momentum_interaction_sum {α ι : Type*} [CommRing α]
+    (c g t : ι → α) (xs : List ι) :
+    let energy := fun (k b : α) =>
+      (xs.map fun i => momentumEnergy (c i) (g i) (t i) k b).sum
+    (energy 2 1 - energy 2 0) - (energy 1 1 - energy 1 0) =
+      (xs.map fun i => -2 * g i * t i).sum := by
+  dsimp only
+  induction xs with
+  | nil => simp
+  | cons i xs ih =>
+    simp only [List.map_cons, List.sum_cons]
+    have hi := momentum_interaction (c i) (g i) (t i)
+    grind
+
 end FluidMath
