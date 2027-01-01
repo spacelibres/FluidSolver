@@ -1,0 +1,7 @@
+file,bytes,sha256,source
+metadata.json,4542,06d822eec5b019ff2b956900a3895c9d4661a4023fe66876c09d69e6f233001d,https://data.mendeley.com/public-api/datasets/cx7j83pr69?version=1
+files.json,748,c115ae5848779f7207e5c97ae0364ee40571ea2f5845ffe90994b5733bb256fb,https://data.mendeley.com/public-api/datasets/cx7j83pr69/files?folder_id=root&version=1
+record.zip,16671428,2bbdfce8bac9103a1cf81c306d7c2eb9bc3e525e2fe9018b80033898e988f65f,https://data.mendeley.com/public-api/zip/cx7j83pr69/download/1
+palabos-hybrid.zip,17747894,3fbfc78b6e4b63330856039b4debee2d9c5c5cb13ad087577ba767c305aaaa69,record.zip!/Multi-GPU acceleration of PALABOS fluid solver usi/palabos-hybrid.zip
+palabos-master/examples/gpuExamples/cavity3d/cavity3d.cpp,29115,16965ac54ca6770dc2e30c5b3ac89ee47478e2bcf54f5228fd769eb56294c675,palabos-hybrid.zip
+palabos-master/examples/showCases/cavity3d/test/ref.dat,386,8825077a1a95e5d207f1ddef6eb660ea949c635d60f4652e0a13dadc74976b36,palabos-hybrid.zip
