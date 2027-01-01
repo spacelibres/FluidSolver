@@ -2,7 +2,22 @@
 
 [知识库索引](LITERATURE.md) · [工作计划第 4 节](../docs/WORK_PLAN.md#4-数据与参考解)
 
-2027-01-01 初筛 14 项来源或基准。2027-01-02 新增 D15 圆管网格，完成 D01、D02、D03、D05 和 D15 的本地启动检查。**其中四项读取了流场，另一项为网格。没有来源通过独立盲测准入。** 本地实测与来源自述分别记录，详见[启动数据验收单](STARTER_DATA.md)及[源文件清单](manifests/STARTER_DATA.csv)。
+2027-01-01 初筛 14 项来源或基准。2027-01-02 分两批取得 D01、D02、D03、D05 和 D15–D25 的文件或片段。25 个编号中 15 个有本地材料，范围从单个算例到完整源档不等。D04 及 D06–D14 仍为文献候选。**没有来源通过独立盲测准入。** 见[首批验收单](STARTER_DATA.md)、[首批清单](manifests/STARTER_DATA.csv)、[第二批证据卡](PHASE2_DATA.md)与[第二批清单](manifests/PHASE2_DATA.csv)。
+
+## 第二批取舍
+
+| 来源 | 已取得 | 准入决定 |
+|---|---|---|
+| D16 [Li，OpenFOAM 方腔与热流体](https://zenodo.org/records/23178513) | 记录下全部五个文件。核查三维顶盖方腔与自然对流共九个工况 | 顶盖方腔四个稳态工况用于发现，时间平均场与热流体分组 |
+| D17 [Hinder，LUMA 与 Code_Saturne](https://zenodo.org/records/7232085) | Re=400 三维耦合方腔整包 | 仅核验文件完整性，预留跨求解器核查 |
+| D18 [Hasler 与 Obrist，Tomo-PIV](https://zenodo.org/records/1163562) | 小型主动脉根部模型的实验速度与几何 | 非定常、含缺测、无压力，仅供观测专项 |
+| D19 [Azam 等，粗糙通道 Stokes 流](https://zenodo.org/records/24707624) | 数值补充包 | 低惯性阻力与各向异性校准候选 |
+| D20 [Pavlov，Poiseuille 对照矩阵](https://zenodo.org/records/20009661) | 72 条汇总记录及配套文件 | 格子 Boltzmann 壁面与分辨率对照，区别于 D15 圆管 |
+| D21 [Bartholomew 等，ASiMoV-CCS](https://zenodo.org/records/14357034) | 方腔中心线、探针与 Taylor–Green 涡资料 | 剖面与时变校准，不充作三维稳态全场 |
+| D22 [Cenzato 等，Ground-Wing](https://huggingface.co/datasets/andreacenzato/Ground-Wing) | 单个近地机翼工况的几何、表面与体网格文件 | 不可压 RANS，限大网格与外流专项 |
+| D23 [Immordino，ONERA M6](https://zenodo.org/records/17104981) | M6 表面包与说明 | 跨声速表面分析，不能计算体场误差 |
+| D24 [Ceci，超声速零压梯度边界层](https://zenodo.org/records/12810196) | M2 包 | 统计剖面，不能替代激波工况 |
+| D25 [Volpiani 等，激波与边界层相互作用](https://zenodo.org/records/8307822) | 两种壁温条件的输入、入口剖面与统计文件 | 已核成员完整性，统计量定义与二进制布局待核 |
 
 ## 优先核对
 
@@ -31,6 +46,6 @@
 
 ## P2 取舍与数据卡
 
-1. 优先核验 D01 与 D02 的适用子集，并行准备 D03 极限问题与 D04 校准题。若 D01 只有多几何少工况，缩小工况插值结论，避免混入几何外推。若 D02 的三维输出缺压力，则只参加速度专项。
+1. 优先采用 D16 的稳态组。D01 继续追溯母几何，D02 继续核对变量尺度和掩码。D03 检查低惯性极限，D04 与 D15 准备解析校准。D05 已补齐[同一算例五种配置](https://huggingface.co/datasets/asaydam/ms-cofd-2dsl-raw)，只比较二维离散差异。
 2. 先查授权、来源相互关系和公开元数据，生成划分清单。仅对发现集读取代表性样本。记录原始版本及摘要、下载方式、文件大小、实际数组形状、网格与权重、变量范围、无效值、边界、工况、求解器、收敛与可视化检查。
 3. 每个来源逐项给出“允许使用、限专项、拒绝、待核”决定与理由。若找不到足够的独立可比来源，保留缺项，追加定向检索。不能用不同方程的三个公开集合拼凑跨来源精度结论。

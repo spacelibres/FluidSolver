@@ -10,6 +10,7 @@ FluidSolver 研究如何从几何、边界条件和工况直接计算三维流�
 | [科研知识库](research/LITERATURE.md) | 公开题录、专题证据、近期预印本与适用边界 |
 | [工作计划审查](docs/PLAN_REVIEW.md) | 从文献证据到实验取舍，列出仍待验证的分歧 |
 | [启动数据验收单](research/STARTER_DATA.md) · [下载清单](research/manifests/STARTER_DATA.csv) | 本地样本、许可、字节范围、校验与适用边界 |
+| [第二批数据验收单](research/PHASE2_DATA.md) · [下载与划分清单](research/manifests/PHASE2_DATA.csv) | 三维方腔、网格加密、实验测量、预留数据与专项对照 |
 | [数据与基准台账](research/DATASETS.md) | 区分三维稳态候选、校准问题和后续专项 |
 | [独立评价协议](docs/WORK_PLAN.md#7-独立评价协议) | 误差定义、成本核算与盲测要求 |
 | [仓库规范](AGENTS.md) | 文件归类、命名、版本管理及提交检查 |
