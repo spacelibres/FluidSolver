@@ -18,6 +18,7 @@ pub mod pipe;
 pub mod porous;
 pub mod pressure_anchor;
 pub mod section;
+pub mod xpinn;
 
 const PATH: &str = "datasets/openfoam/23178513/LDC_3D_lid_driven_cavity.h5";
 const FILE_BYTES: usize = 7_935_823;

@@ -29,6 +29,7 @@ pub(super) fn check_roles(groups: &[Group]) -> Checked<()> {
         ("D16", "cavity-li", Role::Discovery, "cube-cavity"),
         ("D17", "cavity-coupled", Role::Reserved, "square-ldc"),
         ("D21", "asimov", Role::Calibration, "square-ldc"),
+        ("D26", "cavity-xpinn", Role::Calibration, "cube-cavity"),
     ] {
         if !groups
             .iter()

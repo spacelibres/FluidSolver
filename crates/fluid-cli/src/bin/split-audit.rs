@@ -22,11 +22,11 @@ const PINS: [(&str, &str); 4] = [
     ),
     (
         "PHASE2_DATA.csv",
-        "8f53bf04a72b4376465d6a6103741a4ff014efc286adf305df1482058048416b",
+        "f11c7d1e194e2ed11f859f7c6b2b24397cc80be0f54e2b97a52ae50dc867dc95",
     ),
     (
         "SPLITS.jsonl",
-        "f07d33fa09e9f9b8795420fbb424896d4bd6896a991338acc2bdb8cfce6d7ba5",
+        "8ec1b90ce3d1371b5920f76542900ec618e6d47fcafcf5f51b5c850c6e138f13",
     ),
 ];
 type Checked<T> = Result<T, String>;
@@ -285,9 +285,9 @@ mod tests {
     fn coupled_thin_domain_matches_square_cavity_only() {
         let t = tables();
         let files = parse(&t).unwrap();
-        assert_eq!(files.len(), 56);
+        assert_eq!(files.len(), 57);
         let g = verify_groups(&files, &t[3]).unwrap();
-        assert_eq!(g.len(), 17);
+        assert_eq!(g.len(), 18);
         assert_eq!(
             overlaps(&g),
             BTreeSet::from([("cavity-coupled", "asimov"), ("rotation-2d", "circle-2d")])
@@ -317,6 +317,11 @@ mod tests {
             .is_err()
         );
         for invalid in [
+            t[3].replace("cavity-xpinn", "other-xpinn"),
+            t[3].replace(
+                "\"cavity-xpinn\",\"family\":\"cube-cavity\"",
+                "\"cavity-xpinn\",\"family\":\"square-ldc\"",
+            ),
             t[3].replacen("reserved", "discovery", 1),
             t[3].replacen("discovery", "reserved", 1),
             t[3].replacen("specialist", "blind", 1),
