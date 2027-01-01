@@ -2,7 +2,7 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.45` |
+| 项目版本 | `0.0.46` |
 | 基线日期 | 2027-01-01 |
 | 状态 | P1 已通过[构建与复现核查](../research/ENVIRONMENT.md)，P2 已验收 [D16 字段与网格](../research/D16_AUDIT.md)及[场诊断](../reports/D16_CAVITY.md)，完成 [D02 首组十例](../research/FLOWBENCH_GROUP.md) 与 [D01](../research/D01_AUDIT.md) 的首批诊断，物理核查未完成。[资源预算](../research/BUDGET.md)和[证明记录](../research/PROOFS.md)分别维护 |
 | 研究目标 | 从几何、边界条件和工况直接计算三维流场，确定可降低计算成本的数学结构及其适用边界 |
@@ -117,6 +117,7 @@ Rust 采用 Cargo 工作区，Lean 采用 Lake 项目。分别锁定编译器、
 - [x] P2.1c-2c-4u [Re=100 方腔软件与证明附件](../research/literature/CAVITY_ATTACHMENTS.md)复核顶盖、剖面、稳态输出与四个外部定理。复用误差界证明网距舍入下标量判据的充分条件并验证反例。
 - [x] P2.1c-2c-4v [D02 外层覆写与近壁约束](../research/FLOWBENCH_OVERWRITE.md)。证明内部单元均值总可由共享节点构造，另在附加两壁条件的假设下核验首十例全部方向分量。
 - [x] P2.1c-2c-4w [D02 压力支撑](../research/FLOWBENCH_SUPPORT.md)。核对首组压力零值位置、局部插值范围和共享节点布尔覆盖，区分坐标假设与组合判据。
+- [x] P2.1c-2c-4x [D02 压力值与基准变换](../research/FLOWBENCH_FILL.md)。核查跨工况重复值、符号、固定来源复制与统一变换解释。
 - [ ] P2.1c-2c-4 补全 D01 母几何映射、D02 字段定义与尺度，核查边界与单位、网格质量、压力基准、守恒和稳态证据。D16 已完成[三工况中心线外部对照](../research/CAVITY_REFERENCE.md)，仍须独立检查原生面通量、残差历史与参考误差。D15 只补充校准几何。已检查场值的样本不得转入盲测。
 - [x] P2.2a [整组划分与接触审查](../research/DATA_SPLITS.md)。四份清单锁定，55 份非预留材料通过字节核查，两份预留档维持未准入。
 - [x] P2.2b-1 [合成顺序提案执行隔离](../research/ISOLATION.md)。验证零导入、资源拒绝与完整覆盖，复用[单锚定理](../research/PROOFS.md)核验判定不变。

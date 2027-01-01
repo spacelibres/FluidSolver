@@ -228,4 +228,14 @@ theorem interior_face_gap {α : Type*} [CommRing α] (m y : ℕ → α) (n : ℕ
     m 0 - (∑ i ∈ Finset.range n, (2 * y (2*i) - 2 * y (2*i+1))) - m (2*n) = 0 := by
   rw [cell_average_line m y n h, sub_sub_cancel, sub_self]
 
+/-- 同一空间模板可分别缩放、平移。锚定后每个二阶行列式为零，
+    即使存在零倍率或重复锚值也不需除法。 -/
+theorem pressure_template_minor {α : Type*} [CommRing α]
+    (x y z a b s t : α) :
+    pressureDifference (a*x+s) (a*y+s) * pressureDifference (b*z+t) (b*y+t)
+    - pressureDifference (b*x+t) (b*y+t) * pressureDifference (a*z+s) (a*y+s) = 0 := by
+  simp only [pressureDifference_add_right]
+  unfold pressureDifference
+  grind
+
 end FluidMath

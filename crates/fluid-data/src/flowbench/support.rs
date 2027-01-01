@@ -3,6 +3,9 @@
 use super::{Coverage, Fields, N, Prefixes, ROOT, check_regimes, invalid};
 use std::{io, path::Path};
 
+mod compare;
+pub mod fill;
+
 pub const STEPS: [usize; 5] = [0, 1, 2, 4, 8];
 const SCALE: usize = N * (N - 1);
 

@@ -291,3 +291,50 @@ fn pressure_support_is_not_a_distance_threshold_or_corner_union() {
         assert_eq!(r.global, [55704, 49856, 44400, 35480, 21312]);
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首组两个前缀和两个补段"]
+fn pressure_values_are_not_a_fixed_affine_template() {
+    let groups = fluid_data::flowbench::support::fill::audit_at(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.."
+    )))
+    .unwrap();
+    for g in groups {
+        assert_eq!((g.fixed, g.matched), (0, 0));
+        assert_eq!(
+            (g.n, g.distinct, g.peak_count),
+            if g.deep {
+                (24416, 3104, 22)
+            } else {
+                (70640, 8720, 31)
+            }
+        );
+        assert_eq!(g.samples.len(), 10);
+        assert!(g.samples.iter().all(|s| s.reject_constant));
+        if g.deep {
+            assert!(
+                g.samples
+                    .iter()
+                    .all(|s| s.positive == 0 || s.positive == g.n)
+            );
+            assert_eq!(g.samples.iter().filter(|s| s.positive > 0).count(), 6);
+        }
+        assert_eq!(g.pairs.len(), 45);
+        let mut counts = [0usize; 3];
+        for p in g.pairs {
+            assert!(p.first_shift.is_some() && p.first_template.is_some());
+            counts[0] += p.shift;
+            counts[1] += p.template;
+            counts[2] += p.flips;
+        }
+        assert_eq!(
+            counts,
+            if g.deep {
+                [1098662, 1098535, 585984]
+            } else {
+                [3178743, 3178681, 1694038]
+            }
+        );
+    }
+}

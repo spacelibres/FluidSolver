@@ -14,3 +14,4 @@ import FluidMath
 #print axioms FluidMath.liftPairs_sum
 #print axioms FluidMath.interior_cube_lift
 #print axioms FluidMath.interior_face_gap
+#print axioms FluidMath.pressure_template_minor

@@ -3,6 +3,7 @@ fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
         [flag] if flag == "--rays" || flag == "--overwrite" => return rays(flag == "--overwrite"),
+        [flag] if flag == "--fill" => return fill(),
         [flag] if flag == "--support" => return support(),
         [flag] if flag == "--strides" => return strides(),
         [flag] if flag == "--balance" => return balance(),
@@ -11,7 +12,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --rays、--overwrite、--support、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--overwrite、--support、--fill、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -223,6 +224,50 @@ fn support() -> std::io::Result<()> {
             print!(",{n}");
         }
         println!();
+    }
+    Ok(())
+}
+
+fn fill() -> std::io::Result<()> {
+    let groups = fluid_data::flowbench::support::fill::audit_at(std::path::Path::new("."))?;
+    println!(
+        "band,re,n,positive,distinct,peak_count,median_abs,max_abs,low,high,reject_constant,signatures,multiplicity,fixed,matched"
+    );
+    eprintln!("band,p,q,flips,shift,template,first_shift,first_template");
+    let pos = |x: Option<usize>| x.map_or(String::new(), |i| i.to_string());
+    for g in groups {
+        let band = if g.deep { "deep" } else { "all" };
+        for s in g.samples {
+            println!(
+                "{band},{},{},{},{},{},{:e},{:e},{},{},{},{},{},{},{}",
+                s.re,
+                g.n,
+                s.positive,
+                s.distinct,
+                s.peak_count,
+                s.median_abs,
+                s.max_abs,
+                s.low,
+                s.high,
+                s.reject_constant,
+                g.distinct,
+                g.peak_count,
+                g.fixed,
+                g.matched
+            );
+        }
+        for v in g.pairs {
+            eprintln!(
+                "{band},{},{},{},{},{},{},{}",
+                v.p,
+                v.q,
+                v.flips,
+                v.shift,
+                v.template,
+                pos(v.first_shift),
+                pos(v.first_template)
+            );
+        }
     }
     Ok(())
 }

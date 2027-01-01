@@ -184,3 +184,9 @@
 [Coverage](../proofs/FluidMath/Coverage.lean) 中 `support_iff_safe_corner` 允许任意单元与节点邻接关系、部分单元未观测。对每个已观测单元要求其活跃当且仅当至少一个相邻节点活跃。存在全局一致的节点标记，等价于每个已观测活跃单元都至少有一个不接触已观测非活跃单元的节点。充分性直接用全体符合限制的节点构造。该命题没有距离、数值或求和假设。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/CoverageChecks.lean`，[公理核查](../proofs/FluidMath/CoverageChecks.lean)显示本定理不依赖公理。等级 M2。应用于[压力布尔对照](FLOWBENCH_SUPPORT.md)时原点不参与约束。未形式化 Rust 索引与局部插值的距离前提。
+
+## 跨工况压力的共同模板
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `pressure_template_minor` 在交换环上复用 `pressureDifference_add_right`，消去两场各自的加法偏移，再证明同一组三个模板值分别乘任意因子后，两列锚定压差组成的二阶行列式为零。没有除法，不要求锚点分离。仅为必要条件，不能以未拒绝推断模板存在。[D02 应用](FLOWBENCH_FILL.md)的舍入和整数端点另由 Rust 核查。
+
+2027-01-02 首次同时展开压差定义使平移引理未被使用，改为先用引理再展开。通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理核查](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。

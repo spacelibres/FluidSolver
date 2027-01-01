@@ -86,7 +86,8 @@ fn d02_retains_momentum_counterexample_and_revises_axis_rule() {
     assert!(text.contains("P2-D02-024") && text.contains("2CG"));
     assert!(text.contains("P2-D02-020") && text.contains("84992"));
     assert!(text.contains("P2-D02-017") && text.contains("76232"));
-    assert!(text.contains("HL-032") && !text.contains("HL-006"));
+    assert!(text.contains("HL-033") && !text.contains("HL-006") && !text.contains("HL-032"));
+    assert!(text.contains("8720") && text.contains("P2-D02-037"));
     assert!(text.contains("P2-D02-035") && text.contains("24416"));
     assert!(!text.contains("HL-012") && !text.contains("HL-007"));
 }
