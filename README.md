@@ -15,6 +15,7 @@ FluidSolver 研究如何从几何、边界条件和工况直接计算三维流�
 | [Rust 核心](crates/fluid-core/src/lib.rs) · [证明记录](research/PROOFS.md) | 有向压差、单锚判定与共同平移的等价证明及浮点反例 |
 | [科研知识库](research/LITERATURE.md) | 公开题录、专题证据、近期预印本与适用边界 |
 | [工作计划审查](docs/PLAN_REVIEW.md) | 从文献证据到实验取舍，列出仍待验证的分歧 |
+| [分组与接触限制](research/DATA_SPLITS.md) · [划分清单](research/manifests/SPLITS.jsonl) | 资料分组、同源风险、候选可用输入和校验方法 |
 | [启动数据验收单](research/STARTER_DATA.md) · [下载清单](research/manifests/STARTER_DATA.csv) | 本地样本、许可、字节范围、校验与适用边界 |
 | [D01、D02 来源核查](research/SOURCE_INDEX.md) · [目录补采清单](research/manifests/SOURCE_INDEX.csv) | 核对归档版本、嵌套成员和数组长度，记录尚缺的几何与通道证据 |
 | [Aneumo 三维网格与通量](research/D01_AUDIT.md) · [舍入误差界](research/FLUX_ROUNDING.md) | 混合单元与边界的核查、失败记录及复现命令 |

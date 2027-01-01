@@ -2,7 +2,7 @@
 
 [知识库索引](LITERATURE.md) · [工作计划第 4 节](../docs/WORK_PLAN.md#4-数据与参考解)
 
-2027-01-01 初筛 14 项来源或基准。2027-01-02 分两批取得 D01、D02、D03、D05 和 D15–D25 的文件或片段。25 个编号中 15 个有本地材料，范围从单个算例到完整源档不等。D04 及 D06–D14 仍为文献候选。**没有来源通过独立盲测准入。** 见[首批验收单](STARTER_DATA.md)、[首批清单](manifests/STARTER_DATA.csv)、[第二批证据卡](PHASE2_DATA.md)与[第二批清单](manifests/PHASE2_DATA.csv)。
+2027-01-01 初筛 14 项来源或基准。2027-01-02 分两批取得 D01、D02、D03、D05 和 D15–D25 的文件或片段。25 个编号中 15 个有本地材料，范围从单个算例到完整源档不等。D04 及 D06–D14 仍为文献候选。**没有来源通过独立盲测准入。** [整组划分与限制](DATA_SPLITS.md)及[机器清单](manifests/SPLITS.jsonl)覆盖所有已登记原件和区段。 见[首批验收单](STARTER_DATA.md)、[首批清单](manifests/STARTER_DATA.csv)、[第二批证据卡](PHASE2_DATA.md)与[第二批清单](manifests/PHASE2_DATA.csv)。
 
 ## 第二批取舍
 

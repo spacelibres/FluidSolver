@@ -2,4 +2,4 @@
 
 1. 中断后先查 [CHANGELOG](../CHANGELOG.md)、[当前状态](STATUS.md)、Git 状态及[资源余量](BUDGET.md)。按[环境记录](ENVIRONMENT.md)复核 Rust 和 Lean 的锁定版本、测试与公理。
 2. 先用 [HL 回放](HEURISTIC_LEARNING.md)查当前来源的有效规则、竞争解释与待查项。[顺序学习](EVOLUTION.md)未通过通用采用标准，继续完整核查。P2.1c-2c-4 的 [D01 两档异常](FLUX_ROUNDING.md)维持发现用途，获得原始面通量、母几何或迭代记录后再审。[D02 首十例](FLOWBENCH_GROUP.md)归同组，后续查坐标偏移、压力规范及逐例稳态依据。沿用[第一批验收单](STARTER_DATA.md)的用途限制，未知项不猜填。
-3. 按[方腔证据](D16_AUDIT.md)限制用途，另查可比的独立稳态和参考误差。P2.2 登记整组划分，禁止将已看过的场转为盲测。隔离评价尚未建立，预留数据不解包、不读取场值。未完成 P2 不进入算法筛选。
+3. 按[方腔证据](D16_AUDIT.md)限制用途，另查可比的独立稳态和参考误差。P2.2a 已完成，运行 `cargo run --locked -p fluid-cli --bin split-audit -- --check` 复核[划分](DATA_SPLITS.md)。P2.2b 用合成文件验证候选执行环境不能读取预留数据或修改评分器。继续以 D16 四场检验局部梯度与低维性。禁止将已看过的场转为盲测。隔离评价尚未建立，预留数据不解包、不读取场值。未完成 P2 不进入算法筛选。
