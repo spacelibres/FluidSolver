@@ -1,0 +1,8 @@
+[package]
+name = "fluid-cli"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+fluid-data = { path = "../fluid-data" }

@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 use std::fs::File;
 use std::io::{self, Read};
 
+pub mod cavity_fields;
 pub mod cavity_grid;
 
 const PATH: &str = "datasets/openfoam/23178513/LDC_3D_lid_driven_cavity.h5";

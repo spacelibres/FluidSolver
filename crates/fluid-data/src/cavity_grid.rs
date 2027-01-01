@@ -47,7 +47,7 @@ impl Grid {
         self.nodes[index([i, j, k], self.n + 1)]
     }
 
-    fn build(case: &CavityCase, n: usize) -> io::Result<Self> {
+    pub(crate) fn build(case: &CavityCase, n: usize) -> io::Result<Self> {
         let cells = n.pow(3);
         if case.points.len() != (n + 1).pow(3)
             || [
@@ -201,13 +201,13 @@ fn assign(slot: &mut usize, row: usize) -> io::Result<()> {
 
 // Kahan 补偿求和，控制约十万项累加的舍入误差。
 #[derive(Default)]
-struct Sum {
-    value: f64,
+pub(crate) struct Sum {
+    pub(crate) value: f64,
     correction: f64,
 }
 
 impl Sum {
-    fn add(&mut self, term: f64) {
+    pub(crate) fn add(&mut self, term: f64) {
         let y = term - self.correction;
         let next = self.value + y;
         self.correction = (next - self.value) - y;
