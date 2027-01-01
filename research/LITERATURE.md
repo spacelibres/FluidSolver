@@ -6,6 +6,7 @@
 |---|---:|---|
 | [启发式学习协议](HEURISTIC_LEARNING.md) | 选择与生成启发式、反例驱动修订、等预算比较 | 如何从已有结论选择下一轮检验，如何检验学习方法本身 |
 | [检索记录](literature/SEARCH_LOG.md) · [候选题录 CSV](literature/SEARCH_2027-01-01.csv) | 20 组查询，858 次命中，851 条唯一标识记录 | 搜过哪里，有哪些遗漏和误命中 |
+| [方腔检索与版本核查](literature/CAVITY_SEARCH.md) | 977 个目录标识，8 条顶盖方腔题名匹配 | 哪些证据可核查求解器，哪些数据无法直接对照 |
 | [数值、发现与验证证据卡](literature/EVIDENCE.md) | N01–N10、S01–S10、V01–V06 | 哪些已有方法必须比较，哪些结论有严格前提 |
 | [前沿跟踪](literature/FRONTIER.md) | F01–F22 | 2026 年出现或修订了哪些值得检验的新线索 |
 | [数据与基准台账](DATASETS.md) · [首批](STARTER_DATA.md) · [第二批](PHASE2_DATA.md) | D01–D25 | 哪些样本已实读，哪些可作校准、只适合专项或已隔离预留 |

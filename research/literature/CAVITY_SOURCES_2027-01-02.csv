@@ -1,0 +1,15 @@
+file,bytes,sha256,url
+oa.json,2662,814a5c4405e672937821985a9fc39e618c03cd9f112b6e468166fe8ed500fa5d,"https://api.openalex.org/works?filter=title.search:lid-driven%20cavity,type:dataset&per_page=100&select=id,doi,title"
+oa2.raw,32540,b1649bd93a43cbb2fe11267c901a5e0b2d5a97aa2e7d63a63fc4da7b09f622d5,"https://api.openalex.org/works?filter=title.search:cavity,type:dataset&per_page=200&select=id,doi,title"
+p2.raw,38676,d4d72f77a14c047160a144aaf41a005671a95bc3a9d4d25a6fa3944552678cc8,"https://api.openalex.org/works?filter=title.search:cavity,type:dataset&per_page=200&select=id,doi,title&page=2"
+p3.raw,42114,e2fd33bee9f1bb88a4a713755acd6c00f77ab2e8a02f9f02322a1211bbed50a0,"https://api.openalex.org/works?filter=title.search:cavity,type:dataset&per_page=200&select=id,doi,title&page=3"
+p4.raw,47245,5840c95343bd5b03ff5881eeef3e8cf5f9e4547a61ee2b1f07c55c11bdfee300,"https://api.openalex.org/works?filter=title.search:cavity,type:dataset&per_page=200&select=id,doi,title&page=4"
+p5.raw,37748,eb70593335e67f3eb29c03afede617dbed5747b7d614c48378a2434a4fad7238,"https://api.openalex.org/works?filter=title.search:cavity,type:dataset&per_page=200&select=id,doi,title&page=5"
+oa3.raw,10149,936f6f0f6d02a03fd7bfbd9eeffccc970d3887f0af6a22210d00c9ec3e9e3a61,"https://api.openalex.org/works?filter=type:dataset&search=%22lid-driven%20cavity%22&per_page=200&select=id,doi,title"
+detail.raw,137226,e0bc6206a04fe85a4b74cbbcd1fe4f57243b1054e1a71af35a14f05a27ee43c0,"https://api.openalex.org/works?filter=type:dataset&search=%22lid-driven%20cavity%22&per_page=200&select=id,doi,title,abstract_inverted_index"
+crossref.json,10093,6c2b43fc1105952189f522611e7c116a945b23178441dff9e9c97153c6fd74c3,"https://api.crossref.org/works?query.title=lid-driven%20cavity&filter=type:dataset&rows=100&select=title,DOI"
+v1.raw,606809,e38d5fc71339c64da6dfe3126a763cb31ed839c3bc0c624b1feb210c977f7997,https://arxiv.org/html/2607.20321v1
+v2.raw,608702,d50dd055631ea79ae0526af12d839ea3830869c40cc5c25e3c2095d5e173f8bd,https://arxiv.org/html/2607.20321v2
+v3.raw,649834,3ef13bb882499b8148fffb0e1c47e2bf91e3e185bcfa26dca37cc1a2c32dc9b9,https://arxiv.org/html/2607.20321v3
+zhou.raw,848443,8c2949c49c3ff1b74f4d771a541c7b6721c6d3e041f2bd9436841118b64f08db,https://arxiv.org/html/2611.19741v1
+palabos.raw,258790,511d37a94042fe8e6531a701763eba1144ec6d267825b3fd53c3c8c8c4eece5b,https://arxiv.org/html/2506.09242v1

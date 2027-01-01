@@ -10,7 +10,7 @@
 
 ### D16 · 主发现集
 
-[Li 的原始记录](https://zenodo.org/records/23178513) · [配套预印本](https://arxiv.org/abs/2607.20321) · [三维方腔高精度方法参考](https://www.sciencedirect.com/science/article/pii/S0021999105000033)
+[Li 的原始记录](https://zenodo.org/records/23178513) · [配套预印本 v3](https://arxiv.org/html/2607.20321v3) · [版本差异与复查](literature/CAVITY_SEARCH.md) · [三维方腔高精度方法参考](https://www.sciencedirect.com/science/article/pii/S0021999105000033)
 
 本地目录 `datasets/openfoam/23178513/`。数据记录的五个文件全部通过发布方 MD5。两份 HDF5 由 HDF5 2.3.1 的 h5dump 读取，核查九组共 62 个数据集的元素数、范围和摘要。数值检查见本地 `inspection.csv`，几何复核见 `mesh_audit.csv`。未运行任何来源附带的程序。
 

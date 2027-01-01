@@ -2,7 +2,7 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.28` |
+| 项目版本 | `0.0.29` |
 | 基线日期 | 2027-01-01 |
 | 状态 | P1 已通过[构建与复现核查](../research/ENVIRONMENT.md)，P2 已验收 [D16 字段与网格](../research/D16_AUDIT.md)及[场诊断](../reports/D16_CAVITY.md)，完成 [D02 首组十例](../research/FLOWBENCH_GROUP.md) 与 [D01](../research/D01_AUDIT.md) 的首批诊断，物理核查未完成。[资源预算](../research/BUDGET.md)和[证明记录](../research/PROOFS.md)分别维护 |
 | 研究目标 | 从几何、边界条件和工况直接计算三维流场，确定可降低计算成本的数学结构及其适用边界 |
@@ -101,6 +101,7 @@ Rust 采用 Cargo 工作区，Lean 采用 Lake 项目。分别锁定编译器、
 - [x] P2.1c-2c-4e [D03 周期球阵](../research/POROUS_AUDIT.md)核查三档点云、壁面存值和五截面求积。仅限校准诊断，壁面严格零值条件未通过。
 - [x] P2.1c-2c-4f [D02 首组距离、压力与残差分解](../research/FLOWBENCH_SCALE.md)核对作者代码与字段。修订 HL-012，保留两项动量反例并检查取点敏感性。
 - [x] P2.1c-2c-4g [D02 首组障碍邻域](../research/FLOWBENCH_NEIGHBORHOOD.md)定位两例排序翻转并保留两种邻域定义不一致的反例。已证明分区判据，修订 HL-023。
+- [x] P2.1c-2c-4h [方腔公开资料与版本](../research/literature/CAVITY_SEARCH.md)核查三版论文及 D16 求解器属性，建跨查询索引。未取得独立收敛历史。
 - [ ] P2.1c-2c-4 补全 D01 母几何映射、D02 字段定义与尺度，核查边界与单位、网格质量、压力基准、守恒和稳态证据。D16 已完成[三工况中心线外部对照](../research/CAVITY_REFERENCE.md)，仍须独立检查原生面通量、残差历史与参考误差。D15 只补充校准几何。已检查场值的样本不得转入盲测。
 - [x] P2.2a [整组划分与接触审查](../research/DATA_SPLITS.md)。四份清单锁定，51 份非预留材料通过字节核查，两份预留档维持未准入。
 - [x] P2.2b-1 [合成顺序提案执行隔离](../research/ISOLATION.md)。验证零导入、资源拒绝与完整覆盖，复用[单锚定理](../research/PROOFS.md)核验判定不变。
