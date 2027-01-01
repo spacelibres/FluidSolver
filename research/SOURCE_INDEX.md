@@ -40,4 +40,8 @@
 
 ## 后续补采 · 0.0.15
 
-[千例版三维说明与首十例核验](FLOWBENCH_GROUP.md)更新了原先限于八例的结论。清单末两行是相邻的压缩区段，配合首批前缀使用，不能作为独立归档解码。
+[千例版三维说明与首十例核验](FLOWBENCH_GROUP.md)更新了原先限于八例的结论。清单中 D02 的两个 part9-10 文件是与各自原前缀相邻的压缩区段，配合首批前缀使用，不能作为独立归档解码。
+
+## 上游复核 · 0.0.16
+
+2027-01-02 复查 [D01 数据 API](https://huggingface.co/api/datasets/SAIS-Life-Science/Aneumo)、[D02 数据 API](https://huggingface.co/api/datasets/BGLab/FlowBench)，两者当前的提交仍分别是 f801ade、937c672 开头的已锁定版本。D01 新增 g2.mesh 与 g2.high 两个区段，见[舍入检验](FLUX_ROUNDING.md)。D16 的[原生通量与收敛证据核查](D16_AUDIT.md)单独记录。

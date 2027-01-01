@@ -38,7 +38,7 @@ fn edges(ring: &[usize]) -> impl Iterator<Item = (usize, usize)> + '_ {
 }
 
 // 以最小点号为起点，以相邻点号决定方向，不能只排序后比较集合。
-fn canonical(ring: &[usize]) -> io::Result<(Vec<usize>, bool)> {
+pub(super) fn canonical(ring: &[usize]) -> io::Result<(Vec<usize>, bool)> {
     if ring.len() < 3 || ring.iter().enumerate().any(|(k, p)| ring[..k].contains(p)) {
         return Err(invalid("面不足三点或点号重复"));
     }

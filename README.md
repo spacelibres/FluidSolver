@@ -17,7 +17,7 @@ FluidSolver 研究如何从几何、边界条件和工况直接计算三维流�
 | [工作计划审查](docs/PLAN_REVIEW.md) | 从文献证据到实验取舍，列出仍待验证的分歧 |
 | [启动数据验收单](research/STARTER_DATA.md) · [下载清单](research/manifests/STARTER_DATA.csv) | 本地样本、许可、字节范围、校验与适用边界 |
 | [D01、D02 来源核查](research/SOURCE_INDEX.md) · [目录补采清单](research/manifests/SOURCE_INDEX.csv) | 核对归档版本、嵌套成员和数组长度，记录尚缺的几何与通道证据 |
-| [Aneumo 三维网格与通量](research/D01_AUDIT.md) | 混合单元与边界的核查、失败记录及复现命令 |
+| [Aneumo 三维网格与通量](research/D01_AUDIT.md) · [舍入误差界](research/FLUX_ROUNDING.md) | 混合单元与边界的核查、失败记录及复现命令 |
 | [FlowBench 首八例](research/D02_AUDIT.md) · [首组补全](research/FLOWBENCH_GROUP.md) | 十例掩码、壁面、轴向与通道对照，提供论文依据与复算步骤 |
 | [第二批数据验收单](research/PHASE2_DATA.md) · [下载与划分清单](research/manifests/PHASE2_DATA.csv) | 三维方腔、网格加密、实验测量、预留数据与专项对照 |
 | [数据与基准台账](research/DATASETS.md) | 区分三维稳态候选、校准问题和后续专项 |

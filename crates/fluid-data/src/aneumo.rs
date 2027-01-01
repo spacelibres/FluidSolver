@@ -2,6 +2,7 @@
 use super::invalid;
 use std::io;
 mod mesh;
+pub mod rounding;
 mod source;
 #[cfg(test)]
 mod tests;

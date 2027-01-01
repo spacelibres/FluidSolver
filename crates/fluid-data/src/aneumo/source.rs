@@ -33,8 +33,17 @@ pub(super) struct Archive {
 impl Archive {
     pub fn open(root: &Path, id: usize) -> io::Result<Self> {
         let (length, sha) = RANGES[id - 1];
+        Self::range(
+            root,
+            &format!("g{id}.vtk.bin"),
+            length,
+            sha,
+            RATES.len() * PARTS.len(),
+        )
+    }
+    fn range(root: &Path, file: &str, length: usize, sha: &str, count: usize) -> io::Result<Self> {
         let mut raw = Vec::with_capacity(length + 1);
-        std::fs::File::open(root.join(format!("ranges/g{id}.vtk.bin")))?
+        std::fs::File::open(root.join("ranges").join(file))?
             .take((length + 1) as u64)
             .read_to_end(&mut raw)?;
         if raw.len() != length || format!("{:x}", Sha256::digest(&raw)) != sha {
@@ -77,7 +86,7 @@ impl Archive {
             }
             pos = end;
         }
-        if members.len() != RATES.len() * PARTS.len() {
+        if members.len() != count {
             return Err(invalid("成员数不符"));
         }
         Ok(Self { raw, members })
@@ -358,4 +367,218 @@ impl Archive {
             fingerprint: hash.finalize().into(),
         })
     }
+}
+
+// 固定工况的 NPY 仅检查与 VTK PointData 的逐列同一性。
+fn check_points(npy: &[u8], vtk: &[u8]) -> io::Result<(usize, usize)> {
+    let xml =
+        roxmltree::Document::parse(std::str::from_utf8(vtk).map_err(invalid)?).map_err(invalid)?;
+    let piece = xml
+        .descendants()
+        .find(|n| n.has_tag_name("Piece"))
+        .ok_or_else(|| invalid("缺少 Piece"))?;
+    let n = size(piece, "NumberOfPoints")?;
+    let fields = child(piece, "PointData")?;
+    let xyz = floats::<3>(child(piece, "Points")?, "Points", n)?;
+    let p = floats::<1>(fields, "p", n)?;
+    let u = floats::<3>(fields, "U", n)?;
+    let mut header = [b' '; 128];
+    header[..10].copy_from_slice(b"\x93NUMPY\x01\x00\x76\x00");
+    let shape = format!("{{'descr': '<f8', 'fortran_order': False, 'shape': ({n}, 7), }}");
+    header[10..10 + shape.len()].copy_from_slice(shape.as_bytes());
+    header[127] = b'\n';
+    if npy.len() != 128 + n * 56 || npy[..128] != header {
+        return Err(invalid("NPY 头或文件长度异常"));
+    }
+    let mut mismatches = 0;
+    for (i, row) in npy[128..].as_chunks::<56>().0.iter().enumerate() {
+        for (b, x) in row
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .zip(xyz[i].iter().chain(&p[i]).chain(&u[i]))
+        {
+            if f64::from_le_bytes(*b).to_bits() != x.to_bits() {
+                mismatches += 1;
+            }
+        }
+    }
+    Ok((n, mismatches))
+}
+
+pub(super) struct Extra {
+    pub rows: usize,
+    pub npy_diff: usize,
+    pub xyz_diff: usize,
+    pub patch_diff: [usize; 3],
+    pub geometry: Geometry,
+    pub fingerprint: [u8; 32],
+}
+
+pub(super) fn supplement(root: &Path, vtk: &Archive) -> io::Result<Extra> {
+    let npy = Archive::range(
+        root,
+        "g2.high.bin",
+        4419024,
+        "3e1ee9820aa033799f57386f9a40df6c2f389a5a67c5541b826f2feb905ffe9d",
+        4,
+    )?;
+    let mut n = 0;
+    let mut mismatches = 0;
+    for part in PARTS {
+        let field = part.split('.').next().unwrap();
+        let (rows, diff) = check_points(
+            &npy.read(&format!("2/npy/m=0.004/array_{field}_2.npy"))?,
+            &vtk.read(&format!("2/VTK/m=0.004/{part}"))?,
+        )?;
+        n += rows;
+        mismatches += diff;
+    }
+    let msh = Archive::range(
+        root,
+        "g2.mesh.bin",
+        7123713,
+        "2fbe7e5b1dfba81a122d3bbecf79aa59c8978141c17fe8a7ff38e60b736fc7d7",
+        1,
+    )?
+    .read("2/Mesh/2.msh")?;
+    let text = std::str::from_utf8(&msh).map_err(invalid)?;
+    for marker in [
+        "(10 (0 1 26a27 0))",
+        "(12 (0 1 d9e9 0))",
+        "(13 (0 1 3d430 0))",
+        "(39 (12 mass-flow-inlet inlet)(",
+        "(39 (13 pressure-outlet outlet)(",
+        "(39 (14 wall wall)(",
+    ] {
+        if !text.lines().any(|s| s == marker) {
+            return Err(invalid("网格区记录未匹配"));
+        }
+    }
+    let mut case = vtk.case(2, "0.004", true)?;
+    let mut grid = case.grid.take().ok_or_else(|| invalid("缺少网格"))?;
+    let coords = &grid.points;
+    let mut native = Vec::new();
+    let mut lines = text.lines();
+    let mut start = 0;
+    let mut unequal = 0;
+    // 按 Fluent 节记录的十六进制节点范围配对，保留原序，禁止最近邻修补。
+    for (label, end) in [
+        ("(10 (9 1 75 2 3) (", 0x75),
+        ("(10 (59 76 128b 2 3) (", 0x128b),
+        ("(10 (69 128c 5123 2 3) (", 0x5123),
+        ("(10 (71 5124 26a27 1 3) (", 0x26a27),
+    ] {
+        if !lines.any(|s| s == label) {
+            return Err(invalid("缺少节点区"));
+        }
+        for point in coords
+            .get(start..end)
+            .ok_or_else(|| invalid("顶点数不符"))?
+        {
+            let mut fields = lines
+                .next()
+                .ok_or_else(|| invalid("缺少节点行"))?
+                .split_ascii_whitespace();
+            let mut xyz = [0.; 3];
+            for (j, x) in point.iter().enumerate() {
+                let v = fields
+                    .next()
+                    .ok_or_else(|| invalid("缺坐标"))?
+                    .parse::<f64>()
+                    .map_err(invalid)?;
+                if !v.is_finite() {
+                    return Err(invalid("非有限节点"));
+                }
+                xyz[j] = v;
+                unequal += usize::from((v as f32).to_bits() != (*x as f32).to_bits());
+            }
+            native.push(xyz);
+            if fields.next().is_some() {
+                return Err(invalid("节点列数异常"));
+            }
+        }
+        start = end;
+    }
+    if start != coords.len() {
+        return Err(invalid("节点总数异常"));
+    }
+    // 只以 VTK 活跃顶点的位型建立反查，核实三组顶点环与原网格一一对应。
+    let mut ids = BTreeMap::new();
+    for &i in grid.cells.iter().flat_map(|c| &c.nodes) {
+        if ids
+            .insert(coords[i].map(f64::to_bits), i)
+            .is_some_and(|j| j != i)
+        {
+            return Err(invalid("活跃坐标有歧义"));
+        }
+    }
+    let mut patch_diff = [0; 3];
+    let headers = [
+        ("(13 (c 14cc 171f 14 5) (", 596),
+        ("(13 (d 1155 14cb 5 5) (", 887),
+        ("(13 (e 1 1154 3 5) (", 4436),
+    ];
+    for (k, (patch, (header, count))) in case.patches.iter_mut().zip(headers).enumerate() {
+        if patch.polygons.len() != count {
+            return Err(invalid("面数不符"));
+        }
+        let mut lines = text.lines();
+        if !lines.any(|s| s == header) {
+            return Err(invalid("没有找到边界区"));
+        }
+        let mut faces = BTreeMap::new();
+        for _ in 0..count {
+            let row = lines
+                .next()
+                .ok_or_else(|| invalid("面记录截断"))?
+                .split_ascii_whitespace()
+                .map(|s| usize::from_str_radix(s, 16).map_err(invalid))
+                .collect::<io::Result<Vec<_>>>()?;
+            if row.len() < 6
+                || row[0] != row.len() - 3
+                || row[row.len() - 1] != 0
+                || !(1..=grid.cells.len()).contains(&row[row.len() - 2])
+            {
+                return Err(invalid("面记录格式异常"));
+            }
+            let (key, sign) = mesh::canonical(&row[1..=row[0]])?;
+            if faces.insert(key, sign).is_some() {
+                return Err(invalid("重复原生面"));
+            }
+        }
+        let mut local = Vec::new();
+        for p in &mut patch.points {
+            let i = *ids
+                .get(&p.map(f64::to_bits))
+                .ok_or_else(|| invalid("边界节点无匹配"))?;
+            local.push(i + 1);
+            for j in 0..3 {
+                patch_diff[k] +=
+                    usize::from((native[i][j] as f32).to_bits() != (p[j] as f32).to_bits());
+            }
+            *p = native[i];
+        }
+        let mut orientation = None;
+        for ring in &patch.polygons {
+            let global = ring.iter().map(|&i| local[i]).collect::<Vec<_>>();
+            let (key, sign) = mesh::canonical(&global)?;
+            let same = faces.remove(&key).ok_or_else(|| invalid("原生面环不符"))? == sign;
+            if orientation.replace(same).is_some_and(|old| old != same) {
+                return Err(invalid("边界方向关系不一致"));
+            }
+        }
+        if !faces.is_empty() {
+            return Err(invalid("原生面未匹配完"));
+        }
+    }
+    grid.points = native;
+    Ok(Extra {
+        rows: n,
+        npy_diff: mismatches,
+        xyz_diff: unequal,
+        patch_diff,
+        geometry: mesh::build(&grid, &case.patches)?,
+        fingerprint: case.fingerprint,
+    })
 }

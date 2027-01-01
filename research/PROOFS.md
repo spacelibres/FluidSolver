@@ -60,3 +60,11 @@
 每例共 110,592 个位置，锚点自身不计作冲突。指数 k 表示最大偏差落在 [2ᵏ,2ᵏ⁺¹) m²/s²。八次最大偏差均小于 2⁻⁵² m²/s²。计数受锚点影响，精确检查中“全部一致”在每种选择下都为假。Re=400 末点示例直接推翻了“普通浮点减法全相等就等于精确平移”的假设，不能把这些末位差异解释为流场求解误差。
 
 第二条路径将 D16 每个数乘以 2¹¹⁰，逐个检查无小数部分、绝对值小于 2¹²⁴ 及可逆性，再用 i128 分别求两场相对锚点的压差。所有不等数、首个矛盾位置和最大偏差指数均一致。此缩放方式仅适用于通过这些范围检查的数据。运行 `cargo run --locked --release -p fluid-data --example pressure_anchor` 复现表格，运行 `cargo test --locked --release -p fluid-data --lib pressure_anchor -- --ignored` 复核。见[运行记录](EXPERIMENTS.jsonl)。
+
+## P2-FLUX · 由标量误差界构造通量排零判据
+
+[原问题](FLUX_ROUNDING.md) · [Lean 定理](../proofs/FluidMath/Enclosure.lean) · [公理与实例](../proofs/FluidMath/EnclosureChecks.lean)
+
+在具有相容严格序的线性有序交换环中，若真实值 x、y 与中心 a、b 的差的绝对值分别不超过 r、s，则加减结果相对中心和或差的误差不超过 r+s。乘积误差不超过 r(|b|+s)+|a|s。对任一满足界限的值 x，若半径严格小于中心的绝对值，则 x 不为零。这一条不需要序与乘法相容。链式应用前三条传播各个三重积与和的界，最后一条给出拒绝条件。半径等于中心绝对值时，零是允许值。
+
+2027-01-02 用 `lake --wfail build` 和 `lake env lean FluidMath/EnclosureChecks.lean` 检查通过。加减乘三条列出 propext、Classical.choice、Quot.sound，排零仅列出 propext。整数实例包含严格排零与非严格边界反例。等级 M2，核验的是标量递推规则。未在 Lean 内证明 binary32 舍入单元、VTK 数据、几何离散、整个求和循环或 Rust 实现的正确性。
