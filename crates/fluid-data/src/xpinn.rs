@@ -13,6 +13,7 @@ const FILE: &str =
     "halabi95-xpinn-3d-reconstruction-0a81832/data/cavity_re1000/cavity_re1000_reference.npz";
 const OUTER: &str = "803ec07d1b0d622c63f8ebfc8172638bae1f7bf93c18328d2bc6389e3dfeac01";
 const INNER: &str = "192516186906d98aece4eb38a5d38215e00141a306ba5386aadc7080990cbe44";
+pub mod comparison;
 const N: usize = 64;
 const COUNT: usize = N * N * N;
 const NAMES: [&str; 5] = ["coordinates.npy", "u.npy", "v.npy", "w.npy", "p.npy"];
@@ -168,10 +169,12 @@ pub struct Audit {
     pub wall_counts: [usize; 6],
     pub wall_errors: [usize; 6],
 }
+fn reference(root: &Path) -> io::Result<crate::CavityCase> {
+    D16::from_bytes(read(root, PATH, FILE_BYTES)?)?.read_case(SteadyRe::new(1000).unwrap())
+}
 pub fn audit_at(root: &Path) -> io::Result<Audit> {
     let grid = load_at(root)?;
-    let li =
-        D16::from_bytes(read(root, PATH, FILE_BYTES)?)?.read_case(SteadyRe::new(1000).unwrap())?;
+    let li = reference(root)?;
     let mut common_centers = 0;
     let mut coincident_values = 0;
     for (i, p) in li.cell_centers.iter().enumerate() {

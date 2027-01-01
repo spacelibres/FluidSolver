@@ -29,3 +29,35 @@ fn calibration_cavity_is_an_interior_grid_not_a_wall_check() {
         assert_eq!(line.rsplit(',').next(), Some(hash.as_str()));
     }
 }
+
+#[test]
+#[ignore = "需要 D16 及 D26 的固定版本"]
+fn pressure_concentration_depends_on_band_and_mapping() {
+    let result = fluid_data::xpinn::comparison::audit_at(Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.."
+    )))
+    .unwrap();
+    assert_eq!(result.pairs.len(), 3);
+    assert!(result.gauge_peak <= 1e-11);
+    for reading in &result.readings {
+        assert_eq!(reading.profiles.len(), 96);
+        assert!(reading.peak <= 1e-11);
+    }
+    for p in &result.pairs[..2] {
+        let [total, wide, _, thin, _] = p;
+        assert_eq!([total.n, wide.n, thin.n], [110592, 6048, 736]);
+        assert!((0.68..0.70).contains(&(wide.pressure[2] / total.pressure[2])));
+        assert!((0.40..0.44).contains(&(thin.pressure[2] / total.pressure[2])));
+        for j in 0..2 {
+            assert!(wide.pressure[j] / total.pressure[j] > wide.pressure[2] / total.pressure[2]);
+            assert!(thin.pressure[j] / total.pressure[j] > 0.5);
+        }
+    }
+    let [linear, cubic, mapping] = result.pairs.as_slice() else {
+        panic!("missing control")
+    };
+    assert!(linear[0].pressure[2] > cubic[0].pressure[2]);
+    assert!(linear[0].speed[2] < cubic[0].speed[2]);
+    assert!(mapping[3].pressure[2] / mapping[0].pressure[2] > 0.8);
+}

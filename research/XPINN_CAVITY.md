@@ -36,3 +36,5 @@
 - 内层 NPZ 长 7,341,144 字节，SHA-256 为 `192516186906d98aece4eb38a5d38215e00141a306ba5386aadc7080990cbe44`。本地计算的 Git blob `4b867bff2e0569c9d12594e6cbf33abb5c1fbfe6` 与[标签对应的树](https://api.github.com/repos/halabi95/xpinn-3d-reconstruction/git/trees/0a818325be87fb20b3fbe571f171fb964b8b34a4?recursive=1)完全匹配。两个发布入口只算一份材料。
 - [Rust 读取器](../crates/fluid-data/src/xpinn.rs)限制整包长度与摘要，按登记偏移验证局部头、路径和方法。对 Deflate 负载限制解压长度，核对消费字节、CRC32 和内层摘要。五个 NPY 均为 1.0 版、小端 Float32、C 顺序，拒绝其他形状、对象、非有限数和重复坐标。使用 .NET ZipArchive 独立读出各 NPY，跳过 128 字节头后的五项 SHA-256 都与 [Rust 输出](manifests/D26_FIELDS.csv)一致。首次数组复核调用了不存在的三参数 HashData 重载，改用 ComputeHash 后逐项完成。
 - 从仓库根目录运行 `cargo run --frozen --release -p fluid-data --example xpinn_cavity`。P2-D26-001、002 的 CSV 和网格日志分别逐字节相同，见[实验记录](EXPERIMENTS.jsonl)。后续先固定同址插值算子、顶盖边缘的单独报告范围和全域压力规范，再做跨来源比较。
+
+0.0.42 [同址校准与中线对照](CAVITY_CROSS_GRID.md)已完成，保留两种插值和顶盖边缘带的敏感性。原始采样、压力尺度和独立求解证据仍待查。
