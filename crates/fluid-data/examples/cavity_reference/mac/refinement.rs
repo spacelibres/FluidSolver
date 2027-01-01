@@ -3,6 +3,9 @@ use super::{Field, Index, bad, load, minima, shift};
 use fluid_data::{D16, SteadyRe, cavity_fields::analyse, cavity_grid::Grid};
 use std::{ffi::OsString, io, path::Path};
 
+#[path = "refinement/edge.rs"]
+pub(crate) mod edge;
+
 type Center = [f64; 4]; // p, u, v, w
 fn positions(n: i32) -> impl Iterator<Item = Index> {
     (0..n).flat_map(move |z| (0..n).flat_map(move |y| (0..n).map(move |x| [x, y, z])))

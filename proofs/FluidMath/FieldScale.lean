@@ -102,4 +102,16 @@ theorem gauge_energy_shift {α ι : Type*} [CommRing α] (xs : List ι)
       grind
   rw [aux, h, mul_zero, add_zero]
 
+/-- 两区各有局部均压。复用单区平移定理，保留两项均压偏移才还原共同基准下的总量。 -/
+theorem pressure_partition {α ι : Type*} [CommRing α] (a b : List ι)
+    (w p : ι → α) (u v m : α)
+    (ha : (a.map fun i => w i * (p i - u)).sum = 0)
+    (hb : (b.map fun i => w i * (p i - v)).sum = 0) :
+    ((a ++ b).map fun i => w i * (p i - m)^2).sum =
+      (a.map fun i => w i * (p i - u)^2).sum + (b.map fun i => w i * (p i - v)^2).sum +
+      ((a.map w).sum * (u - m)^2 + (b.map w).sum * (v - m)^2) := by
+  rw [List.map_append, List.sum_append, gauge_energy_shift a w p u m ha,
+    gauge_energy_shift b w p v m hb]
+  ac_rfl
+
 end FluidMath

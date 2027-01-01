@@ -77,6 +77,8 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     match args.as_slice() {
         [] => {}
+        [mode] if mode == "--d16-edge" => return mac::refinement::edge::single(),
+        [mode, path] if mode == "--edge-pair" => return mac::refinement::edge::pair(path.as_ref()),
         [mode, path] if mode == "--mac" => return mac::read(path.as_ref()),
         [mode, path] if mode == "--match" => return mac::refinement::paired(path.as_ref()),
         [mode, dirs @ ..] if mode == "--refine" && dirs.len() == 5 => {
@@ -84,7 +86,7 @@ fn main() -> io::Result<()> {
         }
         _ => {
             return Err(Error::other(
-                "只接受 --mac 文件、--match 文件、--refine 五个网格目录或无参数",
+                "只接受 --d16-edge、--edge-pair 文件、--mac 文件、--match 文件、--refine 五个网格目录或无参数",
             ));
         }
     }

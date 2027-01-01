@@ -128,3 +128,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `gauge_energy_shift` 用加权中心化条件推广此前等权分解。若压力差减去 m 后的加权和为零，改用 s 会使加权平方差增加权重和乘 (m−s)²。实数、正总体积下，m 因此是唯一最小点。等式对精确交换环证明，最小性为实数上的推论。不能据此在单独区域各自重置压力基准。
 
 2027-01-02 执行 `lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean`，两条新增定理的[公理核查](../proofs/FluidMath/FaceFluxChecks.lean)均只列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 两区压力分解
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `pressure_partition` 将 `gauge_energy_shift` 分别用于两列带权数据。给定各自的加权中心化条件和任意共同基准，两列合并后的平方和等于区内平方和加两个均压偏移项。未要求两区等权。定理不证明给定网格索引互斥完备，区域划分、浮点累加及权重正性另由[分区实测](CAVITY_EDGE.md)检查。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean`。[公理核查](../proofs/FluidMath/FaceFluxChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。

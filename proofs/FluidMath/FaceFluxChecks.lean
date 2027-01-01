@@ -5,3 +5,4 @@ import FluidMath
 #print axioms FluidMath.corrected_gradient
 #print axioms FluidMath.bundled_flux
 #print axioms FluidMath.gauge_energy_shift
+#print axioms FluidMath.pressure_partition
