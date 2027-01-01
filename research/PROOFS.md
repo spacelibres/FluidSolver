@@ -172,3 +172,9 @@
 [Enclosure](../proofs/FluidMath/Enclosure.lean) 的 `square_margin` 在与 `enclosure_mul` 相同的有序交换环上，把 |x−a| ≤ r、|c−d| ≤ s 传入乘积与相减引理。若 a²−d ≥ r(|a|+r)+|a|r+s，则 c ≤ x²。余量不够时结论未定，需重新精算。
 
 [核验文件](../proofs/FluidMath/EnclosureChecks.lean)取共同分母 300000，名义网距分子 5001，半径 1。配置步长给出 c=d=5400000。另以 `rounded_spacing_reversal` 单独证明[较大步长反例](literature/CAVITY_ATTACHMENTS.md)。2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/EnclosureChecks.lean`。通用定理仅列 propext、Classical.choice、Quot.sound，反例不依赖公理。等级 M2，仅限精确标量命题。
+
+## 内部单元的共享节点构造与两端约束
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 在交换环上以 `liftPairs_sum` 对三个坐标依次消去相邻和，得到 `interior_cube_lift`。命题为八角和等于八倍单元值，解释为平均时取实数。在 `interior_face_gap` 中复用 `cell_average_line`，取 n=62 并以原编号 2 为起点即得[两端差额](FLOWBENCH_OVERWRITE.md)。没有在 Lean 中形式化近壁单调区间、数据读取或整数实现。
+
+2027-01-02 首次改写误把函数值作等式，改为展开递推定义。通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`，[三项公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。

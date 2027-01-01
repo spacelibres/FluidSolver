@@ -5,8 +5,8 @@ use super::{
 use num_bigint::BigInt;
 use std::{io, path::Path};
 
-// 以 2^-149 为单位。Float32 尾数至多 24 位，每桶至多累加 128 项，
-// 桶内最多左移 85 位，合计最多 116 位。跨桶合并后再乘二。
+// 以 2^-149 为单位。Float32 尾数至多 24 位，每桶至多累加 254 项，
+// 桶内最多左移 85 位，合计最多 117 位。跨桶合并后再乘二。
 #[derive(Default)]
 struct Sum([i128; 3]);
 impl Sum {
@@ -69,6 +69,10 @@ fn decide(line: &[f32], lid: bool) -> io::Result<Decision> {
     let offset = BigInt::from(u8::from(lid)) << 149usize;
     let l = (lo.exact() << 1usize) + &offset;
     let h = (hi.exact() << 1usize) + offset;
+    classify(l, h, bound)
+}
+
+fn classify(l: BigInt, h: BigInt, bound: Interval) -> io::Result<Decision> {
     if !bound.lo.is_finite()
         || !bound.hi.is_finite()
         || l > h
@@ -123,7 +127,11 @@ impl Report {
     }
 }
 
-fn scan(f: &Fields, axis: usize, component: usize) -> io::Result<[Report; 2]> {
+mod overwrite;
+
+type TestLine = fn(&[f32], bool) -> io::Result<Decision>;
+
+fn scan(f: &Fields, axis: usize, component: usize, test: TestLine) -> io::Result<[Report; 2]> {
     let lid = axis == 1 && component == 0;
     let mut rows = [false, true].map(|far| Report {
         re: f[1][0] as u16,
@@ -149,7 +157,7 @@ fn scan(f: &Fields, axis: usize, component: usize) -> io::Result<[Report; 2]> {
                 continue;
             }
             let line: [f32; N] = std::array::from_fn(|k| value[start + k * step]);
-            let d = decide(&line, lid)?;
+            let d = test(&line, lid)?;
             rows[0].record(&d, [x, y], &tolerance);
             if f64::from(min) * 63.5 > 8. {
                 rows[1].record(&d, [x, y], &tolerance);
@@ -163,6 +171,15 @@ fn scan(f: &Fields, axis: usize, component: usize) -> io::Result<[Report; 2]> {
 }
 
 pub fn audit_at(root: &Path) -> io::Result<Vec<Report>> {
+    audit(root, decide)
+}
+
+/// 复用同一取样范围，仅以内部均值和两壁不反向条件检验外层覆写。
+pub fn overwrite_at(root: &Path) -> io::Result<Vec<Report>> {
+    audit(root, overwrite::decide)
+}
+
+fn audit(root: &Path, test: TestLine) -> io::Result<Vec<Report>> {
     let mut reader = Prefixes::open(&root.join(ROOT), Coverage::FirstGroup)?;
     let mut rows = Vec::new();
     let mut regimes = Vec::new();
@@ -184,7 +201,7 @@ pub fn audit_at(root: &Path) -> io::Result<Vec<Report>> {
         regimes.push(re);
         for (axis, expected) in counts.iter_mut().enumerate() {
             for component in 0..3 {
-                let pair = scan(&f, axis, component)?;
+                let pair = scan(&f, axis, component, test)?;
                 let n = [pair[0].count, pair[1].count];
                 if *expected.get_or_insert(n) != n {
                     return Err(invalid("同轴列数变化"));

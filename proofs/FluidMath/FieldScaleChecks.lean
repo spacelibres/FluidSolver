@@ -11,3 +11,6 @@ import FluidMath
 #print axioms FluidMath.momentum_effect
 #print axioms FluidMath.momentum_interaction_sum
 #print axioms FluidMath.cell_average_line
+#print axioms FluidMath.liftPairs_sum
+#print axioms FluidMath.interior_cube_lift
+#print axioms FluidMath.interior_face_gap

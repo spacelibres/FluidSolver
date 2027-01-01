@@ -222,3 +222,49 @@ fn shared_face_wall_counterexample() {
         assert_eq!(totals, expected);
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首组两个前缀和两个补段"]
+fn overwritten_wall_is_not_identified_by_driven_component() {
+    let rows = fluid_data::flowbench::rays::overwrite_at(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.."
+    )))
+    .unwrap();
+    assert_eq!(rows.len(), 180);
+    for (far, expected) in [
+        (false, [1088040, 162912, 132258, 792870, 20763]),
+        (true, [899880, 141975, 108629, 649276, 15261]),
+    ] {
+        let mut totals = [0usize; 5];
+        for r in rows.iter().filter(|r| r.far == far) {
+            let along_c = r.axis == 2;
+            let count = match (far, along_c) {
+                (true, true) => 10908,
+                (true, false) => 9544,
+                (false, true) => 12708,
+                (false, false) => 11780,
+            };
+            assert_eq!(r.count, count);
+            assert_eq!(r.positive + r.negative + r.float_unknown, count);
+            if r.axis == 1 && r.component == 0 {
+                assert_eq!(r.float_unknown, count);
+            }
+            if r.axis == 0 && r.component == 1 && r.re == 877 {
+                assert_eq!(r.at, [125, 126]);
+                assert_eq!(
+                    r.numerator().to_string(),
+                    "41690371181593713022032539431833279829901312"
+                );
+            }
+            for (t, v) in
+                totals
+                    .iter_mut()
+                    .zip([r.count, r.positive, r.negative, r.float_unknown, r.robust])
+            {
+                *t += v;
+            }
+        }
+        assert_eq!(totals, expected);
+    }
+}

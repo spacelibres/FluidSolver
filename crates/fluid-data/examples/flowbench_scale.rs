@@ -2,7 +2,7 @@ use fluid_data::flowbench::scale::{STRIDES, audit_at};
 fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
-        [flag] if flag == "--rays" => return rays(),
+        [flag] if flag == "--rays" || flag == "--overwrite" => return rays(flag == "--overwrite"),
         [flag] if flag == "--strides" => return strides(),
         [flag] if flag == "--balance" => return balance(),
         [flag] if flag == "--blocks" => "blocks",
@@ -10,7 +10,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --rays、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--overwrite、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -171,8 +171,10 @@ fn strides() -> std::io::Result<()> {
     Ok(())
 }
 
-fn rays() -> std::io::Result<()> {
-    let rows = fluid_data::flowbench::rays::audit_at(std::path::Path::new("."))?;
+fn rays(overwrite: bool) -> std::io::Result<()> {
+    use fluid_data::flowbench::rays::{audit_at, overwrite_at};
+    let audit = if overwrite { overwrite_at } else { audit_at };
+    let rows = audit(std::path::Path::new("."))?;
     println!("re,axis,component,band,n,pos,neg,unknown,float_unknown,robust,x,y,g_num");
     for r in rows {
         println!(

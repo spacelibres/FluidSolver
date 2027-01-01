@@ -197,4 +197,35 @@ theorem cell_average_line {α : Type*} [CommRing α] (m y : ℕ → α) (n : ℕ
       rw [flux_line (fun i => -m (2*i)) n]
       simp [sub_eq_add_neg, add_comm]
 
+/-- 从任意单元序列构造共享节点。起点取零，仅提供一个原像。 -/
+def liftPairs {α : Type*} [CommRing α] (y : ℕ → α) : ℕ → α
+  | 0 => 0
+  | n+1 => 2 * y n - liftPairs y n
+
+theorem liftPairs_sum {α : Type*} [CommRing α] (y : ℕ → α) (i : ℕ) :
+    liftPairs y i + liftPairs y (i+1) = 2 * y i := by
+  simp only [liftPairs]
+  grind
+
+/-- 内部索引从零重新编号。三轴依次提升，八角共用同一三维数组。
+    内部单元只用内节点，不约束另外附加的容器外壁。 -/
+theorem interior_cube_lift {α : Type*} [CommRing α] (y : ℕ → ℕ → ℕ → α) :
+    ∃ p : ℕ → ℕ → ℕ → α, ∀ i j k,
+      let edge := fun a b => p a b k + p a b (k+1)
+      let face := fun a => edge a j + edge a (j+1)
+      face i + face (i+1) = 8 * y i j k := by
+  let u := fun i j k => liftPairs (fun a => y a j k) i
+  let v := fun i j k => liftPairs (fun b => u i b k) j
+  refine ⟨fun i j k => liftPairs (v i j) k, ?_⟩
+  intro i j k
+  dsimp only
+  simp only [liftPairs_sum, ← mul_add, v, u]
+  grind
+
+/-- 由中段偶数列的交错和得到两侧内面必须满足的等式。 -/
+theorem interior_face_gap {α : Type*} [CommRing α] (m y : ℕ → α) (n : ℕ)
+    (h : ∀ i < 2*n, 2 * y i = m i + m (i+1)) :
+    m 0 - (∑ i ∈ Finset.range n, (2 * y (2*i) - 2 * y (2*i+1))) - m (2*n) = 0 := by
+  rw [cell_average_line m y n h, sub_sub_cancel, sub_self]
+
 end FluidMath
