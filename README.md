@@ -9,6 +9,7 @@ FluidSolver 研究如何从几何、边界条件和工况直接计算三维流�
 | 阅读入口 | 内容 |
 |---|---|
 | [工作计划](docs/WORK_PLAN.md) | 研究范围、阶段任务、候选路线与验收标准 |
+| [HL 方法对照](reports/ORDER_LEARNING.md) | 用预热和后续批次比较五种诊断顺序，保留失效条件 |
 | [当前进度](research/STATUS.md) · [下一步](research/NEXT.md) | 已验收成果、剩余条件与恢复入口 |
 | [本机环境](research/ENVIRONMENT.md) · [首轮预算](research/BUDGET.md) | 设备、工具链、资源上限与停机步骤 |
 | [Rust 核心](crates/fluid-core/src/lib.rs) · [证明记录](research/PROOFS.md) | 有向压差、单锚判定与共同平移的等价证明及浮点反例 |
