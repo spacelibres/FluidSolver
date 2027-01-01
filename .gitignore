@@ -1,0 +1,27 @@
+# Local research data, outputs and recovery state
+/datasets/
+/results/
+/checkpoints/
+/tmp/
+
+# Rust and Lean build products
+target/
+.lake/
+*.olean
+*.ilean
+
+# Local configuration and credentials
+.env
+.env.*
+*.pem
+*.key
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
