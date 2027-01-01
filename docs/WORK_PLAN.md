@@ -2,9 +2,9 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.14` |
+| 项目版本 | `0.0.15` |
 | 基线日期 | 2027-01-01 |
-| 状态 | P1 已通过[构建与复现核查](../research/ENVIRONMENT.md)，P2 已验收 [D16 字段与网格](../research/D16_AUDIT.md)及[场诊断](../reports/D16_CAVITY.md)，完成 [D02](../research/D02_AUDIT.md) 与 [D01](../research/D01_AUDIT.md) 的首批诊断，物理核查未完成。[资源预算](../research/BUDGET.md)和[证明记录](../research/PROOFS.md)分别维护 |
+| 状态 | P1 已通过[构建与复现核查](../research/ENVIRONMENT.md)，P2 已验收 [D16 字段与网格](../research/D16_AUDIT.md)及[场诊断](../reports/D16_CAVITY.md)，完成 [D02 首组十例](../research/FLOWBENCH_GROUP.md) 与 [D01](../research/D01_AUDIT.md) 的首批诊断，物理核查未完成。[资源预算](../research/BUDGET.md)和[证明记录](../research/PROOFS.md)分别维护 |
 | 研究目标 | 从几何、边界条件和工况直接计算三维流场，确定可降低计算成本的数学结构及其适用边界 |
 | 研究原则 | 让知识成为发现知识的工具，让证明成为创造证明的工具，让学习方法本身成为可以被学习、验证和进化的对象。 |
 | 核心方法 | [启发式学习（Heuristic Learning，HL）](../research/HEURISTIC_LEARNING.md)贯穿问题选择、数据诊断、数学推导、算法搜索、验证和复现。依据可追溯的实验反馈修订规则，保留失败与适用边界，冻结后禁止用盲测反馈学习 |

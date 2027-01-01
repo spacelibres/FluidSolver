@@ -91,7 +91,7 @@ dependencies = [
 
 [[package]]
 name = "fluid-cli"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "fluid-data",
  "serde",
@@ -100,11 +100,11 @@ dependencies = [
 
 [[package]]
 name = "fluid-core"
-version = "0.0.14"
+version = "0.0.15"
 
 [[package]]
 name = "fluid-data"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "base64",
  "crc32fast",

@@ -12,7 +12,20 @@ mod tests;
 
 const ROOT: &str = "datasets/flowbench/937c672";
 const N: usize = 128;
-const CASES: usize = 8;
+#[derive(Clone, Copy)]
+enum Coverage {
+    Original,
+    FirstGroup,
+}
+
+impl Coverage {
+    fn count(self) -> usize {
+        match self {
+            Self::Original => 8,
+            Self::FirstGroup => 10,
+        }
+    }
+}
 type Decoder = DeflateDecoder<Cursor<Vec<u8>>>;
 type Fields = [Vec<f32>; 6];
 
@@ -47,11 +60,29 @@ fn open_prefix(
     channels: usize,
     length: usize,
     sha: &str,
+    coverage: Coverage,
 ) -> io::Result<Decoder> {
     let file = std::fs::File::open(root.join(format!("ranges/{name}.combined.bin")))?;
-    let mut raw = Vec::with_capacity(length + 1);
+    let (extra, digest) = match (coverage, name) {
+        (Coverage::Original, _) => (0, ""),
+        (Coverage::FirstGroup, "x") => (
+            16 << 20,
+            "e732b9672c91a0dda65d9e3e1dcac377e98863a038a4c4ad7e741c7ffe84d649",
+        ),
+        (Coverage::FirstGroup, "y") => (
+            48 << 20,
+            "2e82dc52f8992dd2efd4d91c3dc2bc71a05977eec76a2ba6dae6fceef1ff3c2f",
+        ),
+        _ => return Err(invalid("未知前缀")),
+    };
+    let mut raw = Vec::with_capacity(length + extra + 1);
     file.take((length + 1) as u64).read_to_end(&mut raw)?;
     check_prefix(&raw, length, sha)?;
+    if extra != 0 {
+        let suffix = std::fs::File::open(root.join(format!("ranges/{name}.part9-10.bin")))?;
+        suffix.take((extra + 1) as u64).read_to_end(&mut raw)?;
+        check_prefix(&raw[length..], extra, digest)?;
+    }
     // 首成员 data.npy，文件名 8 字节，ZIP64 附加数据 20 字节。
     if &raw[..4] != b"PK\x03\x04"
         || raw[6..10] != [0, 0, 8, 0]
@@ -85,9 +116,10 @@ struct Prefixes {
     x: Decoder,
     y: Decoder,
     read: usize,
+    coverage: Coverage,
 }
 impl Prefixes {
-    fn open(root: &std::path::Path) -> io::Result<Self> {
+    fn open(root: &std::path::Path, coverage: Coverage) -> io::Result<Self> {
         Ok(Self {
             x: open_prefix(
                 root,
@@ -95,6 +127,7 @@ impl Prefixes {
                 2,
                 67_108_864,
                 "aa6b5d1c0894607606f5249538c004ec78ad25d630ded148cbb346edb9efded9",
+                coverage,
             )?,
             y: open_prefix(
                 root,
@@ -102,13 +135,15 @@ impl Prefixes {
                 4,
                 234_881_024,
                 "0f08b02e4e875342f9bc436e31ae2c07070a9d544694b0300e7f5dc9dacd6c7a",
+                coverage,
             )?,
+            coverage,
             read: 0,
         })
     }
     fn next_case(&mut self) -> io::Result<Fields> {
-        if self.read >= CASES {
-            return Err(invalid("只读 D02 前八例"));
+        if self.read >= self.coverage.count() {
+            return Err(invalid("超出已登记的 D02 样本范围"));
         }
         let mut fields = Fields::default();
         let mut buffer = vec![0; 4 * N.pow(3)];
@@ -241,10 +276,32 @@ fn analyse(f: &Fields, n: usize) -> io::Result<Report> {
 
 /// 顺序处理前八例，要求其 X0 原始位型相同。失败不返回部分报告。
 pub fn audit() -> io::Result<Vec<Report>> {
-    let mut reader = Prefixes::open(std::path::Path::new(ROOT))?;
+    collect(Coverage::Original)
+}
+
+/// 限定为发布版开头十例。检查同一几何、工况唯一及两档各五例。
+pub fn audit_first_group() -> io::Result<Vec<Report>> {
+    let reports = collect(Coverage::FirstGroup)?;
+    check_regimes(&reports.iter().map(|r| r.x1).collect::<Vec<_>>())?;
+    Ok(reports)
+}
+
+fn check_regimes(re: &[f32]) -> io::Result<()> {
+    if re.len() != 10
+        || re.iter().enumerate().any(|(i, x)| re[..i].contains(x))
+        || re.iter().filter(|&&x| (10.0..100.0).contains(&x)).count() != 5
+        || re.iter().filter(|&&x| x > 100. && x <= 1000.).count() != 5
+    {
+        return Err(invalid("十例的工况重复、越界或分档未定"));
+    }
+    Ok(())
+}
+
+fn collect(coverage: Coverage) -> io::Result<Vec<Report>> {
+    let mut reader = Prefixes::open(std::path::Path::new(ROOT), coverage)?;
     let mut first = None;
-    let mut cases = Vec::with_capacity(CASES);
-    for _ in 0..CASES {
+    let mut cases = Vec::with_capacity(coverage.count());
+    for _ in 0..coverage.count() {
         let f = reader.next_case()?;
         let reference = first.get_or_insert_with(|| f[0].clone());
         if reference

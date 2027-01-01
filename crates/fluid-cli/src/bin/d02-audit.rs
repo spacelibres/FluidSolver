@@ -13,7 +13,7 @@ fn destination(id: &str) -> io::Result<PathBuf> {
     {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
-            "用法：d02-audit P2-D02-NNN",
+            "用法：d02-audit P2-D02-NNN [--group]",
         ));
     }
     Ok(Path::new("results").join(id))
@@ -90,12 +90,18 @@ fn export(dir: &Path, reports: &[Report]) -> io::Result<()> {
 fn main() -> io::Result<()> {
     let mut args = std::env::args_os().skip(1);
     let id = args.next();
-    let path = destination(if args.next().is_none() {
+    let option = args.next();
+    let group = option.as_deref() == Some(std::ffi::OsStr::new("--group"));
+    let path = destination(if (option.is_none() || group) && args.next().is_none() {
         id.as_deref().and_then(|s| s.to_str()).unwrap_or_default()
     } else {
         ""
     })?;
-    let reports = flowbench::audit()?;
+    let reports = if group {
+        flowbench::audit_first_group()?
+    } else {
+        flowbench::audit()?
+    };
     export(&path, &reports)?;
     println!("D02 已处理 {} 例，输出到 {}", reports.len(), path.display());
     Ok(())

@@ -109,7 +109,7 @@ fn cross_check_all_48_blocks() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
         .join(ROOT);
-    let mut data = Prefixes::open(&root).unwrap();
+    let mut data = Prefixes::open(&root, Coverage::Original).unwrap();
     for sample in 0..8 {
         let f = data.next_case().unwrap();
         for (name, values) in ["x0", "x1", "y0", "y1", "y2", "y3"].into_iter().zip(&f) {
@@ -125,6 +125,56 @@ fn cross_check_all_48_blocks() {
                     .zip(values)
                     .all(|(a, b)| *a == b.to_le_bytes())
             );
+        }
+    }
+    assert!(data.next_case().is_err());
+}
+
+#[test]
+fn reject_ambiguous_unbalanced_and_duplicate_regimes() {
+    let re = [10., 20., 40., 50., 99., 110., 200., 300., 400., 1000.];
+    check_regimes(&re).unwrap();
+    assert!(check_regimes(&re[..9]).is_err());
+    for v in [9., 10., 100., 101., 1001., f32::NAN] {
+        let mut bad = re;
+        bad[4] = v;
+        assert!(check_regimes(&bad).is_err());
+    }
+}
+
+#[test]
+#[ignore = "需要 D02 开头十例的四个原始区段"]
+fn group_extension_matches_independent_decoder() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(ROOT);
+    let mut data = Prefixes::open(&root, Coverage::FirstGroup).unwrap();
+    // 独立 DeflateStream 路径的通道摘要，按案例、X0、X1、Y0–Y3 排列。
+    let expected = [
+        "f8b1843353808cdce4fb5968d99c6411ddb43ba3b6a9a71ec9cbc3023569c1df",
+        "5fab3a2355d315e0f9e03c8961a746830872a3b74dc66523cf99f08c7270bbef",
+        "5a0ff78b94511ad04aee148ca44012b9158460447213b9b9c6d23dd15c4c20c6",
+        "6008b5885d9acbb39753652bfdb0263f7defa65b6d3604ba173d9fd430459df7",
+        "cbf7aab9fafb824ed9b80b657f5a4056eac42e96810582223374b3b820021de9",
+        "47c152a504fbee939c01351cb052611b618a2f20e99a07e9b7a138a93d471c8b",
+        "f8b1843353808cdce4fb5968d99c6411ddb43ba3b6a9a71ec9cbc3023569c1df",
+        "4ae5e68c1aea4f340d6fc2cba6760cf70c5153d33925de165407974855f780db",
+        "277e7c4868df57d917b66878740858382e9179d8ed4e1ecf367cbaf5353852bd",
+        "4623a24857b1c62854677ac68ff2bef65023ac5e951276b3cb2d4243c121f7e5",
+        "9a119294e1a7032dfdf4ca101932a021a1a98afea9dff956fc3348462a201aa6",
+        "3100e96bfd6d4ac418ed73f6a6f96355748435bc0689ecebc724cbdb5bc737ce",
+    ];
+    for _ in 0..8 {
+        data.next_case().unwrap();
+    }
+    for sample in expected.as_chunks::<6>().0 {
+        let fields = data.next_case().unwrap();
+        for (channel, hash) in fields.iter().zip(sample) {
+            let mut digest = Sha256::new();
+            for x in channel {
+                digest.update(x.to_le_bytes());
+            }
+            assert_eq!(format!("{:x}", digest.finalize()), *hash);
         }
     }
     assert!(data.next_case().is_err());
