@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use std::{io::Read, path::PathBuf};
 
 type Check<T> = Result<T, String>;
-const REVIEW: &str = "1ce8d0fa5461fc798a2b378f5c8b9a723509cef355ae3c35d6942635541b9dce";
+const REVIEW: &str = "c9e54e84e00893661d436220fa5287d6560fdb224b6e05e888c1e5bfe756ab25";
 const SPLIT: &str = "8ec1b90ce3d1371b5920f76542900ec618e6d47fcafcf5f51b5c850c6e138f13";
 const FOAM: &str = "OpenFOAM-v2412";
 fn pinned(name: &str, sha: &str) -> Check<String> {
@@ -408,7 +408,7 @@ mod tests {
         let r = ledger
             .entries
             .iter_mut()
-            .find(|r| r.id == "HL-042")
+            .find(|r| r.id == "HL-043")
             .unwrap();
         r.decision = Decision::Local;
         assert!(

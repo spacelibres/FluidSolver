@@ -103,12 +103,15 @@ fn d16_native_recalculation_does_not_certify_upstream_convergence() {
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(
-        text.contains("HL-042 · 待查")
+        text.contains("HL-043 · 待查")
+            && !text.contains("HL-042")
             && !text.contains("HL-041")
             && !text.contains("HL-040")
             && !text.contains("HL-039")
             && !text.contains("HL-009")
     );
+    assert!(text.contains("P2-D16-037") && text.contains("P2-D16-038"));
+    assert!(text.contains("速度 13 组") && text.contains("压力 26 组"));
     assert!(text.contains("P2-D16-035") && text.contains("P2-D16-036"));
     assert!(text.contains("1.233") && text.contains("1.862") && text.contains("43.89%"));
     assert!(!text.contains("P2-D16-033") && !text.contains("P2-D16-034"));
@@ -127,10 +130,10 @@ fn public_lineage_traces_calibration_without_opening_labels() {
         String::from_utf8_lossy(&out.stderr)
     );
     let s = String::from_utf8(out.stdout).unwrap();
-    assert!(s.contains("直接实验 87") && s.contains("混合证据 16") && s.contains("校准父项 13"));
+    assert!(s.contains("直接实验 89") && s.contains("混合证据 18") && s.contains("校准父项 13"));
     assert!(
-        s.contains("父子关联 39")
-            && s.contains("HL-039、HL-040、HL-041、HL-042")
+        s.contains("父子关联 43")
+            && s.contains("HL-039、HL-040、HL-041、HL-042、HL-043")
             && !s.contains("复核")
     );
 }

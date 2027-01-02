@@ -2,7 +2,7 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.62` |
+| 项目版本 | `0.0.63` |
 | 基线日期 | 2027-01-01 |
 | 状态 | P1 已通过[构建与复现核查](../research/ENVIRONMENT.md)，P2 已验收 [D16 字段与网格](../research/D16_AUDIT.md)及[场诊断](../reports/D16_CAVITY.md)，完成 [D02 首组十例](../research/FLOWBENCH_GROUP.md) 与 [D01](../research/D01_AUDIT.md) 的首批诊断，物理核查未完成。[资源预算](../research/BUDGET.md)和[证明记录](../research/PROOFS.md)分别维护 |
 | 研究目标 | 从几何、边界条件和工况直接计算三维流场，确定可降低计算成本的数学结构及其适用边界 |
@@ -133,6 +133,7 @@ Rust 采用 Cargo 工作区，Lean 采用 Lake 项目。分别锁定编译器、
 - [x] P2.1c-2c-4ak [三维稳态体场](../research/literature/STEADY_VOLUMES.md)初筛 D27–D29，核对可见目录及格子尺度。未增加参考场。
 - [x] P2.1c-2c-4al [检索复查](../research/literature/SOURCE_RECHECK.md)。用 D16 检查维度限定导致的漏检，核对 D28 题名。
 - [x] P2.1c-2c-4am [两组三网格](../research/CAVITY_GRID_STUDY.md)比较。六档本地校准通过，边带补集推翻统一差量上界，D16 仍限发现。
+- [x] P2.1c-2c-4an [29 种带宽与网格组合](../research/CAVITY_BANDS.md)复核上一轮反例的适用范围。
 - [ ] P2.1c-2c-4 补全 D01 母几何映射、D02 字段定义与尺度，核查边界与单位、网格质量、压力基准、守恒和稳态证据。D16 已完成[三工况中心线外部对照](../research/CAVITY_REFERENCE.md)，仍须独立检查原生面通量、残差历史与参考误差。D15 只补充校准几何。已检查场值的样本不得转入盲测。
 - [x] P2.2a [整组划分与接触审查](../research/DATA_SPLITS.md)。四份清单锁定，55 份非预留材料通过字节核查，两份预留档维持未准入。
 - [x] P2.2b-1 [合成顺序提案执行隔离](../research/ISOLATION.md)。验证零导入、资源拒绝与完整覆盖，复用[单锚定理](../research/PROOFS.md)核验判定不变。

@@ -268,3 +268,9 @@
 [GridStudy](../proofs/FluidMath/GridStudy.lean) 在 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的基础上给出三个条件结论。restricted_energy 在每块离均差求和为零的前提下，复用 block_energy 累加各块分解。edge_masks_excess 用 gap_partition 将全域平方差为负而补集为正的条件转成边带抵消的严格不等式。opposed_refinement 用 response_quadratic 证明，当 B 的加权平方和为正且与 C 的加权内积非正时，任意 t>0 都会使 C−tB 的加权平方和严格增大。
 
 2027-01-02 按告警即失败构建，首次发现多余的序条件及不可用的引理名，局部化条件并按加负数改写后通过 `lake --wfail build` 和 `lake env lean FluidMath/GridStudyChecks.lean`。[三个命题](../proofs/FluidMath/GridStudyChecks.lean) 公理均为 propext、Classical.choice、Quot.sound，等级 M2。未证明 Rust 实现、有限精度符号或实际下一档解的方向。[条件与观测量](CAVITY_GRID_STUDY.md)分列。
+
+## 0.0.63 · 尺度与内积方向
+
+[GridStudy](../proofs/FluidMath/GridStudy.lean) 复用 restricted_energy，证明 restricted_energy_le，说明每块均值计入原块的重复次数后，平方和不超过块内原值的平方和。用于等体积嵌套块时要求粗均值确由对应细均值平均得到。block_cross_decomposition 展开两个分量序列的内积，并利用两项离均和为零消去交叉项。块均值内积和块内相关项可以异号。不能据较粗平均的方向替代细层判定。
+
+2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/GridStudyChecks.lean`。[两个新增命题](../proofs/FluidMath/GridStudyChecks.lean)均只依赖 propext、Classical.choice 和 Quot.sound，等级 M2。结论限精确代数。[带宽复验](CAVITY_BANDS.md)另计数值差。

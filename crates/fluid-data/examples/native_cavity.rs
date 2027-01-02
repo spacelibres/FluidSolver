@@ -2,6 +2,8 @@
 use fluid_data::{D16, SteadyRe, cavity_grid::Grid};
 use std::{fs, io, path::Path};
 
+#[path = "native_cavity/bands.rs"]
+mod bands;
 #[path = "native_cavity/convection.rs"]
 mod convection;
 #[path = "native_cavity/grid_study.rs"]
@@ -585,6 +587,7 @@ fn audit(root: &Path, n: usize, schedule: Schedule) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let (n, path, schedule) = match args.as_slice() {
+        [cmd] if cmd == "--bands" => return bands::audit(),
         [cmd] if cmd == "--grid-study" => return grid_study::study(),
         [cmd, source, l, u, c] if cmd == "--sensitivity" => {
             return convection::study(source.as_ref(), [l.as_ref(), u.as_ref(), c.as_ref()]);
@@ -616,7 +619,7 @@ fn main() -> Result<()> {
         ),
         _ => {
             return Err(io::Error::other(
-                "参数为网格边数和实验目录，或使用 --prepare、--planar、--resume、--compare、--restart、--scheme、--continued、--sensitivity、--grid-study",
+                "参数为网格边数和实验目录，或使用 --prepare、--planar、--resume、--compare、--restart、--scheme、--continued、--sensitivity、--grid-study、--bands",
             ));
         }
     };

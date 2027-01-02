@@ -45,4 +45,47 @@ theorem opposed_refinement (xs : List ι) (w c b : ι → α) (t : α)
     (le_add_of_nonneg_right (neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos
       (mul_pos zero_lt_two ht).le hbc)))
 
+/-- Averaging a list of fine values in each block cannot increase squared energy.
+    For nested grids, the fine values can themselves be equal-volume block means. -/
+theorem restricted_energy_le (xs : List ι) (v : ι → List α) (m : ι → α)
+    (mean : ∀ i, ((v i).map fun x => x - m i).sum = 0) :
+    (xs.map fun i => ((v i).map fun _ => (m i)^2).sum).sum ≤
+      (xs.map fun i => ((v i).map fun x => x^2).sum).sum := by
+  have squares (l : List α) (b : α) : 0 ≤ (l.map fun x => (x - b)^2).sum := by
+    induction l with
+    | nil => simp
+    | cons x l ih =>
+      simp only [List.map_cons, List.sum_cons]
+      exact add_nonneg (sq_nonneg _) ih
+  rw [restricted_energy xs v m mean]
+  apply le_add_of_nonneg_left
+  induction xs with
+  | nil => simp
+  | cons i xs ih =>
+    simp only [List.map_cons, List.sum_cons]
+    exact add_nonneg (squares _ _) ih
+
+/-- A positive dot product of block means can coexist with a negative original
+    dot product because of the within-block term. -/
+theorem block_cross_decomposition {β : Type*} [CommRing β]
+    (xs : List ι) (b c : ι → β) (u v : β)
+    (hb : (xs.map fun i => b i - u).sum = 0)
+    (hc : (xs.map fun i => c i - v).sum = 0) :
+    (xs.map fun i => b i * c i).sum =
+      (xs.map fun _ => u * v).sum +
+      (xs.map fun i => (b i - u) * (c i - v)).sum := by
+  have expand (ys : List ι) :
+      (ys.map fun i => b i * c i).sum =
+        (ys.map fun _ => u * v).sum +
+        (ys.map fun i => (b i - u) * (c i - v)).sum +
+        v * (ys.map fun i => b i - u).sum +
+        u * (ys.map fun i => c i - v).sum := by
+    induction ys with
+    | nil => simp
+    | cons i ys ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [ih]
+      grind
+  rw [expand, hb, hc, mul_zero, mul_zero, add_zero, add_zero]
+
 end FluidMath
