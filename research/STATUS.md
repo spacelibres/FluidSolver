@@ -1,6 +1,8 @@
 # 实施状态
 
-2027-01-02 · 0.0.88 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+2027-01-02 · 0.0.89 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+
+[A 组 99 个结果位置](../reports/CROSSED_DISCOVERY.md)已核对。R1 在 1% 档全部失败，R2 仅保留狭义结果，R3 待分频核查。
 
 [五条发现路线](HL_ROUTES.md)和[交叉流协议](../benchmarks/CROSSED_FLOW.md)已锁定，尚未观察新场。
 

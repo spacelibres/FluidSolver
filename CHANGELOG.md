@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.89 — 2027-01-02
+
+### P4 交叉流发现组
+
+- [三条路线](crates/fluid-baseline/src/bin/probe.rs)与[离线评价](crates/fluid-evaluation/examples/crossed.rs)完成 A 组 11 份输入、99 个位置。[报告](reports/CROSSED_DISCOVERY.md)和[逐场表](research/manifests/CROSSED_DISCOVERY.csv)保留 11 次结构拒绝与 31 次未收敛。
+- 31 项 Rust 测试、严格 Clippy、格式、输入输出及评价摘要和门槛复核通过。R1、R2、R3 在 1% 档分别通过 0、6、11 份。四个工况同族，不能据此推断泛化。
+- B 组未运行，R4、R5 未实施。
+
+
 ## 0.0.88 — 2027-01-02
 
 ### P4 启发式假设与新物理条件
