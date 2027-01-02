@@ -326,3 +326,7 @@ scale_gap 对任意 a>1、t>0 取 e=ta，证明归一化误差通过时原尺度
 2027-01-02 · 0.0.71 · M2 · [定理](../proofs/FluidMath/SpatialAudit.lean) · [公理](../proofs/FluidMath/SpatialAuditChecks.lean) · [实测](../reports/SPATIAL_AUDIT.md)
 
 在任意线性有序域上，每个轴取四列、每列两个细格。lo、mid、hi 分别是列的两端面和共享内面。取 n 为细格间距的倒数。cancel 证明沿一个轴八个细格差商的平均值等于两端各自四面均值之差乘 n/2。commute 对三轴分别复用 cancel，得散度与合并交换。hidden 对任意非零 a 构造四个交替取 a 与 −a 的信号，均值为零但首项非零。证明只涉及等体积、等面积、方向一致的局部代数结构，浮点实现和数组映射另验。沿用 SIM-P01 的独立编译方式，目标改为 SpatialAudit 和 SpatialAuditChecks，均通过且只依赖 propext、Classical.choice、Quot.sound。
+
+## SIM-P05 · 格心对齐与取样盲区
+
+[命题](../proofs/FluidMath/PressureSampling.lean)与[依赖检查](../proofs/FluidMath/PressureSamplingChecks.lean)对应 [SIM-H05](../reports/PRESSURE_SAMPLING.md)。coincident 以整数交叉相乘验证三倍加密格心重合。center 验证对称四点对单轴三次及以下多项式中点精确，quartic 在四次单项式给出 −9h⁴ 读数，h 为半个细格间距。shift_invariant 验证共同常量不改变两值之差的半幅。invisible 复用 SIM-P04 说明平均无法识别内部变化，triple 给出三点均值为零而中心非零的例子。六项仅依赖 propext、Classical.choice、Quot.sound。结论不覆盖浮点实现、真实压力的截断误差或全场收敛。
