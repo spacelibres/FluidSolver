@@ -330,3 +330,9 @@ scale_gap 对任意 a>1、t>0 取 e=ta，证明归一化误差通过时原尺度
 ## SIM-P05 · 格心对齐与取样盲区
 
 [命题](../proofs/FluidMath/PressureSampling.lean)与[依赖检查](../proofs/FluidMath/PressureSamplingChecks.lean)对应 [SIM-H05](../reports/PRESSURE_SAMPLING.md)。coincident 以整数交叉相乘验证三倍加密格心重合。center 验证对称四点对单轴三次及以下多项式中点精确，quartic 在四次单项式给出 −9h⁴ 读数，h 为半个细格间距。shift_invariant 验证共同常量不改变两值之差的半幅。invisible 复用 SIM-P04 说明平均无法识别内部变化，triple 给出三点均值为零而中心非零的例子。六项仅依赖 propext、Classical.choice、Quot.sound。结论不覆盖浮点实现、真实压力的截断误差或全场收敛。
+
+## SIM-P06 · 共同格心、盲区和时间读数替换界
+
+[Lean 命题](../proofs/FluidMath/CommonCenters.lean)与[依赖检查](../proofs/FluidMath/CommonCentersChecks.lean)对应 [SIM-H06](../reports/COMMON_CENTERS.md)。location 将三倍加密的对齐推广到任意奇数倍。coverage 给出任意两点之差的上界，missed 复用它得到漏掉的振幅下界。取全场极值点及所在分区的中心即得 F−A≤R。
+
+transport 将逐点扰动转移到有向差上。对换方向并取有限集最大值得到最大绝对差的变化上界。range_transport 复用该结论，代入新场最大最小值所在点，再交换两场，得到半极差的变化上界。若两档步长下各网格的八点扰动上界为 dₙ，成对差的扰动最多为两项之和。trend 合并相邻两对，再交换步长，得变化量的替换界 d₆+2d₁₀+d₁₄。六项至多依赖 propext、Classical.choice、Quot.sound。形式化范围为标量不等式和格心整数恒等式，有限数组的极值选取与浮点复算另检。该界不控制离散时间相对连续时间的误差。
