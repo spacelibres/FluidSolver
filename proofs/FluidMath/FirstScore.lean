@@ -89,6 +89,32 @@ theorem one_designated_site {ι : Type*} (sites : Finset ι) (designated : ι)
     rw [exclusive i hi ne] at h
     exact h
 
+/-- A single shared grant can be awarded dynamically. Its owner need not
+    be known before the race, and an interruption may leave no launch. -/
+theorem shared_site {ι : Type*} (sites : Finset ι)
+    (state : ι → Phase) (starts : ι → Nat)
+    (recorded : ∀ i ∈ sites, Trace (state i) (starts i))
+    (exclusive : ∀ i ∈ sites, ∀ j ∈ sites,
+      state i ≠ .available → state j ≠ .available → i = j) :
+    (∑ i ∈ sites, starts i) ≤ 1 := by
+  classical
+  by_cases h : ∃ i ∈ sites, state i ≠ .available
+  · obtain ⟨i, hi, active⟩ := h
+    apply one_designated_site sites i state starts recorded hi
+    intro j hj ne
+    by_contra other
+    exact ne (exclusive j hj i hi other active)
+  · have zero : ∀ i ∈ sites, starts i = 0 := by
+      intro i hi
+      have ha : state i = .available := by
+        by_contra ne
+        exact h ⟨i, hi, ne⟩
+      have v := launch_count (recorded i hi)
+      rw [ha] at v
+      exact v
+    rw [Finset.sum_eq_zero zero]
+    decide
+
 /-- Separate local histories permit two successes on the same input. -/
 theorem independent_slots :
     ∃ n m, Trace (.terminal true) n ∧ Trace (.terminal true) m ∧ 1 < n + m := by

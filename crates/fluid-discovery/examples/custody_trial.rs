@@ -81,6 +81,10 @@ mod experiment {
         fs::write(path, data)
     }
 
+    mod site {
+        include!("custody_trial/site.rs");
+    }
+
     fn origin_trial(root: &Path, bin: &Path, solver: &str) -> io::Result<()> {
         let prepare = root.join("regenerate");
         fs::create_dir(&prepare)?;
@@ -123,11 +127,10 @@ mod experiment {
         let bound = call(&d, &["bind", &pin])?;
         let freeze = hash(&fs::read(d.join("freeze"))?);
         assert!(bound.status.success() && bound.stdout == format!("{freeze}\n").as_bytes());
-        let judged = call(&d, &["score", &freeze])?;
-        assert!(judged.status.success() && judged.stdout.is_empty());
-        denied(call(&d, &["score", &freeze])?);
-        let evidence = d.join("first");
-        let receipt = hash(&fs::read(evidence.join("receipt"))?);
+        let winner = site::race(root, bin, &d, &freeze, &pin)?;
+        site::faults(root, bin, &reference, &proposal)?;
+        let evidence = winner.join("first");
+        let receipt = hash(&fs::read(d.join("cal-d16-re100-48/attempt/receipt"))?);
         assert_eq!(hash(&fs::read(evidence.join("out.bin"))?), SCORE);
         let reviewer = root.join("review");
         fs::create_dir(&reviewer)?;
@@ -142,6 +145,9 @@ mod experiment {
         }
         let verify = || call(&reviewer, &["verify-bound", &freeze, &receipt, &pin]);
         assert!(verify()?.status.success());
+        corrupt(audit.join("receipt"))?;
+        denied(verify()?);
+        fs::copy(evidence.join("receipt"), audit.join("receipt"))?;
         denied(call(&reviewer, &["verify", &freeze, &receipt])?);
         denied(call(
             &reviewer,

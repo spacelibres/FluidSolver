@@ -1,4 +1,4 @@
-//! Custodian-side, one-attempt calibration. The working directory and freeze pins
+//! Single-site calibration. The installation directory and external pins
 //! must be controlled independently of any submitter. Only reproduce executes an operator-pinned local solver in a separate identity.
 #[cfg(windows)]
 #[path = "guarded/windows.rs"]
@@ -21,12 +21,12 @@ mod custody {
     use std::{
         fs::{self, File},
         io::{self, Read, Write},
-        os::windows::fs::MetadataExt,
+        os::windows::{ffi::OsStrExt, fs::MetadataExt},
         path::{Path, PathBuf},
         time::{SystemTime, UNIX_EPOCH},
     };
 
-    const SCHEMA: &str = "FluidSolver/CAL-D16-Re100/FSMAC001-48/FSD16R01/first-v1";
+    const SCHEMA: &str = "FluidSolver/CAL-D16-Re100/FSMAC001-48/FSD16R01/first-v2";
     const FIELD: usize = 12 + 32 * 48usize.pow(3);
     const LABEL: usize = 8 + 40 * 48usize.pow(3);
     const JUDGE: &str = "field-judge.exe";
@@ -169,17 +169,70 @@ mod custody {
         freeze(&candidate, &field, Some(expected))
     }
 
+    // The trusted installation is fixed by the custodian. A work directory,
+    // proposal, or differently frozen label must never select a new slot.
+    fn site() -> io::Result<(PathBuf, String)> {
+        let base = fs::canonicalize(std::env::current_exe()?)?;
+        let root = base.with_file_name("cal-d16-re100-48");
+        let identity: Vec<u8> = root
+            .as_os_str()
+            .encode_wide()
+            .flat_map(u16::to_le_bytes)
+            .collect();
+        Ok((root, digest(&identity)))
+    }
+
+    fn plain_dir(dir: &Path) -> io::Result<()> {
+        let meta = dir.symlink_metadata()?;
+        check(meta.is_dir() && meta.file_attributes() & 0x400 == 0)
+    }
+
+    fn enrolled(frozen: &str) -> io::Result<PathBuf> {
+        pin(frozen)?;
+        let (slot, site_pin) = site()?;
+        plain_dir(&slot)?;
+        let registration = read(slot.join("registration"), 512)?;
+        check(digest(&registration) == frozen)?;
+        let text = std::str::from_utf8(&registration).map_err(io::Error::other)?;
+        check(
+            text.lines().next() == Some(SCHEMA) && text.lines().nth(6) == Some(site_pin.as_str()),
+        )?;
+        Ok(slot)
+    }
+
+    // This digest is for the independent operator, never the submitter.
+    // It does not certify success. Verification still needs the actual evidence.
+    fn witness(frozen: &str) -> io::Result<()> {
+        let attempt = enrolled(frozen)?.join("attempt");
+        plain_dir(&attempt)?;
+        let claim = read(attempt.join("claim"), 256)?;
+        check(claim.starts_with(format!("{frozen}\n").as_bytes()))?;
+        let sealed = read(attempt.join("receipt"), 2048)?;
+        let prefix = format!(
+            "first-v2 {frozen}\nclaim {} {}\n",
+            claim.len(),
+            digest(&claim)
+        );
+        check(sealed.starts_with(prefix.as_bytes()))?;
+        println!("{}", digest(&sealed));
+        Ok(())
+    }
+
     fn freeze(candidate: &str, field: &str, origin_pin: Option<&str>) -> io::Result<()> {
         pin(candidate)?;
         pin(field)?;
         let host = digest(&read(std::env::current_exe()?, 32 << 20)?);
         let scorer = digest(&read(judge()?, 32 << 20)?);
         let reference = digest(&label()?);
+        let (slot, site_pin) = site()?;
         let mut contract =
-            format!("{SCHEMA}\n{candidate}\n{field}\n{host}\n{scorer}\n{reference}\n");
+            format!("{SCHEMA}\n{candidate}\n{field}\n{host}\n{scorer}\n{reference}\n{site_pin}\n");
         if let Some(pin) = origin_pin {
             contract.push_str(&format!("{pin}\n"));
         }
+        check(!Path::new("freeze").try_exists()?)?;
+        directory(&slot, &[], false)?;
+        save(slot.join("registration"), contract.as_bytes())?;
         save("freeze", contract.as_bytes())?;
         println!("{}", digest(contract.as_bytes()));
         Ok(())
@@ -190,12 +243,12 @@ mod custody {
         check(digest(&data) == expected)?;
         let data = String::from_utf8(data).map_err(io::Error::other)?;
         let lines: Vec<_> = data.split('\n').collect();
-        check(matches!(lines.len(), 7 | 8) && lines[0] == SCHEMA && lines.last() == Some(&""))?;
-        if lines.len() == 8 {
-            let [solver, output] = origin(lines[6])?;
+        check(matches!(lines.len(), 8 | 9) && lines[0] == SCHEMA && lines.last() == Some(&""))?;
+        if lines.len() == 9 {
+            let [solver, output] = origin(lines[7])?;
             check(solver == lines[1] && output == lines[2])?;
         }
-        for hash in &lines[1..6] {
+        for hash in &lines[1..7] {
             pin(hash)?;
         }
         check(digest(&read(std::env::current_exe()?, 32 << 20)?) == lines[3])?;
@@ -212,7 +265,7 @@ mod custody {
 
     // The independent operator pins the digest of this receipt outside the run root.
     fn receipt(root: &Path, frozen: &str) -> io::Result<String> {
-        let mut record = format!("first-v1 {frozen}\n");
+        let mut record = format!("first-v2 {frozen}\n");
         for (file, limit) in RECORDS {
             let path = root.join(file);
             match path.symlink_metadata() {
@@ -289,12 +342,14 @@ mod custody {
         let data = contract(frozen)?;
         let lines: Vec<_> = data.lines().collect();
         let root = std::env::current_dir()?.join("first");
-        // Creation is the commit point. Never remove or reuse this directory.
+        let attempt = enrolled(frozen)?.join("attempt");
+        // Exclusive site-wide claim before any work-directory writes or label reads.
+        // Failure or interruption at any later step consumes the attempt.
+        directory(&attempt, &[], false)?;
+        let claim = format!("{frozen}\n{}\n", now()?);
+        save(attempt.join("claim"), claim.as_bytes())?;
         directory(&root, &[], false)?;
-        save(
-            root.join("claim"),
-            format!("{frozen}\n{}\n", now()?).as_bytes(),
-        )?;
+        save(root.join("claim"), claim.as_bytes())?;
         let result = evaluate(&root, &lines);
         let state = match &result {
             Ok(true) => "accepted",
@@ -302,13 +357,15 @@ mod custody {
             Err(_) => "failed",
         };
         save(root.join("state"), state.as_bytes())?;
-        save(root.join("receipt"), receipt(&root, frozen)?.as_bytes())?;
+        let seal = receipt(&root, frozen)?;
+        save(root.join("receipt"), seal.as_bytes())?;
+        save(attempt.join("receipt"), seal.as_bytes())?;
         check(matches!(result, Ok(true)))
     }
     fn verify(frozen: &str, sealed: &str, origin_pin: Option<&str>) -> io::Result<()> {
         pin(sealed)?;
         let data = contract(frozen)?;
-        check(data.lines().nth(6) == origin_pin)?;
+        check(data.lines().nth(7) == origin_pin)?;
         let root = Path::new("first");
         let m = root.symlink_metadata()?;
         check(m.is_dir() && m.file_attributes() & 0x400 == 0)?;
@@ -344,6 +401,7 @@ mod custody {
             [mode, pin] if mode == "reproduce" => reproduce(pin),
             [mode, pin] if mode == "bind" => bind(pin),
             [mode, frozen] if mode == "score" => score(frozen),
+            [mode, frozen] if mode == "witness" => witness(frozen),
             [mode, frozen, sealed] if mode == "verify" => verify(frozen, sealed, None),
             [mode, frozen, sealed, pin] if mode == "verify-bound" => {
                 verify(frozen, sealed, Some(pin))

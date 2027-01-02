@@ -286,3 +286,9 @@
 [FirstScore](../proofs/FluidMath/FirstScore.lean) 的 one_designated_site 在所列地点都遵循 Trace、且非指定地点全部保持初始状态时，用有限和只保留指定项，复用 at_most_once 推出总启动数至多一次。该排他前提是一个充分条件。independent_slots 构造两条各自合法的成功历史，证明仅有各地本地状态机仍可能启动两次。地点集合是否完整和外部身份真实性不在证明范围内。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FirstScoreChecks.lean`。[检查](../proofs/FluidMath/FirstScoreChecks.lean)分别使用 propext、Classical.choice、Quot.sound 和 propext、Classical.choice，等级 M2。对照[独立生成演练](FIELD_ORIGIN.md)。
+
+## 0.0.66 · 动态取得唯一受理资格
+
+[shared_site](../proofs/FluidMath/FirstScore.lean)允许事前不知道哪个目录先取得资格。有限集合中每项均满足 Trace，且任意两项离开 available 就必须是同一项。若有活动项，复用 one_designated_site。若没有，逐项用 launch_count 得到零。两种情况的启动总数均至多一次。互斥、目录集合完整、文件系统行为与持续保管可靠性仍为外部前提。[两轮并发](SCORE_SITE.md)只核对这次实现的可观察行为。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FirstScoreChecks.lean`。[公理检查](../proofs/FluidMath/FirstScoreChecks.lean)列出 propext、Classical.choice、Quot.sound，等级 M2。
