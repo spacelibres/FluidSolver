@@ -1,13 +1,19 @@
 //! Re-evaluate the transverse momentum balance after changing the velocity.
 use super::{BTreeMap, Frame, Key, Pair, Trial, Triple, convection, norm2, peak, split};
 
+use std::collections::BTreeSet;
+fn selective(m: &str) -> bool {
+    matches!(m, "admit" | "defer" | "instant" | "flood")
+}
+
 pub(super) fn accepts(mode: &str) -> bool {
-    matches!(mode, "repair" | "locked" | "once" | "twice" | "four")
+    selective(mode) || matches!(mode, "repair" | "locked" | "once" | "twice" | "four")
 }
 
 type Field = BTreeMap<Key, Triple>;
 struct Step {
     next: Field,
+    gaps: Field,
     pressure: BTreeMap<Key, Pair>,
     residual: f64,
     outside: f64,
@@ -70,6 +76,7 @@ fn step(
     });
     Step {
         next,
+        gaps: mismatch,
         pressure,
         residual,
         outside,
@@ -77,6 +84,52 @@ fn step(
     }
 }
 
+// Evaluate the full equation before restricting the next step. Signed partners
+// enter together, so the decision cannot split a conjugate pair.
+fn screen(
+    mode: &str,
+    allowed: &mut BTreeSet<Key>,
+    gaps: &Field,
+    next: &mut Field,
+    tol: f64,
+) -> Trial<()> {
+    let mut inside = 0_f64;
+    let mut missing = 0_f64;
+    for (k, x) in gaps {
+        if allowed.contains(k) {
+            inside = inside.max(peak(*x));
+        } else {
+            missing = missing.max(peak(*x));
+        }
+    }
+    let open = missing > tol
+        && match mode {
+            "instant" => true,
+            "defer" => inside <= tol,
+            _ => missing > inside,
+        };
+    let mut additions = BTreeSet::new();
+    if open {
+        for (&k, x) in gaps {
+            if allowed.contains(&k) {
+                continue;
+            }
+            let size = peak(*x);
+            if size > tol && (mode == "flood" || size >= 0.5 * missing) {
+                additions.insert(k);
+                additions.insert(k.map(|a| -a));
+            }
+        }
+    }
+    let width = allowed.union(&additions).count();
+    eprintln!("screen,{inside:e},{missing:e},{},{width}", allowed.len());
+    if width > 96 {
+        return Err("rank");
+    }
+    allowed.extend(additions);
+    next.retain(|k, _| allowed.contains(k));
+    Ok(())
+}
 pub(super) fn refine(
     frame: &Frame,
     u: &mut Vec<(Key, Triple)>,
@@ -85,6 +138,13 @@ pub(super) fn refine(
     scale: f64,
 ) -> Trial<()> {
     let drive = u.iter().copied().collect::<Field>();
+    let mut allowed = drive
+        .keys()
+        .flat_map(|&k| [k, k.map(|a| -a)])
+        .collect::<BTreeSet<_>>();
+    if selective(mode) && allowed.len() > 96 {
+        return Err("rank");
+    }
     let limit = match mode {
         "once" => 1,
         "twice" => 2,
@@ -94,7 +154,8 @@ pub(super) fn refine(
     let tol = 1e-10 * scale;
     for count in 0..=limit {
         let Step {
-            next,
+            mut next,
+            gaps,
             pressure,
             residual,
             outside,
@@ -121,6 +182,9 @@ pub(super) fn refine(
                 *v = *v - term;
             }
             return Ok(());
+        }
+        if selective(mode) {
+            screen(mode, &mut allowed, &gaps, &mut next, tol)?;
         }
         if next.len() > 96 {
             return Err("rank");
@@ -167,5 +231,36 @@ mod tests {
         let s = step(&frame(), &Field::from(u), &u, false, 0.);
         assert!(s.outside > 0. && s.residual >= s.outside);
         assert_eq!(s.next.len(), 2);
+    }
+}
+#[cfg(test)]
+mod screening_tests {
+    use super::*;
+    #[test]
+    fn wait_until_missing_exceeds_internal_and_include_opposite() {
+        let a = [1, 0, 0];
+        let b = [0, 1, 0];
+        let mut allowed = BTreeSet::from([a, [-1, 0, 0]]);
+        let mut gaps = Field::from([(a, [Pair(2., 0.); 3]), (b, [Pair(1., 0.); 3])]);
+        let mut next = gaps.clone();
+        screen("admit", &mut allowed, &gaps, &mut next, 1e-10).unwrap();
+        assert!(!next.contains_key(&b));
+        gaps.remove(&a);
+        screen("admit", &mut allowed, &gaps, &mut gaps.clone(), 1e-10).unwrap();
+        assert_eq!(allowed.len(), 4);
+        assert!(allowed.contains(&[0, -1, 0]));
+    }
+    #[test]
+    fn reject_overflow_without_retaining_a_partial_pair() {
+        let mut allowed = (-48..=48)
+            .filter(|&i| i != 0)
+            .map(|i| [i, 0, 0])
+            .collect::<BTreeSet<_>>();
+        let gaps = Field::from([([0, 1, 0], [Pair(1., 0.); 3])]);
+        assert_eq!(
+            screen("admit", &mut allowed, &gaps, &mut gaps.clone(), 1e-10),
+            Err("rank")
+        );
+        assert_eq!(allowed.len(), 96);
     }
 }

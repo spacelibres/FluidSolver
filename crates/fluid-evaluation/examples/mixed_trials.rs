@@ -241,6 +241,31 @@ fn build(row: &[&str], n: usize) -> Case {
                     + vel[2] * dz[j]
                     + grad[j];
             }
+            if matches!(row[1], "second-check" | "both-check") && j == 2 {
+                assert!(6. * k < n as f64);
+                let (first, second) = if row[1] == "second-check" {
+                    (0., c)
+                } else {
+                    (c, 0.4 * c)
+                };
+                let e = -a * first / (0.1 * w);
+                let g = -2. * a * second / (0.25 * w);
+                let y1 = first * x.sin();
+                let y2 = second * (2. * x).sin();
+                let m1 = e * x.cos() * y.cos();
+                let m2 = g * (2. * x).cos() * y.cos();
+                field[axis] = y1 + y2 + m1 + m2;
+                let dx = w
+                    * (first * x.cos() + 2. * second * (2. * x).cos()
+                        - e * x.sin() * y.cos()
+                        - 2. * g * (2. * x).sin() * y.cos());
+                let dy = -w * (e * x.cos() + g * (2. * x).cos()) * y.sin();
+                imposed = 0.05 * w * w * (y1 + 4. * y2)
+                    - w * a * (e * x.sin() + 2. * g * (2. * x).sin()) * y.cos().powi(2)
+                    + b * x.cos() * dy;
+                check =
+                    0.05 * w.powi(2) * (y1 + 4. * y2 + 2. * m1 + 5. * m2) + u[0] * dx + u[1] * dy;
+            }
             for q in waves.iter().filter(|q| q.direction[j] != 0) {
                 let rate = q.wave * f64::from(q.direction[j]);
                 imposed += q.height * rate * q.phase(face).cos();
@@ -510,6 +535,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/ADMISSION_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| {
             x[0] == parent
@@ -522,6 +552,8 @@ fn main() {
                         | "carry-check"
                         | "cancel-check"
                         | "twist-check"
+                        | "second-check"
+                        | "both-check"
                 )
         })
         .expect("restricted partition");
@@ -552,49 +584,54 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        for m in if task.is_some() || id.starts_with(['K', 'L', 'M', 'N']) {
+        for m in if task.is_some() || id.starts_with(['K', 'L', 'M', 'N', 'O']) {
             TRANSFER
         } else {
             METHODS
         } {
             invoke(&dir, id, &case, m);
         }
-        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M', 'N'])
+        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'])
             || matches!(id.as_str(), "G4" | "G5" | "G6")
         {
             for mode in ["increment", "raw-step", "ignore"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N'])
+        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O'])
             || matches!(id.as_str(), "G4" | "G5" | "G6" | "H0" | "H3" | "H5" | "H6")
         {
             for mode in ["first", "support", "unanimous", "consensus"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N']) {
+        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O']) {
             for mode in ["resolution", "wide", "single"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['J', 'K', 'L', 'M', 'N']) {
+        if id.starts_with(['J', 'K', 'L', 'M', 'N', 'O']) {
             for mode in ["route", "retry", "limited"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['K', 'L', 'M', 'N']) {
+        if id.starts_with(['K', 'L', 'M', 'N', 'O']) {
             for mode in ["axis", "uniform", "keep-drive", "omit-p"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['L', 'M', 'N']) {
+        if id.starts_with(['L', 'M', 'N', 'O']) {
             for mode in ["phase", "no-offset", "no-even", "no-guard"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['M', 'N']) {
+        if id.starts_with(['M', 'N', 'O']) {
             for mode in ["once", "twice", "four", "locked", "repair"] {
+                invoke(&dir, id, &case, mode);
+            }
+        }
+        if id.starts_with(['N', 'O']) {
+            for mode in ["admit", "defer", "instant", "flood"] {
                 invoke(&dir, id, &case, mode);
             }
         }

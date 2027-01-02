@@ -416,3 +416,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P08 · 对流更新及条件误差界
 
 [Repair](../proofs/FluidMath/Repair.lean)中 projected、hidden 复用 Phase 的无散度分解与唯一性，update、remainder 描述无截断单项的修正与新剩余。stable、measured 给出标量稳定条件下的误差界，bound_fails_without_gap 给出缺少间隔时的相消例。[公理核查](../proofs/FluidMath/RepairChecks.lean)仅见 propext、Classical.choice、Quot.sound。未给出整个速度场的收敛保证。见[实验限制](../reports/REPAIR.md)。
+
+## P5-P09 · 允许位置和遗漏项
+
+[Admission](../proofs/FluidMath/Admission.lean)中 all_parts、deferred 和 unselected 描述全部剩余与选择条件，necessary 证明在变化有界时必须引入非零项，proposed 用 Repair.remainder 给出单项剩余，transient 列出非零提议与零终值相容的标量情况。[公理核查](../proofs/FluidMath/AdmissionChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明实际未来界或任一触发规则最优，见[选择实验](../reports/ADMISSION.md)。

@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.104 — 2027-01-02
+
+### P5 按剩余选择速度项
+
+- 新增[第十四轮协议](benchmarks/ADMISSION.md)、[六项命题](proofs/FluidMath/Admission.lean)、[实验报告](reports/ADMISSION.md)和[选择审计](research/manifests/ADMISSION_AUDIT.csv)。
+- 两包 63 项 Rust 测试、严格 Clippy、Lean 公理核查、304 个旧位置回归、1,344 条评价和 288 条分项记录复核通过。
+- 新组 admit、defer、flood 均通过 24/24，两个父规则分别通过 16/24 和 12/24。尚无多次扩展或普遍提速结论，开发数据未作正式测试。
+
+
 ## 0.0.103 — 2027-01-02
 
 ### P5 对流剩余与速度修正
