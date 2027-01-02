@@ -274,3 +274,9 @@
 [GridStudy](../proofs/FluidMath/GridStudy.lean) 复用 restricted_energy，证明 restricted_energy_le，说明每块均值计入原块的重复次数后，平方和不超过块内原值的平方和。用于等体积嵌套块时要求粗均值确由对应细均值平均得到。block_cross_decomposition 展开两个分量序列的内积，并利用两项离均和为零消去交叉项。块均值内积和块内相关项可以异号。不能据较粗平均的方向替代细层判定。
 
 2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/GridStudyChecks.lean`。[两个新增命题](../proofs/FluidMath/GridStudyChecks.lean)均只依赖 propext、Classical.choice 和 Quot.sound，等级 M2。结论限精确代数。[带宽复验](CAVITY_BANDS.md)另计数值差。
+
+## 0.0.64 · 单一保管目录的首次尝试
+
+[FirstScore](../proofs/FluidMath/FirstScore.lean) 把就绪、已占用、已启动和终态分开。复用 Lineage 的严格次序与无环定理，证明 no_reentry、no_retry、terminal_final。Trace 的计数只在进入运行态时增加，允许只读观察和不产生状态变化的拒绝。launch_count 按状态归纳，推出 at_most_once 及 accepted_once。单一目录未回退与排他占用是模型前提。模型不包含删除、复制、同权限篡改、操作系统或物理掉电语义。
+
+首次构建发现含变量的判定与构造子命名冲突，修订后通过 `lake --wfail build` 和 `lake env lean FluidMath/FirstScoreChecks.lean`。[六项公理检查](../proofs/FluidMath/FirstScoreChecks.lean)前三项仅 propext，后三项还依赖 Classical.choice 与 Quot.sound，等级 M2。与[实际并发和中断模拟](FIRST_SCORE.md)分开验收。

@@ -13,3 +13,4 @@ public import FluidMath.Ethier
 public import FluidMath.Lineage
 public import FluidMath.LatticeScale
 public import FluidMath.GridStudy
+public import FluidMath.FirstScore
