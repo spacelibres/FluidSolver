@@ -163,14 +163,26 @@ fn main() {
             );
         }
     }
-    let transport = match std::env::args().nth(1).as_deref() {
-        None => false,
-        Some("transport") => true,
+    let batch = match std::env::args().nth(1).as_deref() {
+        None => 0,
+        Some("transport") => 1,
+        Some("increment") => 2,
         _ => panic!("unknown audit"),
     };
+    let transport = batch != 0;
     let phase = if transport { "P5" } else { "P4" };
     if transport {
-        for l in read("research/manifests/REUSE_DESIGN.csv").lines().skip(1) {
+        let mut designs = read("research/manifests/REUSE_DESIGN.csv");
+        if batch == 2 {
+            for row in read("research/manifests/INCREMENT_DESIGN.csv")
+                .lines()
+                .skip(1)
+            {
+                designs.push_str(row);
+                designs.push('\n');
+            }
+        }
+        for l in designs.lines().skip(1) {
             let d = l.split(',').collect::<Vec<_>>();
             assert!(scales.insert(d[0].to_owned(), scales[d[1]]).is_none());
         }
@@ -182,16 +194,20 @@ fn main() {
     {
         let r: Value = serde_json::from_str(line).unwrap();
         let run = r["id"].as_str().unwrap();
-        if !run.starts_with(&format!("{phase}-SIM-")) || (transport && r["version"] != "0.0.96") {
+        if !run.starts_with(&format!("{phase}-SIM-"))
+            || (transport && r["version"] != ["", "0.0.96", "0.0.97"][batch])
+        {
             continue;
         }
         assert_eq!(read(&format!("results/{run}/run.json")).trim(), line);
         assert!(ledger.insert(run.to_string(), r).is_none());
     }
-    assert_eq!(ledger.len(), if transport { 10 } else { 51 });
+    assert_eq!(ledger.len(), [51, 10, 14][batch]);
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    let batches: &[&str] = if transport {
+    let batches: &[&str] = if batch == 2 {
+        &["INCREMENT"]
+    } else if transport {
         &["TRANSPORT"]
     } else {
         &[
@@ -204,8 +220,11 @@ fn main() {
         ]
     };
     for (i, file) in batches.iter().enumerate() {
-        let freeze = read(&format!("research/manifests/{phase}_SIM_{:02}.json", i + 1))
-            .replace("\r\n", "\n");
+        let freeze = read(&format!(
+            "research/manifests/{phase}_SIM_{:02}.json",
+            i + batch.max(1)
+        ))
+        .replace("\r\n", "\n");
         let pin = digest(&freeze);
         let csv = read(&format!("research/manifests/{file}.csv"));
         let mut lines = csv.lines();
@@ -249,6 +268,8 @@ fn main() {
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
             let expected = if !transport {
                 [9, 11, 9, 11, 15, 20][i]
+            } else if batch == 2 {
+                15
             } else if source.starts_with('G') {
                 12
             } else {
@@ -259,5 +280,5 @@ fn main() {
         }
     }
     assert!(ledger.is_empty());
-    assert_eq!(seen.len(), if transport { 272 } else { 1363 });
+    assert_eq!(seen.len(), [1363, 272, 420][batch]);
 }

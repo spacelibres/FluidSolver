@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.97 — 2027-01-02
+
+### P5 配对增量与闭合回路
+
+- 增加[预设协议](benchmarks/INCREMENT.md)、[七项代数命题](proofs/FluidMath/Increment.lean)、[增量报告](reports/INCREMENT.md)和[分项核查](research/manifests/INCREMENT_AUDIT.csv)。
+- 相关两包 46 项 Rust 测试、严格 Clippy、Lean 依赖和 420 条记录复核通过。旧 72 个位置全部复现。
+- 新方法在十份单尺度扰动中八份通过整场与增量 1% 检查。并列使 H3 拒绝、H5 和 H6 未进入预定物理判断。完整 R5 待验证。
+
+
 ## 0.0.96 — 2027-01-02
 
 ### P5 周期变换复用

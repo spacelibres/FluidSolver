@@ -40,6 +40,30 @@ pub(super) fn transform(mut case: Case, spec: &[&str]) -> Case {
                     force[2] -= h * TAU * face.sin();
                 }
             }
+            "shear" => {} // change in the parent velocity was applied before translation
+            "x1" | "y3" | "xz2" | "xy3" | "mixed" => {
+                let terms: &[(usize, usize, f64, f64)] = match spec[6] {
+                    "x1" => &[(1, 1, 1., 0.37)],
+                    "y3" => &[(2, 3, 1., -0.58)],
+                    "xz2" => &[(5, 2, 1., 0.72)],
+                    "xy3" => &[(3, 3, 1., -0.81)],
+                    _ => &[(1, 1, 1., 0.37), (2, 3, 0.5, -0.58)],
+                };
+                let position = [i % n, i / n % n, z];
+                for &(mask, m, ratio, phase) in terms {
+                    let k = TAU * m as f64;
+                    let coord = (0..3)
+                        .filter(|j| mask & (1 << j) != 0)
+                        .map(|j| (position[j] as f64 + 0.5) / n as f64)
+                        .sum::<f64>();
+                    field[3] += h * ratio * (k * coord + phase).cos();
+                    for (j, v) in force.iter_mut().enumerate() {
+                        if mask & (1 << j) != 0 {
+                            *v -= k * h * ratio * (k * (coord + 0.5 / n as f64) + phase).sin();
+                        }
+                    }
+                }
+            }
             "alias" => {
                 // The two derivatives cancel exactly at every native face.
                 let k = (n + 1) as f64;

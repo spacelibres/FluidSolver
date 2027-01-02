@@ -388,3 +388,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P01 · 变换与同观测反例
 
 [Transport](../proofs/FluidMath/Transport.lean)中 inverse、aligned、error、observed 给出索引双射下的逆映射、邻接相容前提和误差搬移。even_transport 复用 ProbeOrder.even_only。alias_obstruction 不依赖公理，说明同一输入的确定性输出不能等于两个不同目标。[依赖核对](../proofs/FluidMath/TransportChecks.lean)其余只见 propext、Classical.choice、Quot.sound。未证明连续方程唯一性或离散读数完备性。见[容差球反例](../reports/TRANSPORT.md)。
+
+## P5-P02 · 回路相容和对齐增量
+
+[Increment](../proofs/FluidMath/Increment.lean)以 square、path_sum、winding、obstruction 给出闭合方环和跨周期绕行的必要性。isolate 复用 Transport.aligned，balance_shift 与 error_split 分别表明压力梯度和体力同增时平衡不变、总误差可拆分。[依赖检查](../proofs/FluidMath/IncrementChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明离散恢复连续压力的充分性，见[增量报告](../reports/INCREMENT.md)。

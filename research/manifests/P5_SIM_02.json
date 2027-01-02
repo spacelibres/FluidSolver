@@ -1,0 +1,120 @@
+{
+  "id": "P5-SIM-02",
+  "version": "0.0.97",
+  "base": "20b23146f33e4e41c52b17ab79d4398407024a9f",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/INCREMENT.md",
+      "sha256_lf": "f4d3daf8c10023dc8e9a4422dc82a3bc2cc278ec57dca2f3e272bf062f2f84cd"
+    },
+    {
+      "path": "research/manifests/P5_SIM_01.json",
+      "sha256_lf": "361042d09c4068c8fd4b9b4e0fa5e157aaeb5c3060a937635346e5f3ef5e3a31"
+    },
+    {
+      "path": "research/manifests/TRANSPORT.csv",
+      "sha256_lf": "91ca2cf23e8e251d3a9e3956193e087d2e35ea111c4ddec2ab9b2c25d1807f6e"
+    },
+    {
+      "path": "research/manifests/INCREMENT_DESIGN.csv",
+      "sha256_lf": "796fc56d16ae5e03022beac836207a94aeecf34365ad0d031835ce86c17fcc49"
+    },
+    {
+      "path": "research/manifests/PROBE_ORDER.csv",
+      "sha256_lf": "65a88836ad2d26c47acb1dec56912952c5e44735258ba4041a07cb048fd990ac"
+    },
+    {
+      "path": "research/manifests/PROBE_MEMORY.csv",
+      "sha256_lf": "a6bd4dc1b96ec7224b8bf1f47840f412796bb48778b0f907a936b8e5807942ad"
+    },
+    {
+      "path": "research/manifests/ORDER_DESIGN.csv",
+      "sha256_lf": "918fb902fbba14319138620ccadccac52a85e8614306e221b912dbcbef70bafc"
+    },
+    {
+      "path": "research/manifests/REUSE_DESIGN.csv",
+      "sha256_lf": "444d6368189c8207161bf09ec395cdfb9f8598e66cbd0767afe02f48f97293f2"
+    },
+    {
+      "path": "proofs/FluidMath/Increment.lean",
+      "sha256_lf": "6e752fd173e2bdf74fa7c606970334123677986d03507ee0078ab0be88f225bb"
+    },
+    {
+      "path": "proofs/FluidMath/IncrementChecks.lean",
+      "sha256_lf": "8e8657da131eca9ef324252a17c3bd89a8f9bffab5613ccdf0631c50fe0617ff"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "013e0e83d71b57ef5641a882662c0670aabc3ece1c7d8cd43dd5b8df8d55f5eb"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "731fc7139dd2fc2732c6593fd38d88d6cd38e5e5b3ce85c2f743e2c8a1acde31"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "108103d51b718c6716ccbddb639961d39d74507b77ebd42cf4518b47777fef2a"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials.rs",
+      "sha256_lf": "1580f155e7b60aa4052e77e895b24fb64c43342bba8dc8c66fd217e7bb685f06"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/response.rs",
+      "sha256_lf": "09511a5ab123ef21c6664abb545119d93cbc576aa63629f3b728447dcafbb843"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/policy.rs",
+      "sha256_lf": "bb24fbb6f1a47cb298385d65f59849c0d98044c2d9ea9e3c9de7d5c737f7d73e"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse.rs",
+      "sha256_lf": "22dc3aa9dbdd18899fc633aa2b061929922136406f31bca447be84ac92602ce8"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials/transport.rs",
+      "sha256_lf": "440a6d2fd0e424d3d92ba0281bccfa993c32425c76d56e89a3f4477d5a4d9396"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse/increment.rs",
+      "sha256_lf": "ac7ae52e2eeab5ad4c835220b096ffbf9b5e5528296e6188d5184456d4db236f"
+    }
+  ],
+  "worker_sha256": "a6f190be6d46895063de7ada9c330a7ea11310e17327d9604def14aa1a7f233f",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "probe90_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "driver_sha256": "7d59f5363781d6288ef40d2937f3f41ac4c32859e50fbdd2f72d04323908d773",
+  "reuse_sha256": "d568ac7eb64db1dc31381b21c67768642fc4d4fb21702b9cdfad08fe4414d8a6",
+  "memory": [
+    {
+      "run": "P4-SIM-044",
+      "n": 8,
+      "slot": 0,
+      "input_sha256": "8003c343c07583d5b356261784d92cd476a42eaa77298c523dec2d72b00a2997",
+      "field_sha256": "1ee21c9a41edef5661e487ee6bee5f5a34f3c1d5861607b6e071ce3151415c1d"
+    },
+    {
+      "run": "P4-SIM-048",
+      "n": 8,
+      "slot": 1,
+      "input_sha256": "62b34ec2150d228e311063dfff7be6ce0739948488b9071180e8bde25e3093e5",
+      "field_sha256": "f907acd98779d81da9911502a52aa62cd80f1450e6760bc21d37c8c0cc5af256"
+    },
+    {
+      "run": "P4-SIM-044",
+      "n": 16,
+      "slot": 0,
+      "input_sha256": "74b7911eb4eabb922826ab4d1b90ba6084f328df876227f80cb8e9666c14c859",
+      "field_sha256": "d1fe717f7aaaa4e998f8e84e243de570d00c32c78759c1d19373f02081560cd1"
+    },
+    {
+      "run": "P4-SIM-048",
+      "n": 16,
+      "slot": 1,
+      "input_sha256": "1594b5ab0c593fef5bc72fffed1a8d57bcb1205a0667d58332867ea73d901e71",
+      "field_sha256": "f4df0cd874409f3ef8daa4ce2ca2acb38f35275cc34e205b5bb455e3e51d7c0a"
+    }
+  ]
+}
