@@ -70,3 +70,7 @@ Crossref 产生 356 条唯一 DOI，arXiv 产生 495 条唯一基础编号。共
 按论文标题、Albensoeder、Kuhlmann、3D、Re=1000、centerline 和 benchmark 交叉检索。[PICT 验证页](https://tum-pbs.github.io/PICT-web/background/validation/)指向同一谱方法论文。查阅主仓库与文档库目录，表值嵌于测试文件。以固定提交重取原始文件，对照 Git blob 和大小，保留[本地文件清单](PICT_2027-01-02.csv)。目录请求当次使用 HEAD，清单链接改为当次响应给出的树标识。资料位于 `tmp/p2/spectral/`，软件仓库的 [Apache 2.0 许可](https://github.com/tum-pbs/PICT/blob/a0f183814f40b5093dfce037698738863e7854e4/LICENSE)不用于推断原论文许可。没有复制第三方代码到项目或执行 Python。表 5、6 的立方体非周期列用于[外部逐点核查](../CAVITY_SPECTRAL.md)。原始期刊表与逐点参考误差仍需直接核对。
 
 2027-01-02 · 0.0.41 · [方腔目录补查](CAVITY_REGISTRIES.md)重试上一轮失败的三个接口。合并 DataCite 与 Zenodo 的 155 个 DOI，另核 Hugging Face 两个查询和五份元数据。软件附件发现 [D26](../XPINN_CAVITY.md)，只按同族校准登记。
+
+## 2027-01-02 无障碍三维方腔的跨版本核对
+
+[方腔发布记录](CAVITY_RECORDS.md)承接前两次目录补查。用 cubic cavity、driven cube、lid driven cubic 与联合条件扩充检索，核对 D16 旧版实际文件和 D02 三个发布节点。对同团队配图包保留作者给定的体域压力规范，逐项复查归档和数表。详见[直接请求记录](CAVITY_RECORDS_2027-01-02.csv)。失败的机构接口仍待查。

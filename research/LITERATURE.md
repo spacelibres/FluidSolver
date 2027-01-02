@@ -12,6 +12,7 @@
 | [数值、发现与验证证据卡](literature/EVIDENCE.md) | N01–N10、S01–S10、V01–V06 | 哪些已有方法必须比较，哪些结论有严格前提 |
 | [前沿跟踪](literature/FRONTIER.md) | F01–F22 | 2026 年出现或修订了哪些值得检验的新线索 |
 | [数据与基准台账](DATASETS.md) · [首批](STARTER_DATA.md) · [第二批](PHASE2_DATA.md) | D01–D26 | 哪些样本已实读，哪些可作校准、只适合专项或已隔离预留 |
+| [方腔版本与压力配图核验](literature/CAVITY_RECORDS.md) | D16 两版、FlowBench 三个节点、九个切面与六十例汇总 | 哪些文件可独立计数，哪些压力指标依赖整场 |
 | [FlowBench 千例版证据修订](FLOWBENCH_GROUP.md) | Rabeh 等的三维扩充版预印本和首组十例观测 | 为什么按几何隔离，通道和物理尺度能确定到什么程度 |
 | [计划审查与决策](../docs/PLAN_REVIEW.md) · [工作计划](../docs/WORK_PLAN.md) | 当前研究决策 | 哪些要求已修改，后续靠什么证据决定取舍 |
 
