@@ -492,3 +492,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P19 · 多轮交付与判稳时刻
 
 [PrefixBudget](../proofs/FluidMath/PrefixBudget.lean) 的 joint_bound 给出共同步数上界，downward 证明向下封闭足以使用各轮最大值的最小值，gap 给出条件缺失的反例。too_early 核验 128 步以内的时间均小于 2。[公理核查](../proofs/FluidMath/PrefixBudgetChecks.lean)显示前两项无公理依赖，gap 使用 propext，too_early 仅见 propext、Classical.choice、Quot.sound。参见[测量](../reports/ADMISSION_PREFIX.md)，未将时间单调性当作已证前提。
+
+## P5-P20 · 输运与交付尺度
+
+[UnitTransfer](../proofs/FluidMath/UnitTransfer.lean) 的 transport 给出实数下输运比例的交叉乘积关系，gain 在全场和压力已达标时改写新增通过的条件，hidden_loss 给出整体平方误差下降而弱分量超差的构造。[公理核查](../proofs/FluidMath/UnitTransferChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明浮点误差必然下降。实测见 [X 组](../reports/UNIT_TRANSFER.md)。

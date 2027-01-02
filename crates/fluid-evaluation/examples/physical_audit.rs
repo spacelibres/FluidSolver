@@ -313,16 +313,19 @@ fn force_projection(
 mod remainder;
 fn main() {
     let mut replay = remainder::Replay::default();
+    let transfer = std::env::args().nth(1).as_deref() == Some("transfer");
     let scaling = std::env::args().nth(1).as_deref() == Some("scaling");
     let limits = scaling || std::env::args().nth(1).as_deref() == Some("limits");
     let diagnose = std::env::args().nth(1).as_deref() == Some("remainder");
     let precision = match std::env::args().nth(1).as_deref() {
-        None | Some("remainder" | "limits") => false,
+        None | Some("remainder" | "limits" | "transfer") => false,
         Some("precision" | "scaling") => true,
         _ => panic!("audit mode"),
     };
 
-    let (file, groups, width) = if limits {
+    let (file, groups, width) = if transfer {
+        ("UNIT_TRANSFER", 12, 8)
+    } else if limits {
         ("WEAK_LIMITS", 4, 10)
     } else {
         ("PHYSICAL", 10, 6)
@@ -341,7 +344,16 @@ fn main() {
         assert_eq!(r.len(), 34);
         assert!(rows.insert((r[1], r[2], r[3]), r).is_none());
     }
-    assert_eq!(rows.len(), if limits { 560 } else { 720 });
+    assert_eq!(
+        rows.len(),
+        if transfer {
+            960
+        } else if limits {
+            560
+        } else {
+            720
+        }
+    );
     if diagnose {
         remainder::Replay::header();
     } else if scaling {
@@ -359,7 +371,19 @@ fn main() {
     }
     let mut count = 0;
     for (index, r) in cases.iter().enumerate() {
-        assert_eq!(r[0], format!("{}{index}", if limits { "V" } else { "U" }));
+        assert_eq!(
+            r[0],
+            format!(
+                "{}{index}",
+                if transfer {
+                    "X"
+                } else if limits {
+                    "V"
+                } else {
+                    "U"
+                }
+            )
+        );
         let offset = index % width;
         if offset == 0 {
             continue;
@@ -397,7 +421,9 @@ fn main() {
                 count += 6;
                 continue;
             }
-            let methods: &[&str] = if limits {
+            let methods: &[&str] = if transfer {
+                &["b2-512", "b3", "return-loop", "carry", "carry-physical"]
+            } else if limits {
                 &[
                     "b2-512",
                     "b3",
@@ -424,6 +450,42 @@ fn main() {
                 let [l, h] = [base, id].map(|name| &rows[&(name, size, method)]);
                 for row in [l, h] {
                     assert_eq!(row[4], rows[&(row[1], size, "return-loop")][4]);
+                    if transfer && r[15] == "half" {
+                        let original = &cases[row[1][1..].parse::<usize>().unwrap() - 8];
+                        let twin = &rows[&(original[0], size, method)];
+                        assert_eq!(original[15], "unit");
+                        assert_eq!(row[4], twin[4]);
+                        if method != "carry-physical" {
+                            assert_eq!(row[5], twin[5]);
+                        }
+                        assert_eq!(row[10], twin[10]);
+                        assert_eq!(row[33], twin[33]);
+                    }
+                    if method == "carry-physical" {
+                        let other = &rows[&(row[1], size, "carry")];
+                        assert_eq!(row[10], other[10]);
+                        let dir = format!("results/{}/{size}", row[0]);
+                        let stable = |s: &&str| !s.starts_with("wall=");
+                        let log = |name: &str| read(&format!("{dir}/{name}.log"));
+                        assert!(
+                            log(method)
+                                .lines()
+                                .filter(stable)
+                                .eq(log("carry").lines().filter(stable))
+                        );
+                        if !row[10].starts_with("refused-") {
+                            let field = |name: &str| {
+                                read_field(&grid, &read(&format!("{dir}/{name}.csv"))).unwrap()
+                            };
+                            for (out, raw) in field(method).iter().zip(field("carry")) {
+                                for (j, factor) in [v, v, v, v * v].into_iter().enumerate() {
+                                    if j != unit.harmonics[0].z || v == 1. || v == 0.5 {
+                                        assert_eq!(out[j].to_bits(), (raw[j] * factor).to_bits());
+                                    }
+                                }
+                            }
+                        }
+                    }
                     if r[15] == "similar" {
                         let original = &cases[row[1][1..].parse::<usize>().unwrap() - 6];
                         let twin = &rows[&(original[0], size, method)];
@@ -435,13 +497,21 @@ fn main() {
                 let delivered = [l, h].iter().all(|q| !q[10].starts_with("refused-"));
                 let fields = l[33] == "true" && h[33] == "true";
                 let result = if delivered {
-                    let [x, y] = [l, h].map(|q| {
+                    let [mut x, mut y] = [l, h].map(|q| {
                         let text = read(&format!("results/{}/{n}/{method}.csv", q[0]));
                         assert_eq!(digest(&text), q[5]);
                         read_field(&grid, &text).unwrap()
                     });
+                    let scaled = method == "carry-physical";
+                    let [pp, pu, pw] = errors(&x, &y, &physical, n, if scaled { 1. } else { v });
+                    if scaled {
+                        for pt in x.iter_mut().chain(&mut y) {
+                            for (val, factor) in pt.iter_mut().zip([v, v, v, v * v]) {
+                                *val /= factor;
+                            }
+                        }
+                    }
                     let [p, u, w] = errors(&x, &y, &unit, n, 1.);
-                    let [pp, pu, pw] = errors(&x, &y, &physical, n, v);
                     let pass = fields && p < 0.01 && u < 0.01 && w < 0.01;
                     let pp_pass = fields && pp < 0.01 && pu < 0.01 && pw < 0.01;
                     if precision {
@@ -494,7 +564,9 @@ fn main() {
     }
     assert_eq!(
         count,
-        if scaling {
+        if transfer {
+            840
+        } else if scaling {
             72
         } else if precision {
             100

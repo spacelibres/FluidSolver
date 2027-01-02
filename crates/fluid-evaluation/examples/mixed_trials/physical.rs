@@ -15,6 +15,7 @@ pub(super) fn sample(row: &[&str], n: usize, dir: &Path) -> Case {
     let w = TAU / length;
     let axes = match row[2] {
         "xyz" => [0, 1, 2],
+        "yzx" => [1, 2, 0],
         "zxy" => [2, 0, 1],
         _ => panic!("orientation"),
     };

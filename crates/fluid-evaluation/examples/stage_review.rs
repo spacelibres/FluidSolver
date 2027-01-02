@@ -38,7 +38,7 @@ fn force(n: usize, text: &str) -> Vec<[f64; 3]> {
     values
 }
 
-fn check(v: &BTreeMap<&str, &str>, cross: bool, amp: f64) -> [usize; 5] {
+fn check(v: &BTreeMap<&str, &str>, cross: bool, amp: f64, unit: Option<f64>) -> [usize; 5] {
     let n = v["n"].parse::<usize>().unwrap();
     let dir = format!("results/{}/{n}", v["run"]);
     let prefix = format!("{dir}/{}", v["method"]);
@@ -80,7 +80,16 @@ fn check(v: &BTreeMap<&str, &str>, cross: bool, amp: f64) -> [usize; 5] {
     assert!(log.lines().any(|line| line == format!("status,{status}")));
     assert_eq!(digest(&read(&path)), v["assessment_sha256"]);
     let grid = Grid::new(n).unwrap();
-    let field = read_field(&grid, &text).unwrap();
+    let mut field = read_field(&grid, &text).unwrap();
+    if v["method"] == "carry-physical" {
+        let speed = unit.expect("physical unit");
+        let factors = [speed, speed, speed, speed * speed];
+        for point in &mut field {
+            for (x, scale) in point.iter_mut().zip(factors) {
+                *x /= scale;
+            }
+        }
+    }
     let name = if cross { "exact" } else { "reference" };
     let target = read_field(&grid, &read(&format!("{dir}/{name}.csv"))).unwrap();
     let input = force(n, &drive);
@@ -150,6 +159,7 @@ fn check(v: &BTreeMap<&str, &str>, cross: bool, amp: f64) -> [usize; 5] {
 
 fn main() {
     let mut scales = BTreeMap::new();
+    let mut units = BTreeMap::new();
     for file in [
         "CROSSED",
         "MIXED",
@@ -168,12 +178,20 @@ fn main() {
         "PHYSICAL",
         "WEAK_LIMITS",
         "CHAIN",
+        "UNIT_TRANSFER",
     ] {
         for l in read(&format!("research/manifests/{file}_DESIGN.csv"))
             .lines()
             .skip(1)
         {
             let d = l.split(',').collect::<Vec<_>>();
+            if file == "UNIT_TRANSFER" {
+                assert!(
+                    units
+                        .insert(d[0].to_owned(), num(d[12]) / (0.05 * num(d[11])))
+                        .is_none()
+                );
+            }
             assert!(
                 scales
                     .insert(d[0].to_string(), num(d[3]).abs().max(num(d[4]).abs()))
@@ -200,6 +218,7 @@ fn main() {
         Some("physical") => 15,
         Some("limits") => 16,
         Some("chain") => 17,
+        Some("transfer") => 20,
         _ => panic!("unknown audit"),
     };
     let transport = batch != 0;
@@ -260,7 +279,7 @@ fn main() {
                     != [
                         "", "0.0.96", "0.0.97", "0.0.98", "0.0.99", "0.0.100", "0.0.101",
                         "0.0.102", "0.0.103", "0.0.104", "0.0.105", "0.0.107", "0.0.109",
-                        "0.0.111", "0.0.113", "0.0.115", "0.0.118", "0.0.120",
+                        "0.0.111", "0.0.113", "0.0.115", "0.0.118", "0.0.120", "", "", "0.0.123",
                     ][batch])
         {
             continue;
@@ -271,12 +290,14 @@ fn main() {
     assert_eq!(
         ledger.len(),
         [
-            51, 10, 14, 18, 14, 16, 16, 16, 16, 16, 16, 22, 30, 36, 58, 60, 40, 12
+            51, 10, 14, 18, 14, 16, 16, 16, 16, 16, 16, 22, 30, 36, 58, 60, 40, 12, 0, 0, 96
         ][batch]
     );
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    let batches: &[&str] = if batch == 17 {
+    let batches: &[&str] = if batch == 20 {
+        &["UNIT_TRANSFER"]
+    } else if batch == 17 {
         &["CHAIN"]
     } else if batch == 16 {
         &["WEAK_LIMITS"]
@@ -348,7 +369,12 @@ fn main() {
                 .or_insert_with(Vec::new)
                 .push(line.split_once(',').unwrap().1);
             assert_eq!(ledger[run]["case"], source);
-            let counts = check(&row, !transport && i < 2, scales[source]);
+            let counts = check(
+                &row,
+                !transport && i < 2,
+                scales[source],
+                units.get(source).copied(),
+            );
             let totals = table.entry((source, n)).or_insert([0; 6]);
             totals[0] += 1;
             for (x, y) in totals[1..].iter_mut().zip(counts) {
@@ -369,6 +395,8 @@ fn main() {
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
             let expected = if !transport {
                 [9, 11, 9, 11, 15, 20][i]
+            } else if batch == 20 {
+                5
             } else if batch == 17 {
                 10
             } else if batch == 16 {
@@ -415,7 +443,7 @@ fn main() {
         seen.len(),
         [
             1363, 272, 420, 684, 616, 800, 928, 1056, 1216, 1344, 1472, 2244, 3360, 864, 928, 720,
-            560, 240
+            560, 240, 0, 0, 960
         ][batch]
     );
 }
