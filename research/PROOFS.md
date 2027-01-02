@@ -244,3 +244,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 中 `paired_distance_contrast` 由 a≤d+b、b≤d+a 推出 |a−b|≤d。再调用已有 `stored_distance_jump` 得到 `stored_pair_contrast`，把两个参考距离各自的存储偏差界加到右侧。前提需要同尺度的三角不等式，未证明插值保距，也未给外部数表指定舍入界。`paired_distance_no_cap` 对任意给定上界 c 取两份相同的标量 c+1，方向距离为零，二者到零的距离都大于 c。对应[取向数表](literature/CAVITY_ORBIT.md)。
 
 2027-01-02 通过 `lake --wfail build` 及 `lake env lean FluidMath/FieldScaleChecks.lean`。三个新命题的[公理检查](../proofs/FluidMath/FieldScaleChecks.lean)只列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 0.0.58 · 时变解析校准的代数部分
+
+[Ethier](../proofs/FluidMath/Ethier.lean) 在交换环上证明四个条件命题。依[解析输入](ETHIER_INPUTS.md)的符号，a、b、c 依次为 kA sin α、kB sin β、kC sin γ，d、e、f 为相应余弦项。代入已求导的速度梯度，`ethier_gradient` 给出散度为零及旋度等于速度。`ethier_energy` 将模平方展开成三对平方和与交叉项。实际得到二倍压力的相反数还需实数的三角恒等式。
+
+`beltrami_balance` 由两个旋度分量、压力梯度、衰减和拉普拉斯的假设得到一个动量分量为零。`ethier_momentum` 复用梯度定理并循环调用三次该分量定理。没有证明三角函数的导数、连续解唯一性、求积误差或 Rust 实现。2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/EthierChecks.lean`，[四项公理检查](../proofs/FluidMath/EthierChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。
