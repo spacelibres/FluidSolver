@@ -10,6 +10,7 @@
 | [三维稳态体场](literature/STEADY_VOLUMES.md) · [目录快照](literature/SANDSTONE_2027-01-02.csv) | D27–D29 | 数量差、转置与切块、热耦合和仅有模长如何影响收录 |
 | [D04 纽约大学三维基准](literature/NYU_BENCHMARK.md) · [自建解析输入](ETHIER_INPUTS.md) | 730 个网格名、4,015 条记录 | 方法覆盖是否完整，同名能否认定相同离散规模 |
 | [方腔软件与证明附件](literature/CAVITY_ATTACHMENTS.md) | 三档正则化顶盖剖面、四条外部 Lean 定理 | 相同 Re 能否对照，舍入后的网距能否支持给定步长上界 |
+| [OpenAIRE 复查与 PI-BSR](literature/OPENAIRE_CAVITY.md) | 95 个目录标识、158 个 DOI | 姓名检索能否召回已知附件，残差下降能否代表速度误差下降 |
 | [方腔目录补查](literature/CAVITY_REGISTRIES.md) | 155 个精确 DOI 及单列的 Hugging Face 记录 | 软件附带的三维方腔与 D16 能否构成独立对照 |
 | [方腔检索与版本核查](literature/CAVITY_SEARCH.md) | 977 个目录标识，8 条顶盖方腔题名匹配 | 哪些证据可核查求解器，哪些数据无法直接对照 |
 | [数值、发现与验证证据卡](literature/EVIDENCE.md) | N01–N10、S01–S10、V01–V06 | 哪些已有方法必须比较，哪些结论有严格前提 |
