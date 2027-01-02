@@ -540,6 +540,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/WEAK_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| {
             x[0] == parent
@@ -584,54 +589,59 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        for m in if task.is_some() || id.starts_with(['K', 'L', 'M', 'N', 'O']) {
+        for m in if task.is_some() || id.starts_with(['K', 'L', 'M', 'N', 'O', 'P']) {
             TRANSFER
         } else {
             METHODS
         } {
             invoke(&dir, id, &case, m);
         }
-        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'])
+        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'])
             || matches!(id.as_str(), "G4" | "G5" | "G6")
         {
             for mode in ["increment", "raw-step", "ignore"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O'])
+        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'])
             || matches!(id.as_str(), "G4" | "G5" | "G6" | "H0" | "H3" | "H5" | "H6")
         {
             for mode in ["first", "support", "unanimous", "consensus"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O']) {
+        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O', 'P']) {
             for mode in ["resolution", "wide", "single"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['J', 'K', 'L', 'M', 'N', 'O']) {
+        if id.starts_with(['J', 'K', 'L', 'M', 'N', 'O', 'P']) {
             for mode in ["route", "retry", "limited"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['K', 'L', 'M', 'N', 'O']) {
+        if id.starts_with(['K', 'L', 'M', 'N', 'O', 'P']) {
             for mode in ["axis", "uniform", "keep-drive", "omit-p"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['L', 'M', 'N', 'O']) {
+        if id.starts_with(['L', 'M', 'N', 'O', 'P']) {
             for mode in ["phase", "no-offset", "no-even", "no-guard"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['M', 'N', 'O']) {
+        if id.starts_with(['L', 'M', 'N', 'O', 'P']) {
             for mode in ["once", "twice", "four", "locked", "repair"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['N', 'O']) {
+        if id.starts_with(['L', 'M', 'N', 'O', 'P']) {
             for mode in ["admit", "defer", "instant", "flood"] {
+                invoke(&dir, id, &case, mode);
+            }
+        }
+        if id.starts_with(['L', 'M', 'P']) {
+            for mode in ["old-cut", "loose-cut", "free-cut", "faint"] {
                 invoke(&dir, id, &case, mode);
             }
         }

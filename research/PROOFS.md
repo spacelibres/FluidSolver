@@ -420,3 +420,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P09 · 允许位置和遗漏项
 
 [Admission](../proofs/FluidMath/Admission.lean)中 all_parts、deferred 和 unselected 描述全部剩余与选择条件，necessary 证明在变化有界时必须引入非零项，proposed 用 Repair.remainder 给出单项剩余，transient 列出非零提议与零终值相容的标量情况。[公理核查](../proofs/FluidMath/AdmissionChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明实际未来界或任一触发规则最优，见[选择实验](../reports/ADMISSION.md)。
+
+## P5-P10 · 极弱项与共同背景
+
+[Weak](../proofs/FluidMath/Weak.lean)中 paired 和 background 推出相反权重的做差形式，input_bound 限制输入误差，erased 给出两次截断归零后的绝对误差，collision 约束同一观测对应不同目标的误差之和。[公理核查](../proofs/FluidMath/WeakChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明浮点角度精确反相或阈值最优，见[适用范围](../reports/WEAK.md)。

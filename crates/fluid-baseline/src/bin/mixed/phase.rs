@@ -6,8 +6,11 @@ use std::{
 };
 #[path = "repair.rs"]
 mod repair;
+fn weak(m: &str) -> bool {
+    matches!(m, "old-cut" | "loose-cut" | "free-cut" | "faint")
+}
 pub(super) fn accepts(m: &str) -> bool {
-    repair::accepts(m) || matches!(m, "phase" | "no-offset" | "no-even" | "no-guard")
+    weak(m) || repair::accepts(m) || matches!(m, "phase" | "no-offset" | "no-even" | "no-guard")
 }
 
 #[derive(Copy, Clone, Default, Debug)]
@@ -85,7 +88,7 @@ impl Frame {
     fn supported(&self, a: Key) -> bool {
         a.iter().all(|m| (m.unsigned_abs() as usize) < self.n / 2)
     }
-    fn analyze(&self, f: &[Vector], offset: bool) -> Vec<Triple> {
+    fn analyze(&self, f: &[Vector], offset: bool, paired: bool) -> Vec<Triple> {
         let n = self.n;
         let mut v: Vec<_> = f.iter().map(|r| r.map(|x| Pair(x, 0.))).collect();
         for (j, s) in [1, n, n * n].into_iter().enumerate() {
@@ -94,9 +97,22 @@ impl Frame {
                 let m = self.key(i)[j];
                 let angle = -self.theta[m.unsigned_abs() as usize] * m.signum() as f64;
                 let start = i - (i / s % n) * s;
+                // With dyadic n, separate two samples by an odd number of half turns.
+                let gap = if paired && m != 0 && n.is_power_of_two() {
+                    n >> (m.unsigned_abs().trailing_zeros() + 1)
+                } else {
+                    0
+                };
                 for t in 0..n {
+                    if gap != 0 && (t / gap) % 2 == 1 {
+                        continue;
+                    }
                     let r = Pair::rot(angle * (t as f64 + 0.5));
-                    for (a, b) in row.iter_mut().zip(v[start + t * s]) {
+                    for (c, a) in row.iter_mut().enumerate() {
+                        let mut b = v[start + t * s][c];
+                        if gap != 0 {
+                            b = b - v[start + (t + gap) * s][c];
+                        }
                         *a = *a + b * r;
                     }
                 }
@@ -144,13 +160,42 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
     let mut velocity = vec![];
     let mut removed = 0_f64;
     let mut leakage = 0_f64;
+    let extra = matches!(mode, "faint" | "free-cut").then(|| frame.analyze(f, true, true));
+    let mut trace = String::new();
     for (i, row) in frame
-        .analyze(f, mode != "no-offset")
+        .analyze(f, mode != "no-offset", false)
         .into_iter()
         .enumerate()
     {
         let key = frame.key(i);
-        if peak(row) <= 1e-12 * scale {
+        let small = peak(row) <= 1e-12 * scale;
+        if weak(mode) && key != [0; 3] && frame.supported(key) {
+            use std::fmt::Write;
+            let k = frame.wave(key);
+            let source = if small {
+                extra.as_ref().map_or(row, |v| v[i])
+            } else {
+                row
+            };
+            let (rest, estimate) = split(k, source);
+            let level = peak(source);
+            let transverse = peak(rest);
+            let take = !small
+                || (mode != "old-cut"
+                    && level > 8. * f64::EPSILON * scale
+                    && (mode == "free-cut" || transverse <= 0.01 * level));
+            if take && small {
+                p.insert(key, estimate);
+            }
+            let [x, y, z] = key;
+            let Pair(re, im) = estimate;
+            writeln!(
+                trace,
+                "weak,{x},{y},{z},{re:e},{im:e},{level:e},{transverse:e},{small},{take}"
+            )
+            .unwrap();
+        }
+        if small {
             removed = removed.max(peak(row));
             continue;
         }
@@ -171,6 +216,10 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
     if velocity.len() > 96 {
         return Err("rank");
     }
+    if weak(mode) {
+        eprint!("{trace}");
+    }
+    let mode = if weak(mode) { "admit" } else { mode };
     if repair::accepts(mode) {
         repair::refine(&frame, &mut velocity, &mut p, mode, scale)?;
     } else {
@@ -218,6 +267,29 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn paired_even_and_odd_modes_cancel_constant_background() {
+        let n = 8;
+        let frame = Frame {
+            n,
+            theta: (0..=4)
+                .map(|x| std::f64::consts::TAU * x as f64 / n as f64)
+                .collect(),
+        };
+        let f: Vec<_> = (0..512)
+            .map(|i| [1., (i as f64 * 0.27).cos(), 0.])
+            .collect();
+        let old = frame.analyze(&f, true, false);
+        let new = frame.analyze(&f, true, true);
+        for (i, (x, y)) in old.iter().zip(new).enumerate() {
+            if i > 0 {
+                assert_eq!(y[0].norm(), 0.);
+            }
+            for j in 0..3 {
+                assert!((x[j] - y[j]).norm() < 1e-14);
+            }
+        }
+    }
     #[test]
     fn pressure_and_drive_recompose() {
         let k = [-2., 3., 1.];
