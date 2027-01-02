@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.112 — 2027-01-02
+
+### 补充强背景法向分箱的失效复核
+
+- 从 [SIM-H31](research/EVOLUTION.md) 的反例追踪取整边界，加入保留法向值的消融与[配对明细](research/manifests/NORMAL.csv)。
+- [复核](reports/NORMAL.md)重现 72 个父规则场，核对 64 对变化。两个相关 Rust 包共通过 76 项测试，Lean 核验[五条实数命题](proofs/FluidMath/Normal.lean)。
+- 保留法向值新增一处严格通过，另有十二处退步。不替换父规则。只重用已见输入，无独立测试。
+
+
 ## 0.0.111 — 2027-01-02
 
 ### 多峰速度与输运干扰

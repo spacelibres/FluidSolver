@@ -448,3 +448,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P13 · 速度与输运的可分性
 
 [Multipeak](../proofs/FluidMath/Multipeak.lean)中 apparent 和 masked 分别说明额外峰值与相消，correct 和 envelope 给出标量修正误差与给定递推不等式下的误差包络。resolved 复用 EvenChannel.gap 说明间隔足够时可保留信号。[公理核查](../proofs/FluidMath/MultipeakChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明浮点误差上限或有限模型能覆盖遗漏位置，见[实验反例](../reports/MULTIPEAK.md)。
+
+### P5-P13 补充 · 法向独立性与分箱
+
+[Normal](../proofs/FluidMath/Normal.lean)中 planar_dot、normal_projection 核对平面内点积与法向投影的条件。difference_error 给出两次标量读数误差至多各半格时的差分误差界。lost_change 与 crossed_bin 分别描述变化被吞和跨格过冲。[公理核查](../proofs/FluidMath/NormalChecks.lean)仅见 propext、Classical.choice、Quot.sound。结论限于实数代数及给定误差条件，不覆盖浮点实现、复向量合成或整个速度场，见[法向分箱复核](../reports/NORMAL.md)。

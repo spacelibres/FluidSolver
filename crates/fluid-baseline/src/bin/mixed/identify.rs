@@ -2,7 +2,10 @@
 use super::{BTreeMap, Frame, Key, Pair, Trial, Triple, Vector, dot, norm2, peak, split};
 
 pub(super) fn multi(mode: &str) -> bool {
-    matches!(mode, "sum-all" | "one-lift" | "coupled" | "apart")
+    matches!(
+        mode,
+        "sum-all" | "one-lift" | "coupled" | "apart" | "traced" | "raw-normal"
+    )
 }
 
 pub(super) fn accepts(mode: &str) -> bool {
@@ -32,7 +35,13 @@ fn common_normal(keys: &[Key]) -> Option<usize> {
     })
 }
 
-fn stabilize(frame: &Frame, velocity: &mut [(Key, Triple)], scale: f64) -> f64 {
+fn stabilize(
+    frame: &Frame,
+    velocity: &mut [(Key, Triple)],
+    scale: f64,
+    z: usize,
+    mode: &str,
+) -> f64 {
     // Use one power-of-two spacing, independent of the last bits of the peak.
     let bin = 2_f64.powi(scale.log2().floor() as i32 - 42);
     if !bin.is_normal() {
@@ -43,7 +52,22 @@ fn stabilize(frame: &Frame, velocity: &mut [(Key, Triple)], scale: f64) -> f64 {
         let k = frame.wave(*a);
         let mu = 0.05 * norm2(k);
         let rounded = row.map(|x| Pair(round(x.0 * mu), round(x.1 * mu)));
+        let original = row[z];
         *row = split(k, rounded).0.map(|x| x * (1. / mu));
+        if matches!(mode, "traced" | "raw-normal") {
+            let [x, y, w] = *a;
+            assert_eq!(a[z], 0);
+            eprintln!(
+                "normal,{x},{y},{w},{:e},{:e},{:e},{:e}",
+                original.0 * mu / bin,
+                original.1 * mu / bin,
+                rounded[z].0 / bin,
+                rounded[z].1 / bin
+            );
+            if mode == "raw-normal" {
+                row[z] = original;
+            }
+        }
     }
     bin
 }
@@ -122,7 +146,7 @@ pub(super) fn select(
     let step = if mode == "unsteady" {
         0.
     } else {
-        stabilize(frame, velocity, scale)
+        stabilize(frame, velocity, scale, z, mode)
     };
     let mut peaks = vec![];
     let mut observed = BTreeMap::new();
@@ -222,6 +246,28 @@ mod tests {
         assert!((state[&q].1 - expected).abs() < 1e-14);
         assert_eq!(state[&p].0, 1.);
     }
+    #[test]
+    fn only_normal_is_restored() {
+        let frame = Frame {
+            n: 8,
+            theta: (0..=4)
+                .map(|j| std::f64::consts::TAU * j as f64 / 8.)
+                .collect(),
+        };
+        let value = Pair(0.012345, -0.01111);
+        let mut rows = [([1, 1, 0], [Pair(0.125, 0.), Pair(-0.125, 0.), value])];
+        let mut baseline = rows;
+        stabilize(&frame, &mut baseline, 1., 2, "coupled");
+        stabilize(&frame, &mut rows, 1., 2, "raw-normal");
+        for i in 0..2 {
+            assert_eq!(baseline[0].1[i].0, rows[0].1[i].0);
+            assert_eq!(baseline[0].1[i].1, rows[0].1[i].1);
+        }
+        assert_ne!(baseline[0].1[2].0, value.0);
+        assert_eq!(rows[0].1[2].0, value.0);
+        assert_eq!(rows[0].1[2].1, value.1);
+    }
+
     #[test]
     fn plane_requires_two_odd_components() {
         assert_eq!(common_normal(&[]), None);
