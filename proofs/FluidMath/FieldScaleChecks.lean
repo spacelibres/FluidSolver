@@ -25,3 +25,6 @@ import FluidMath
 #print axioms FluidMath.response_quadratic
 #print axioms FluidMath.response_fit_excess
 #print axioms FluidMath.response_fit_min
+#print axioms FluidMath.paired_distance_contrast
+#print axioms FluidMath.stored_pair_contrast
+#print axioms FluidMath.paired_distance_no_cap

@@ -361,4 +361,31 @@ theorem response_fit_min {α ι : Type*} [Field α] [LinearOrder α] [IsStrictOr
   rw [← sub_nonneg, response_fit_excess xs w e d _ t (div_mul_cancel₀ _ positive.ne')]
   exact mul_nonneg positive.le (sq_nonneg _)
 
+/-- 两个同尺度参考距离 a,b 与相互距离 d。两条三角不等式控制距离之差。 -/
+theorem paired_distance_contrast {α : Type*} [CommRing α] [LinearOrder α]
+    [IsStrictOrderedRing α] {a b d : α}
+    (ha : a ≤ d + b) (hb : b ≤ d + a) : |a - b| ≤ d := by
+  rw [abs_le]
+  constructor
+  · rw [neg_le_sub_iff_le_add]
+    grind
+  · exact sub_le_iff_le_add.mpr ha
+
+/-- 将方向差界传到各有舍入误差的表格读数。 -/
+theorem stored_pair_contrast {α : Type*} [CommRing α] [LinearOrder α]
+    [IsStrictOrderedRing α] {x y a b d r s : α}
+    (hx : |x - a| ≤ r) (hy : |y - b| ≤ s)
+    (ha : a ≤ d + b) (hb : b ≤ d + a) :
+    |x - y| ≤ d + (r + s) :=
+  stored_distance_jump hx hy (paired_distance_contrast ha hb)
+
+/-- 标量反例。两个读数相同，离零参考的距离仍可超过任意给定上界。 -/
+theorem paired_distance_no_cap {α : Type*} [CommRing α] [LinearOrder α]
+    [IsStrictOrderedRing α] (cap : α) :
+    ∃ x y : α, |x - y| = 0 ∧ cap < |x - 0| ∧ cap < |y - 0| := by
+  have h : cap < |cap + 1 - 0| := by
+    rw [sub_zero]
+    exact lt_of_lt_of_le (lt_add_one cap) (le_abs_self _)
+  exact ⟨cap + 1, cap + 1, by simp, h, h⟩
+
 end FluidMath

@@ -2,7 +2,7 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.55` |
+| 项目版本 | `0.0.56` |
 | 基线日期 | 2027-01-01 |
 | 状态 | P1 已通过[构建与复现核查](../research/ENVIRONMENT.md)，P2 已验收 [D16 字段与网格](../research/D16_AUDIT.md)及[场诊断](../reports/D16_CAVITY.md)，完成 [D02 首组十例](../research/FLOWBENCH_GROUP.md) 与 [D01](../research/D01_AUDIT.md) 的首批诊断，物理核查未完成。[资源预算](../research/BUDGET.md)和[证明记录](../research/PROOFS.md)分别维护 |
 | 研究目标 | 从几何、边界条件和工况直接计算三维流场，确定可降低计算成本的数学结构及其适用边界 |
@@ -127,6 +127,7 @@ Rust 采用 Cargo 工作区，Lean 采用 Lake 项目。分别锁定编译器、
 - [x] P2.1c-2c-4ae [Re=100 原生面通量与漂移](../research/CAVITY_NATIVE.md)。六档本地 OpenFOAM 校准，逐面核查与 D16 对齐，记录残差和漂移判定不同的反例。
 - [x] P2.1c-2c-4af [48³ 配对续算](../research/CAVITY_RESTART.md)。从同一存档分离速度漂移与顶面几何的影响。校正组仅限已见工况校准。
 - [x] P2.1c-2c-4ag [三种对流格式](../research/CAVITY_CONVECTION.md)。同源同网格检查实际场差与最优方向，两种变体均未同时减半，保留全域与分区核验。
+- [x] P2.1c-2c-4ah [旋转与移动壁资料](../research/literature/CAVITY_ORBIT.md)。核验二维取向表和共同偏差反例，复查 D16 公开历史，保持三维参考缺口。
 - [ ] P2.1c-2c-4 补全 D01 母几何映射、D02 字段定义与尺度，核查边界与单位、网格质量、压力基准、守恒和稳态证据。D16 已完成[三工况中心线外部对照](../research/CAVITY_REFERENCE.md)，仍须独立检查原生面通量、残差历史与参考误差。D15 只补充校准几何。已检查场值的样本不得转入盲测。
 - [x] P2.2a [整组划分与接触审查](../research/DATA_SPLITS.md)。四份清单锁定，55 份非预留材料通过字节核查，两份预留档维持未准入。
 - [x] P2.2b-1 [合成顺序提案执行隔离](../research/ISOLATION.md)。验证零导入、资源拒绝与完整覆盖，复用[单锚定理](../research/PROOFS.md)核验判定不变。

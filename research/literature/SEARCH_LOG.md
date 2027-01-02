@@ -74,3 +74,7 @@ Crossref 产生 356 条唯一 DOI，arXiv 产生 495 条唯一基础编号。共
 ## 2027-01-02 无障碍三维方腔的跨版本核对
 
 [方腔发布记录](CAVITY_RECORDS.md)承接前两次目录补查。用 cubic cavity、driven cube、lid driven cubic 与联合条件扩充检索，核对 D16 旧版实际文件和 D02 三个发布节点。对同团队配图包保留作者给定的体域压力规范，逐项复查归档和数表。详见[直接请求记录](CAVITY_RECORDS_2027-01-02.csv)。失败的机构接口仍待查。
+
+## 2027-01-02 方腔取向与壁面方法资料
+
+沿[方腔线索](CAVITY_SEARCH.md)核查 Liu 与 Pavlov 的版本、维度和实际输出，同时复查 D16 作者仓库的公开历史。见[方法复核](CAVITY_ORBIT.md)与[请求记录](CAVITY_ORBIT_2027-01-02.csv)。保留 DNS 失败及限流响应，未执行第三方代码。
