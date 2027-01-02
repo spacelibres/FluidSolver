@@ -436,3 +436,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P11 补充 · 半周期相消与误删
 
 [EvenChannel](../proofs/FluidMath/EvenChannel.lean)中 isolate、lost、perturbed 核验相反背景下平均的效果和误差项，transfer 核验还原黏性因子，gap 复用 Attribution.floor 推出有界噪声下的间隔条件。[公理核查](../proofs/FluidMath/EvenChannelChecks.lean)只见 propext、Classical.choice、Quot.sound。未证明任意流场具有该对称性或实际噪声符合条件，见[诊断](../reports/EVEN_CHANNEL.md)。
+
+## P5-P12 · 单项识别和背景分箱
+
+[Identification](../proofs/FluidMath/Identification.lean)以 EvenChannel.gap 及 Attribution.floor 推出 select、separated，给出受扰测量与竞争峰值间的条件。inside、hidden 分别说明留在同一分箱的条件和真实变化消失的风险。recover 由半周期相消还原速度项。[公理核查](../proofs/FluidMath/IdentificationChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明实际输入满足间隔，见[实验](../reports/IDENTIFICATION.md)。

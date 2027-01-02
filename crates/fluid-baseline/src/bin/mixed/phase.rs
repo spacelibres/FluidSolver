@@ -4,6 +4,8 @@ use std::{
     collections::BTreeMap,
     ops::{Add, Mul, Sub},
 };
+#[path = "identify.rs"]
+mod identify;
 #[path = "repair.rs"]
 mod repair;
 fn longitudinal(m: &str) -> bool {
@@ -32,7 +34,8 @@ fn weak(m: &str) -> bool {
     longitudinal(m) || matches!(m, "old-cut" | "loose-cut" | "free-cut" | "faint")
 }
 pub(super) fn accepts(m: &str) -> bool {
-    weak(m)
+    identify::accepts(m)
+        || weak(m)
         || repair::accepts(m)
         || matches!(m, "parts" | "phase" | "no-offset" | "no-even" | "no-guard")
 }
@@ -167,6 +170,12 @@ fn convection(frame: &Frame, active: &[(Key, Triple)]) -> BTreeMap<Key, Triple> 
 }
 
 pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
+    let trial = mode;
+    let mode = if identify::accepts(mode) {
+        "project"
+    } else {
+        mode
+    };
     let mut theta = vec![0.];
     theta.extend(
         axis::library(n)?
@@ -247,10 +256,13 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
             removed = removed.max(peak(drive));
         }
     }
+    if identify::accepts(trial) {
+        identify::select(&frame, f, trial, scale, &mut velocity, &mut p)?;
+    }
     if velocity.len() > 96 {
         return Err("rank");
     }
-    if weak(mode) {
+    if weak(mode) && !identify::accepts(trial) {
         eprint!("{trace}");
     }
     let parts = mode == "parts";
