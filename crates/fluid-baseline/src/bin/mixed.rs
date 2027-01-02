@@ -6,6 +6,14 @@ use std::{
     io::{self, Read, Write},
     process::{Command, Stdio},
 };
+#[path = "measure/session.rs"]
+mod session;
+
+thread_local! { static TIMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+// Suppress only textual trace I/O in the timing process.
+macro_rules! eprintln {
+    ($($t:tt)*) => { if !$crate::TIMED.get() { std::eprintln!($($t)*); } };
+}
 #[path = "mixed/axis.rs"]
 mod axis;
 #[path = "mixed/phase.rs"]
@@ -246,9 +254,47 @@ fn original(n: usize, force: &[Vector], sign: f64) -> Trial<Vec<State>> {
     }
     Ok(field)
 }
+fn timed(stamp: u128, method: &str, mode: &str) -> Trial<()> {
+    if !matches!(
+        method,
+        "locked" | "repair" | "admit" | "defer" | "instant" | "flood"
+    ) {
+        return Err("method");
+    }
+    TIMED.set(true);
+    let result = session::run(stamp, mode, |n, f, start| {
+        let (status, field) = match phase::solve(n, f, method) {
+            Ok(mut field) => {
+                let mean = field.iter().map(|r| r[3]).sum::<f64>() / field.len() as f64;
+                for row in &mut field {
+                    row[3] -= mean;
+                }
+                ("predicted", field)
+            }
+            Err("rank") => ("refused-rank", vec![]),
+            Err("residual") => ("refused-residual", vec![]),
+            Err(_) => return Err(fluid_baseline::Error::Drift),
+        };
+        Ok((
+            start,
+            status,
+            fluid_baseline::Output {
+                field,
+                windows: vec![],
+            },
+        ))
+    });
+    TIMED.set(false);
+    result.map_err(|_| "timing")
+}
 fn run() -> Trial<()> {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
     let options: Vec<_> = env::args().skip(1).collect();
     let (mode, unit): (&str, f64) = match options.as_slice() {
+        [flag, method, mode] if flag == "--timed" => return timed(stamp, method, mode),
         [mode] => (mode, 1.0),
         [mode, value] if mode == "carry-physical" => {
             let v = value.parse::<f64>().map_err(|_| "unit")?;

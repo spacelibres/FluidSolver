@@ -1,0 +1,132 @@
+{
+  "id": "P5-SIM-18",
+  "version": "0.0.121",
+  "base": "2eb58e87b2e20b48e0e2ad2e4121a59c7798de59",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "crates/fluid-baseline/src/bin/measure.rs",
+      "sha256_lf": "f7477640f01c7f12b5f5802178d540d68a43e9e257a6a5137f2253ddc947d449"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/measure/session.rs",
+      "sha256_lf": "3f117c97cbf8d1dee9c3e9823be7fd0eb7bc5f9a8f8fbcffea411510a0868610"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "d04aad376a16911a18828546f099d47999997c9e91b34c0ab9b48601b402ed8f"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/meter.rs",
+      "sha256_lf": "37bdec80950b68b894e2e03b229d89e0e9902b155506571cfaf3fde7604840d8"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/meter/values.rs",
+      "sha256_lf": "b874c3526132841f9a7413bd58122d3e7dc6657711293773669d41afa2911228"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/admission_meter.rs",
+      "sha256_lf": "f9e291fcb5ab1e30649cc2444ae76322c92afe1efdcb86311bfd5d9f15799da6"
+    },
+    {
+      "path": "benchmarks/ADMISSION_TIMING.md",
+      "sha256_lf": "0087eedae5b9f173c8b40cf7d84073a6d03ba6dabb52cd3976e9b6a7c212f1e0"
+    },
+    {
+      "path": "benchmarks/PROTOCOL.md",
+      "sha256_lf": "4b824ffb74120bcc46a371732aa9950791c42b67e6c22ba4ed5c6973b0ccf834"
+    },
+    {
+      "path": "research/manifests/CHAIN.csv",
+      "sha256_lf": "d6d7e645f839592d99b1c5b64d0864148dce71bbcd7440ada1d30ffad6abd2f6"
+    },
+    {
+      "path": "research/manifests/ADMISSION.csv",
+      "sha256_lf": "7c1bde55d5be254fcad7219e246b7ac75824ff96028e446d8121a073af15e0e5"
+    },
+    {
+      "path": "research/manifests/PROBE_MEMORY.csv",
+      "sha256_lf": "a6bd4dc1b96ec7224b8bf1f47840f412796bb48778b0f907a936b8e5807942ad"
+    },
+    {
+      "path": "research/manifests/P5_SIM_17.json",
+      "sha256_lf": "78bc505b0929b4965cc3587247460f23ac853be6f5faaadc1a35700e9dae8909"
+    },
+    {
+      "path": "research/manifests/P5_SIM_09.json",
+      "sha256_lf": "b830efbc07da32304bf30b03d735f1cbd2a10d17c5ab0ba94880e1c92ad57ac2"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "4e1e2aff85a404d5ec8da64fe84fdad72bbbb9e2e5e08221fb5c0013aa3298bb"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "b54c7cab3e2ee4437aa99b7b9ceb82ef6f20162455999c5ac00d35ab0afa7a24"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/stage_review.rs",
+      "sha256_lf": "2835d0d6ee78a63e0fcd9f50401b867fcba0e2663caac1f239d711329d8ae36c"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/axis.rs",
+      "sha256_lf": "9fbb978c7b6ff62f02f642d213a291e93a4564bbf5a769dc1c4b7be999746fe8"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/identify.rs",
+      "sha256_lf": "0f8077095c0212de53c2cdffd2a934b1c4a009f9e8bd50d3ba0f8ea57718eb78"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/phase.rs",
+      "sha256_lf": "6a5edd190bfb3a46f1818eee6b0a187122f8f35ca163f125a66bc652ee41a246"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/policy.rs",
+      "sha256_lf": "bb24fbb6f1a47cb298385d65f59849c0d98044c2d9ea9e3c9de7d5c737f7d73e"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/remainder.rs",
+      "sha256_lf": "b162630de3aca3e5b7a246ce199ea20a99b10c95668fed360083ad0c1f0126d5"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/repair.rs",
+      "sha256_lf": "ee0ed58c1708e4649be815d81b65c84d3d94910a7e575a20fea2e4868db602cc"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/response.rs",
+      "sha256_lf": "09511a5ab123ef21c6664abb545119d93cbc576aa63629f3b728447dcafbb843"
+    },
+    {
+      "path": "crates/fluid-baseline/src/lib.rs",
+      "sha256_lf": "8deb577ac1e3f1b225e79b1425ac7030f7e38ab21aca081b9c70171fea8248f0"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/cases.rs",
+      "sha256_lf": "1fcb1c67e05e1acb02d588e25b05085c0792eaf6c7b06ddaaa2d0faaf2ab8f56"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/lib.rs",
+      "sha256_lf": "3d66f33b937e9e11f9340668f725d42c7c1398c24915adfa622ec54dd6314d76"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/main.rs",
+      "sha256_lf": "ac457c2d9ee712c8aba8bef0a7ff3e141a6a63a09841a5d47114fbb6d4b8e7d8"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/metrics.rs",
+      "sha256_lf": "4acf96f88ca18e572662506448510ff2fd43d999b0801fe43fc9c063346de7a0"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/physics.rs",
+      "sha256_lf": "95ade0974d7a7b889ba33ce147986dae973070b646ec6de210076f9ba5f09ece"
+    }
+  ],
+  "review_sha256": "286af43f2c7bb46a937824a02a356a6d03cb012d790609ad50dd64a61ea1709f",
+  "worker_sha256": "0b323acc933402ae6d78ee42aa80247742d8948498a1fe1b32b765d191dcfe00",
+  "baseline_sha256": "6be6a10471def9fa93c56db9fca7a757045a3946e8c6631928dae0d70e8eed0b",
+  "driver_sha256": "c93d1f836569abe310f90c25ae6e92d96764cf49bd9fbdaf7bd00f54aefd1fbb",
+  "limit_sha256": "496f5d3c28fa3a149e11f6c836eac4c1c31423c204b761b8d1e9c977e0516ca5",
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "cpu": "Intel(R) Core(TM) Ultra X7 358H"
+}
