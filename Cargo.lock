@@ -97,7 +97,7 @@ dependencies = [
 
 [[package]]
 name = "fluid-cli"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "fluid-data",
  "roxmltree",
@@ -108,11 +108,11 @@ dependencies = [
 
 [[package]]
 name = "fluid-core"
-version = "0.0.73"
+version = "0.0.74"
 
 [[package]]
 name = "fluid-data"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "base64",
  "crc32fast",
@@ -126,7 +126,7 @@ dependencies = [
 
 [[package]]
 name = "fluid-discovery"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "fluid-core",
  "fluid-data",
@@ -137,11 +137,11 @@ dependencies = [
 
 [[package]]
 name = "fluid-reference"
-version = "0.0.73"
+version = "0.0.74"
 
 [[package]]
 name = "fluid-simulation"
-version = "0.0.73"
+version = "0.0.74"
 
 [[package]]
 name = "foldhash"
