@@ -380,3 +380,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P4-P04 · 可见分量的必要性
 
 [ResponseSelection](../proofs/FluidMath/ResponseSelection.lean)中的 calibrated 给出幅值换算，read_one 与 missing 说明在其余信号读数为零且该项非零时，遗漏会阻止重建。silent 说明相消的不可辨识性，owned 复用 ScaleRecovery.own_once。[依赖检查](../proofs/FluidMath/ResponseSelectionChecks.lean)只见 propext、Classical.choice、Quot.sound。未证明仿真响应严格正交、噪声上界或浮点判定。见[干预核查](../reports/RESPONSE_SELECTION.md)。
+
+## P4-P05 · 混合读数与继续探测的条件
+
+[ProbeOrder](../proofs/FluidMath/ProbeOrder.lean)以 mix 表示在交叉项为零时的混合读数，ambiguity 给出等权中点，single_left 给出孤立项读数。keep_searching 由 ResponseSelection.missing 推出遗漏可见分量时残差非零。even_only 仅证明正反奇部相消。[依赖核对](../proofs/FluidMath/ProbeOrderChecks.lean)只见 propext、Classical.choice、Quot.sound。未证明投影的完整性、排序最优、浮点停止与弱场交付的充分性。见[次序核查](../reports/PROBE_ORDER.md)。

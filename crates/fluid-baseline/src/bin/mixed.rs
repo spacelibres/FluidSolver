@@ -6,6 +6,8 @@ use std::{
     io::{self, Read, Write},
     process::{Command, Stdio},
 };
+#[path = "mixed/policy.rs"]
+mod policy;
 #[path = "mixed/response.rs"]
 mod response;
 type Trial<T> = Result<T, &'static str>;
@@ -245,7 +247,10 @@ fn run() -> Trial<()> {
     let [mode] = options.as_slice() else {
         return Err("option");
     };
-    if !response::accepts(mode) && !matches!(mode.as_str(), "pivot" | "guard" | "pair" | "repeat") {
+    if !policy::accepts(mode)
+        && !response::accepts(mode)
+        && !matches!(mode.as_str(), "pivot" | "guard" | "pair" | "repeat")
+    {
         return Err("option");
     }
     let mut text = String::new();
@@ -275,7 +280,11 @@ fn run() -> Trial<()> {
     if odd > 1e-10 {
         return Err("parity");
     }
-    let corrected = recover(mode, n, &p)?;
+    let corrected = if policy::accepts(mode) {
+        policy::predict(mode, n, &p, &f)?
+    } else {
+        recover(mode, n, &p)?
+    };
     for (i, x) in pos.iter_mut().enumerate() {
         x[3] = (x[3] + neg[i][3]) * 0.5 + corrected[i];
     }

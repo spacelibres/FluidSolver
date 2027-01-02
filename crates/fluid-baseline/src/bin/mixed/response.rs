@@ -8,7 +8,7 @@ pub(super) fn accepts(mode: &str) -> bool {
     matches!(mode, "learn" | "coarse" | "unit" | "all")
 }
 
-fn dot(x: &[f64], y: &[f64]) -> f64 {
+pub(super) fn dot(x: &[f64], y: &[f64]) -> f64 {
     x.iter().zip(y).map(|(a, b)| a * b).sum()
 }
 
@@ -17,7 +17,7 @@ struct Sensor {
     gain: f64,
 }
 
-fn excite(grid: &BoxGrid, n: usize, m: usize, phase: f64) -> Trial<(Vec<f64>, f64)> {
+pub(super) fn excite(grid: &BoxGrid, n: usize, m: usize, phase: f64) -> Trial<(Vec<f64>, f64)> {
     let k = TAU * m as f64;
     let force = (0..n.pow(3))
         .map(|i| {

@@ -1,0 +1,78 @@
+{
+  "id": "P4-SIM-06",
+  "version": "0.0.94",
+  "base": "fd791d5ab53e49230c1a9f914859cadb4f9414e0",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/PROBE_ORDER.md",
+      "sha256_lf": "be49c4709d7ddc53084a156ac116fea7f9148d89a015b5ba245259fc9fd56714"
+    },
+    {
+      "path": "research/manifests/P4_SIM_05.json",
+      "sha256_lf": "62fc62d542b26ba83ed36d2ac792fcaa55b5166382a0029465b8add9a3347cb7"
+    },
+    {
+      "path": "research/manifests/RESPONSE_SELECTION.csv",
+      "sha256_lf": "af5eda9e0351a0c2cd507cc81d30d62551d3556feaa18b1b1b10a101eae511ba"
+    },
+    {
+      "path": "research/manifests/PROBE_MEMORY.csv",
+      "sha256_lf": "a6bd4dc1b96ec7224b8bf1f47840f412796bb48778b0f907a936b8e5807942ad"
+    },
+    {
+      "path": "research/manifests/MIXED_DESIGN.csv",
+      "sha256_lf": "7407fbc2dec8e56738edc6cc14c209b1f6531b3341c08cd6b1149481d8da7cb2"
+    },
+    {
+      "path": "research/manifests/RESPONSE_DESIGN.csv",
+      "sha256_lf": "78d7ff0640a7880566406053a7266848df716629f68bffbf604445cff8271cc3"
+    },
+    {
+      "path": "research/manifests/ORDER_DESIGN.csv",
+      "sha256_lf": "918fb902fbba14319138620ccadccac52a85e8614306e221b912dbcbef70bafc"
+    },
+    {
+      "path": "proofs/FluidMath/ProbeOrder.lean",
+      "sha256_lf": "c4a02c1714cf3a251a2f455fb6d3c6ba877487a3c1f8878d99bf5cb0f192b6ff"
+    },
+    {
+      "path": "proofs/FluidMath/ProbeOrderChecks.lean",
+      "sha256_lf": "fa82fc0fc44eeb8b26156b2281467f57d5b2f8051d432be23aa42a9d96b9527a"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "e28c113b39e2ff540fd787efb451aa682f7bfcf2d3e14704e3b2f2ba7a1aa1ce"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "b57aa74f495b9468794e4605b53355e57ab33b77cd6150241b7978fd1fa56c7a"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "108103d51b718c6716ccbddb639961d39d74507b77ebd42cf4518b47777fef2a"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials.rs",
+      "sha256_lf": "d6f8738e36fc3533e129ba4c58bae99316fd484385f6dbd04512b17557e374da"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/response.rs",
+      "sha256_lf": "09511a5ab123ef21c6664abb545119d93cbc576aa63629f3b728447dcafbb843"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/policy.rs",
+      "sha256_lf": "bb24fbb6f1a47cb298385d65f59849c0d98044c2d9ea9e3c9de7d5c737f7d73e"
+    },
+    {
+      "path": "crates/fluid-baseline/examples/fit_probes.rs",
+      "sha256_lf": "aeb8048a18a8e07e24e30cceffe826dc377b8e0fc37e56982ba3367d27749177"
+    }
+  ],
+  "worker_sha256": "2e05f7e6ef9ecb463360c02b47423bb0f7ae3f5834ca84a4827efbbcca64bbc1",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "probe90_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "driver_sha256": "dcb6f4901e8b3e7ec0ee1867338a922891322e7a11cc05c4e86e57ab2c4efbf5",
+  "fit_sha256": "d1dcdbddffb3d2400a965db5be011b64dd892ece51686e0a1415a6edd2ac4399"
+}

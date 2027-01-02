@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.94 — 2027-01-02
+
+### P4 学习干预次序
+
+- 新增[选法协议](benchmarks/PROBE_ORDER.md)、[五项代数命题](proofs/FluidMath/ProbeOrder.lean)、[经验表](research/manifests/PROBE_MEMORY.csv)、[新工况报告](reports/PROBE_ORDER.md)及[逐轨迹核查](research/manifests/ORDER_ABLATION.csv)。
+- 两个相关包 41 项 Rust 测试、严格 Clippy、Lean 依赖检查、75 个回归位置及 420 条运行记录复核通过。F 组 select 通过 16/16 的 1% 联合检查，校准 52 次，固定顺序 90 次。
+- 上轮历史和一次性标定合计另计 184 次。F8 首次选择空项，F9 放宽门槛遗漏弱项。未证明总耗时优势，仍须跨环境验证和独立正式测试。
+
+
 ## 0.0.93 — 2027-01-02
 
 ### P4 主动干预学习尺度
