@@ -187,7 +187,7 @@ pub struct ScaledBox {
 }
 impl ScaledBox {
     pub fn new(scale: f64) -> Self {
-        assert!([0.25, 0.5, 1., 2., 4.].contains(&scale));
+        assert!([0.25, 0.5, 0.75, 1., 1.5, 2., 3., 4.].contains(&scale));
         let mut flow = BoxFlow::new(6, 0.01, 1.);
         flow.dt /= scale;
         flow.nu *= scale;

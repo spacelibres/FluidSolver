@@ -312,3 +312,11 @@ no_tail_bound 复用 scaled_cutoff，给任意非负界 b 和非负阈值构造�
 scale_gap 对任意 a>1、t>0 取 e=ta，证明归一化误差通过时原尺度仍可超标。sufficient 在 0<a≤b、t≥0 时从 e/a≤t/b 得 e≤t。此处 e 是已知误差，不是一步增量。没有得到由变化率推导未来偏差的充分条件。
 
 沿用 SIM-P01 的独立编译路径，先保留新建的 SimulationClock.olean，再按相同命令将文件名替换为 Similarity 与 SimilarityChecks。四条声明均通过，只依赖 propext、Classical.choice、Quot.sound。
+
+## SIM-P03 · 有条件的有限后续界及仿真反例
+
+2027-01-02 · 0.0.70 · M2 · [定理](../proofs/FluidMath/TailBudget.lean) · [公理](../proofs/FluidMath/TailBudgetChecks.lean) · [轨迹](../reports/TAIL_BUDGET.md)
+
+对任意非负整数因子、余量、当前块和有限后续块列表，Future 要求每个后续块满足 (b+1)y ≤ bx+余量。budget 对列表归纳消去中间块，得后续总和 ≤ b×当前块+剩余块数×余量。displacement 证明任意整数路径两端的双向差受各步界之和控制。certified 同时使用前两条，在覆盖关系与额度成立时得到双向限值。physical 对线性有序域复用 SIM-P02 的 sufficient 将归一化的充分界还原至原尺度。measured_rebound 复用 budget，证明第 9 例的前提不能延续至后 59 块。非负整数模型不直接证明浮点量化正确，也未证明未来满足条件。
+
+按 SIM-P02 的独立编译路径，在 Similarity 模块之后编译 TailBudget 与 TailBudgetChecks。五条声明均通过，只依赖 propext、Classical.choice、Quot.sound。
