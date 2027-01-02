@@ -356,3 +356,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## SIM-P11 · 成对交换和周期线求和
 
 [命题](../proofs/FluidMath/SharedFlux.lean)及[依赖](../proofs/FluidMath/SharedFluxChecks.lean)对应[动量对照](../reports/SHARED_FLUX.md)。one_exchange 说明一对相反记账保持总和。telescope 给出有限差分和，periodic_balance 代入首尾相同得到零。unchanged 校验界面速度沿线不变时的等式，energy 说明局部动量交换与平方差的关系。cumulative 从逐步均值关系推到累计变化，still_biased 复用 SIM-P10 的非零偏差命题。七项至多依赖 propext、Classical.choice、Quot.sound。未形式化浮点舍入、三维具体存储映射和全局能量稳定性。
+
+## P3-P01 · 独立压力定标与权重
+
+[Lean 证明](../proofs/FluidMath/Evaluation.lean)与[公理检查](../proofs/FluidMath/EvaluationChecks.lean)支撑 [P3-SIM-01](../benchmarks/PROTOCOL.md)。在有限索引集且权重和非零时，mean_shift 说明常量平移移动自身均值，center_shift 复用它证明定标值不变，independent_gauges 再证明预测与参考分别加任意常数不改变定标后的均方误差。zero_sum 核对加权和归零。two_weights 给出两个误差和权重错配导致的平方误差变化。五项至多依赖 propext、Classical.choice、Quot.sound。实际评价仍须确保正权、有效坐标、浮点精度和数据权限。

@@ -1,0 +1,25 @@
+{
+  "id": "P3-SIM-01",
+  "version": "0.0.82",
+  "scope": "development-only",
+  "formal": false,
+  "encoding": "UTF-8 LF",
+  "files": [
+    {
+      "path": "benchmarks/PROTOCOL.md",
+      "sha256_lf": "4b824ffb74120bcc46a371732aa9950791c42b67e6c22ba4ed5c6973b0ccf834"
+    },
+    {
+      "path": "research/manifests/STEADY_INPUTS.csv",
+      "sha256_lf": "514610b3f1873f7263fc7774153524632c25f5b06d8079065b6bbd72f0c23b1c"
+    },
+    {
+      "path": "proofs/FluidMath/Evaluation.lean",
+      "sha256_lf": "c735c46bc8595bc8b3c7ba319a1ba4172cc06e4a9b7367f005d7bfd4dcdd8143"
+    },
+    {
+      "path": "proofs/FluidMath/EvaluationChecks.lean",
+      "sha256_lf": "aa267acc352a62788810780d2124e8d4c136300856613902cecab5d06d0adc10"
+    }
+  ]
+}
