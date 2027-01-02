@@ -456,3 +456,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P14 · 背景输运的可见性
 
 [Sideband](../proofs/FluidMath/Sideband.lean)的 silent 导出无输运变化，驱动 T7、T18 的反例设计。isolate 用背景抵消分离扰动。remainder、no_extra、preserve 给出单个实坐标的预测残差界及不误收、保留真实项的充分条件。[公理核查](../proofs/FluidMath/SidebandChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明复模门槛、浮点误差上界或触发时的一致性。见[配对反例](../reports/SIDEBAND.md)。
+
+### P5-P14 补充 · 双向输运
+
+[Feedback](../proofs/FluidMath/Feedback.lean)的 initial、strong、update 推导两个标量观测下单向估计、强项修正与弱项更新的误差。decrease 给出严格收缩条件，indistinguishable 构造乘积等于一时的同读数族。[公理核查](../proofs/FluidMath/FeedbackChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明复向量、门槛切换或实际场的收敛，见[复核](../reports/FEEDBACK.md)。

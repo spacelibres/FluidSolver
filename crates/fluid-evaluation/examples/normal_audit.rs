@@ -55,6 +55,7 @@ fn digest(v: &[u8]) -> String {
 }
 
 struct Output {
+    returned: Vec<f64>,
     field: Field,
     hash: String,
     trace: BTreeMap<Direction, [f64; 4]>,
@@ -89,15 +90,17 @@ fn run(r: &Record<'_>, n: usize, scale: f64, mode: &str) -> Output {
     let hash = digest(&raw.stdout);
     let grid = Grid::new(n).unwrap();
     let field = read_field(&grid, std::str::from_utf8(&raw.stdout).unwrap()).unwrap();
-    if mode == "traced" {
+    if matches!(mode, "traced" | "always-both") {
         assert_eq!(hash, r[5]);
     }
     let old = artifact(r, 6, "log");
     let log = std::str::from_utf8(&raw.stderr).unwrap();
     let stable = |s: &&str| {
-        !["normal,", "repair,", "wall="]
-            .iter()
-            .any(|prefix| s.starts_with(prefix))
+        let variable = ["coupling,", "candidate,", "join,", "return,", "identify,"];
+        !(mode.starts_with("return-") && variable.iter().any(|p| s.starts_with(p)))
+            && !["normal,", "repair,", "wall="]
+                .iter()
+                .any(|prefix| s.starts_with(prefix))
     };
     assert!(old.lines().filter(stable).eq(log.lines().filter(stable)));
     assert!(log.lines().any(|l| l.starts_with("repair,0,")));
@@ -146,7 +149,26 @@ fn run(r: &Record<'_>, n: usize, scale: f64, mode: &str) -> Output {
                 && m.rotation.scaled <= 0.02
         );
     }
+    let returned: Vec<_> = log
+        .lines()
+        .filter_map(|s| s.strip_prefix("return,"))
+        .enumerate()
+        .map(|(i, s)| {
+            let (step, value) = s.split_once(',').unwrap();
+            assert_eq!(step.parse::<usize>().unwrap(), i);
+            num(value)
+        })
+        .collect();
+    assert_eq!(
+        returned.len(),
+        match mode {
+            "return-once" => 1,
+            "return-loop" => 3,
+            _ => 0,
+        }
+    );
     Output {
+        returned,
         field,
         hash,
         step,
@@ -178,20 +200,40 @@ fn readings(left: &Output, right: &Output, key: Direction) -> [f64; 2] {
 }
 
 fn main() {
-    let csv = fs::read_to_string("research/manifests/MULTIPEAK.csv").unwrap();
+    let feedback = match std::env::args().nth(1).as_deref() {
+        None => None,
+        Some("return-once") => Some("return-once"),
+        Some("return-loop") => Some("return-loop"),
+        _ => panic!("unknown audit"),
+    };
+    let batch = if feedback.is_some() {
+        "SIDEBAND"
+    } else {
+        "MULTIPEAK"
+    };
+    let csv = fs::read_to_string(format!("research/manifests/{batch}.csv")).unwrap();
     let mut rows = BTreeMap::new();
     for line in csv.lines().skip(1) {
         let r: Vec<_> = line.split(',').collect();
         assert_eq!(r.len(), 34);
         assert!(rows.insert((r[1], r[2], r[3]), r).is_none());
     }
-    assert_eq!(rows.len(), 864);
+    assert_eq!(rows.len(), if feedback.is_some() { 928 } else { 864 });
+    let cols = if feedback.is_some() {
+        ",first_units,last_units"
+    } else {
+        ""
+    };
     let mut cache = BTreeMap::new();
     println!(
-        "base,case,n,step,max_before,max_after,key,before_re,before_im,after_re,after_im,raw_bins,rounded_bins,target_bins,p_err,old_u,old_worst,old_strict,raw_u,raw_worst,raw_strict,raw_base_sha256,raw_case_sha256"
+        "base,case,n,step,max_before,max_after,key,before_re,before_im,after_re,after_im,raw_bins,rounded_bins,target_bins,p_err,old_u,old_worst,old_strict,raw_u,raw_worst,raw_strict,raw_base_sha256,raw_case_sha256{cols}"
     );
     let mut count = 0;
-    for (file, prefix, width) in [("IDENTIFICATION", "R", 8), ("MULTIPEAK", "S", 10)] {
+    let mut groups = vec![("IDENTIFICATION", "R", 8), ("MULTIPEAK", "S", 10)];
+    if feedback.is_some() {
+        groups.push(("SIDEBAND", "T", 11));
+    }
+    for (file, prefix, width) in groups {
         let spec = fs::read_to_string(format!("research/manifests/{file}_DESIGN.csv")).unwrap();
         let cases: Vec<_> = spec
             .lines()
@@ -238,9 +280,19 @@ fn main() {
 
                 for name in [base, id] {
                     cache.entry((name.to_owned(), n)).or_insert_with(|| {
-                        let pair = ["traced", "raw-normal"].map(|mode| {
+                        let methods =
+                            feedback.map_or(["traced", "raw-normal"], |m| ["always-both", m]);
+                        let pair = methods.map(|mode| {
                             run(
-                                &rows[&(name, size, "coupled")],
+                                &rows[&(
+                                    name,
+                                    size,
+                                    if feedback.is_some() {
+                                        "always-both"
+                                    } else {
+                                        "coupled"
+                                    },
+                                )],
                                 n,
                                 num(r[3]).abs().max(num(r[4]).abs()),
                                 mode,
@@ -313,14 +365,20 @@ fn main() {
                 let (pe, ue, we, old) = errors(a, b);
                 let (p, u, w, raw) = errors(c, d);
                 assert_eq!(pe, p);
+                let info = if feedback.is_some() {
+                    assert!(c.returned.iter().all(|&v| v == 0.));
+                    format!(",{:e},{:e}", d.returned[0], d.returned.last().unwrap())
+                } else {
+                    String::new()
+                };
                 println!(
-                    "{base},{id},{n},{step:e},{before:e},{after:e},{focus},{pe:e},{ue:e},{we:e},{old},{u:e},{w:e},{raw},{},{}",
+                    "{base},{id},{n},{step:e},{before:e},{after:e},{focus},{pe:e},{ue:e},{we:e},{old},{u:e},{w:e},{raw},{},{}{info}",
                     c.hash, d.hash
                 );
                 count += 1;
             }
         }
     }
-    assert_eq!(count, 64);
-    assert_eq!(cache.len(), 72);
+    assert_eq!(count, if feedback.is_some() { 104 } else { 64 });
+    assert_eq!(cache.len(), if feedback.is_some() { 116 } else { 72 });
 }

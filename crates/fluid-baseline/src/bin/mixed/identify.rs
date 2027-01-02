@@ -14,6 +14,8 @@ pub(super) fn multi(mode: &str) -> bool {
             | "deduct"
             | "always-both"
             | "sideband"
+            | "return-once"
+            | "return-loop"
     )
 }
 
@@ -98,6 +100,33 @@ fn transport(frame: &Frame, velocity: &[(Key, Triple)], z: usize) -> BTreeMap<Ke
     result
 }
 
+// Mapping G_p to the transport it induces at q=a+p. Only the planar
+// background participates in the dot product. Inputs are viscous forces.
+fn exchange(
+    frame: &Frame,
+    background: &[(Key, Triple)],
+    state: &BTreeMap<Key, Pair>,
+    cutoff: f64,
+) -> BTreeMap<Key, Pair> {
+    let mut result = BTreeMap::<Key, Pair>::new();
+    for (&p, &g) in state {
+        if g.norm() <= cutoff {
+            continue;
+        }
+        let k = frame.wave(p);
+        let v = g * (1. / (0.05 * norm2(k)));
+        for &(a, u) in background {
+            let q = [0, 1, 2].map(|j| a[j] + p[j]);
+            if q == [0; 3] || !frame.supported(q) {
+                continue;
+            }
+            let entry = result.entry(q).or_default();
+            *entry = *entry + dot(k, u).quarter() * v;
+        }
+    }
+    result
+}
+
 fn count(mode: &str, peaks: &[(Key, Pair)]) -> usize {
     if multi(mode) {
         return peaks.len();
@@ -172,13 +201,16 @@ pub(super) fn select(
     let unit = f64::EPSILON * scale;
     let mut remove = BTreeMap::new();
     let mut keep = false;
-    if matches!(mode, "retain" | "deduct" | "always-both" | "sideband") {
+    if matches!(
+        mode,
+        "retain" | "deduct" | "always-both" | "sideband" | "return-once" | "return-loop"
+    ) {
         let prediction = transport(frame, velocity, z);
         let votes = prediction
             .iter()
             .filter(|(key, v)| **key > key.map(|x| -x) && v.norm() > unit)
             .count();
-        let active = mode == "always-both" || votes >= 2;
+        let active = matches!(mode, "always-both" | "return-once" | "return-loop") || votes >= 2;
         keep = active && mode != "deduct";
         let subtract = active && mode != "retain";
         eprintln!("sideband,{votes},{keep},{subtract}");
@@ -250,7 +282,40 @@ pub(super) fn select(
             "one-lift" => 1,
             _ => 6,
         };
-        let state = correct(frame, velocity, &observed, passes);
+        let mut state = correct(frame, velocity, &observed, passes);
+        let returns = match mode {
+            "return-once" => 1,
+            "return-loop" => 3,
+            _ => 0,
+        };
+        for t in 0..returns {
+            let outgoing = exchange(frame, velocity, &state, 2. * unit);
+            let mut back = BTreeMap::new();
+            for (key, _) in velocity.iter() {
+                if let Some(&g) = outgoing.get(key) {
+                    back.insert(*key, g);
+                }
+            }
+            let peak = back.values().map(|g| g.norm()).fold(0., f64::max);
+            eprintln!("return,{t},{:e}", peak / unit);
+            if t + 1 == returns {
+                for (key, v) in velocity.iter_mut() {
+                    if let Some(&g) = back.get(key) {
+                        v[z] = v[z] - g * (1. / (0.05 * norm2(frame.wave(*key))));
+                    }
+                }
+            } else {
+                // The original strong estimate already includes this returned
+                // force. Undo its transport in the weak input, always from F-C.
+                let mut rhs = observed.clone();
+                for (q, g) in exchange(frame, velocity, &back, 0.) {
+                    if let Some(v) = rhs.get_mut(&q) {
+                        *v = *v + g;
+                    }
+                }
+                state = correct(frame, velocity, &rhs, passes);
+            }
+        }
         for (key, g) in state {
             if key > key.map(|a| -a) && g.norm() > 2. * unit {
                 peaks.push((key, g));
@@ -286,6 +351,23 @@ pub(super) fn select(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn axial_force_returns_to_strong_position() {
+        let frame = Frame {
+            n: 8,
+            theta: (0..=4)
+                .map(|i| std::f64::consts::TAU * i as f64 / 8.)
+                .collect(),
+        };
+        let background = [([-1, 1, 0], [Pair(1., 0.), Pair(1., 0.), Pair(0., 100.)])];
+        let weak = BTreeMap::from([([2, 0, 0], Pair(0., 1.))]);
+        assert!(exchange(&frame, &background, &weak, 1.).is_empty());
+        let returned = exchange(&frame, &background, &weak, 0.);
+        let Pair(x, y) = returned[&[1, 1, 0]];
+        assert!((x + 10. / std::f64::consts::TAU).abs() < 1e-13);
+        assert_eq!(y, 0.);
+    }
+
     #[test]
     fn strong_pair_predicts_phase_and_excludes_zero() {
         let frame = Frame {
