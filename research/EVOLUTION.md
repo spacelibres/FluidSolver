@@ -216,3 +216,7 @@ SIM-H06 的八点失效推动了[全场对照](PRESSURE_PROBE.md)。新问题是
 ## SIM-H08 · 由相消条件发现方向不相容
 
 从 SIM-H07 的速度不变和 SIM-P07 的面上条件提出[盒形与振荡次数对照](PRESSURE_GEOMETRY.md)。[027 至 030](../reports/PRESSURE_GEOMETRY.md)的混频各档均否定连续势导数无条件保持离散速度。格心差路保留为相容对照。SIM-P08 将必要条件推进到无需全场压力的残余均方根公式。同批数据复算不能证明事前预测能力，下一轮先封存新工况的预测再观察。
+
+## SIM-H09 · 事前登记
+
+[预测协议](PRESSURE_FORECAST.md)从 SIM-H08 的事后解释导出三种可被新工况否定的诊断规则。冻结[24 行预测](manifests/PRESSURE_FORECAST.csv)，LF 摘要 `7e8ba7242d75aeb37e65f9750b3cb8a6931f5a59d957a6bf1e99cd954ba40575`。两次生成一致。此处不登记物理检验成绩。

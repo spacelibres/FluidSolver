@@ -344,3 +344,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## SIM-P08 · 压力干预的方向相容性与残余量
 
 [Lean 命题](../proofs/FluidMath/PressureGeometry.lean)与[依赖核查](../proofs/FluidMath/PressureGeometryChecks.lean)对应 [SIM-H08](../reports/PRESSURE_GEOMETRY.md)。excess 复用 SIM-P07 的 cancel 分离公共部分。incompatible 对两个非零分量给出同时相消的必要条件。balance 给出加权均值的平衡式，equal_directions 说明相同比例会得到相同的共同值。spread 复用 balance 将加权残余平方和改写为成对差的平方和。五项至多依赖 propext、Classical.choice、Quot.sound。权重和须非零。由物理量到权重的对应、三角函数平方平均和浮点误差另行审查。
+
+## SIM-P09 · 从单一势到叠加势
+
+[三条代数命题](../proofs/FluidMath/PressureForecast.lean)及[依赖](../proofs/FluidMath/PressureForecastChecks.lean)对应[前瞻协议](PRESSURE_FORECAST.md)。cross_term 拆出交叉项。假设同频两项等强且归一化内积为 −1/2，overlap 给出合成系数。shared_spread 复用 SIM-P08 的 spread 与 overlap，将合成结果改写为成对差。依赖限 propext、Classical.choice、Quot.sound。三角函数的有限格点内积与物理响应仍需单独检验。

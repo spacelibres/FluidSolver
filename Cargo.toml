@@ -3,5 +3,5 @@ members = ["crates/fluid-core", "crates/fluid-data", "crates/fluid-cli", "crates
 resolver = "3"
 
 [workspace.package]
-version = "0.0.76"
+version = "0.0.77"
 edition = "2024"
