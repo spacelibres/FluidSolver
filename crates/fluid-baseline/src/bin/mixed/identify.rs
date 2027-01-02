@@ -4,7 +4,16 @@ use super::{BTreeMap, Frame, Key, Pair, Trial, Triple, Vector, dot, norm2, peak,
 pub(super) fn multi(mode: &str) -> bool {
     matches!(
         mode,
-        "sum-all" | "one-lift" | "coupled" | "apart" | "traced" | "raw-normal"
+        "sum-all"
+            | "one-lift"
+            | "coupled"
+            | "apart"
+            | "traced"
+            | "raw-normal"
+            | "retain"
+            | "deduct"
+            | "always-both"
+            | "sideband"
     )
 }
 
@@ -70,6 +79,23 @@ fn stabilize(
         }
     }
     bin
+}
+
+// Evaluate the strong-strong contribution *before* quantizing either factor.
+fn transport(frame: &Frame, velocity: &[(Key, Triple)], z: usize) -> BTreeMap<Key, Pair> {
+    let mut result = BTreeMap::<Key, Pair>::new();
+    for &(p, v) in velocity {
+        let k = frame.wave(p);
+        for &(a, u) in velocity {
+            let q = [0, 1, 2].map(|j| p[j] + a[j]);
+            if q == [0; 3] || !frame.supported(q) {
+                continue;
+            }
+            let value = result.entry(q).or_default();
+            *value = *value + dot(k, u).quarter() * v[z];
+        }
+    }
+    result
 }
 
 fn count(mode: &str, peaks: &[(Key, Pair)]) -> usize {
@@ -143,14 +169,42 @@ pub(super) fn select(
         eprintln!("identify,skip");
         return Ok(());
     };
+    let unit = f64::EPSILON * scale;
+    let mut remove = BTreeMap::new();
+    let mut keep = false;
+    if matches!(mode, "retain" | "deduct" | "always-both" | "sideband") {
+        let prediction = transport(frame, velocity, z);
+        let votes = prediction
+            .iter()
+            .filter(|(key, v)| **key > key.map(|x| -x) && v.norm() > unit)
+            .count();
+        let active = mode == "always-both" || votes >= 2;
+        keep = active && mode != "deduct";
+        let subtract = active && mode != "retain";
+        eprintln!("sideband,{votes},{keep},{subtract}");
+        for (&key, &value) in &prediction {
+            if key > key.map(|x| -x) {
+                let [x, y, w] = key;
+                eprintln!("predict,{x},{y},{w},{:e},{:e}", value.0, value.1);
+            }
+        }
+        if subtract {
+            remove = prediction;
+        }
+    }
     let step = if mode == "unsteady" {
         0.
     } else {
-        stabilize(frame, velocity, scale, z, mode)
+        stabilize(
+            frame,
+            velocity,
+            scale,
+            z,
+            if keep { "raw-normal" } else { mode },
+        )
     };
     let mut peaks = vec![];
     let mut observed = BTreeMap::new();
-    let unit = f64::EPSILON * scale;
     let mut pressure = 0;
     for axis in 0..3 {
         if axis == z {
@@ -180,7 +234,11 @@ pub(super) fn select(
                 p.remove(&key);
             }
             if multi(mode) {
-                observed.insert(key, row[z]);
+                let value = match remove.get(&key) {
+                    Some(&t) => row[z] - t,
+                    None => row[z],
+                };
+                observed.insert(key, value);
             } else if key > key.map(|a| -a) && row[z].norm() > 2. * unit {
                 peaks.push((key, row[z]));
             }
@@ -228,6 +286,26 @@ pub(super) fn select(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn strong_pair_predicts_phase_and_excludes_zero() {
+        let frame = Frame {
+            n: 8,
+            theta: (0..=4)
+                .map(|i| std::f64::consts::TAU * i as f64 / 8.)
+                .collect(),
+        };
+        let zero = Pair::default();
+        let values = [
+            ([1, -1, 0], [Pair(1., 0.), Pair(1., 0.), zero]),
+            ([1, 1, 0], [zero, zero, Pair(0., 2.)]),
+        ];
+        let t = transport(&frame, &values, 2);
+        assert!(!t.contains_key(&[0; 3]));
+        let Pair(x, y) = t[&[2, 0, 0]];
+        assert!((x + 4. * std::f64::consts::TAU).abs() < 1e-13);
+        assert_eq!(y, 0.);
+    }
+
     #[test]
     fn one_pass_recovers_a_masked_position() {
         let frame = Frame {

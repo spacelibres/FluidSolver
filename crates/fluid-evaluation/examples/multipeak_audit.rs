@@ -102,7 +102,8 @@ fn inspect(r: &Record<'_>, n: usize, targets: &[Direction], z: usize) -> Choice 
     }
     let expected = match r[3] {
         "no-side" => 0,
-        "crowd" | "sum-all" | "one-lift" | "coupled" | "apart" => modes.len(),
+        "crowd" | "sum-all" | "one-lift" | "coupled" | "apart" | "sideband" | "retain"
+        | "deduct" | "raw-normal" | "always-both" => modes.len(),
         _ => usize::from(!modes.is_empty() && (modes.len() == 1 || modes[1] <= 0.35 * modes[0])),
     };
     assert_eq!(taken, expected);
@@ -124,7 +125,9 @@ fn inspect(r: &Record<'_>, n: usize, targets: &[Direction], z: usize) -> Choice 
     let steps = match r[3] {
         "sum-all" => Some(0),
         "one-lift" => Some(1),
-        "apart" | "coupled" => Some(6),
+        "apart" | "coupled" | "sideband" | "retain" | "deduct" | "raw-normal" | "always-both" => {
+            Some(6)
+        }
         _ => None,
     };
     let logs: Vec<_> = s
@@ -228,20 +231,88 @@ fn validate(inputs: [&Record<'_>; 2], n: usize, signals: &[Signal], truth: &[[f6
         }
     }
 }
+fn pairs(log: &str, prefix: &str) -> BTreeMap<Direction, [f64; 2]> {
+    let mut map = BTreeMap::new();
+    for line in log.lines().filter_map(|s| s.strip_prefix(prefix)) {
+        let parts: Vec<_> = line.split(',').collect();
+        let key = [0, 1, 2].map(|j| parts[j].parse::<i32>().unwrap());
+        assert!(key > key.map(|x| -x));
+        assert!(map.insert(key, [num(parts[3]), num(parts[4])]).is_none());
+    }
+    map
+}
+
+fn prediction(parent: &Record<'_>, trial: &Record<'_>, targets: &[Direction], n: usize) -> String {
+    let log = artifact(trial, 6, "log");
+    let pred = pairs(&log, "predict,");
+    let meta: Vec<_> = log
+        .lines()
+        .find_map(|l| l.strip_prefix("sideband,"))
+        .unwrap()
+        .split(',')
+        .collect();
+    let unit = force(trial, n)
+        .into_iter()
+        .flatten()
+        .map(f64::abs)
+        .fold(0., f64::max)
+        * f64::EPSILON;
+    let votes = pred.values().filter(|v| v[0].hypot(v[1]) > unit).count();
+    assert_eq!(votes, meta[0].parse::<usize>().unwrap());
+    let active = votes >= 2 || trial[3] == "always-both";
+    assert_eq!(
+        meta[1].parse::<bool>().unwrap(),
+        active && trial[3] != "deduct"
+    );
+    assert_eq!(
+        meta[2].parse::<bool>().unwrap(),
+        active && trial[3] != "retain"
+    );
+    if !active {
+        assert_eq!(trial[5], parent[5]);
+    }
+    let mut residuals = Vec::new();
+    for (q, [x, y]) in pairs(&artifact(parent, 6, "log"), "candidate,") {
+        if targets.iter().any(|d| q == *d || q == d.map(|v| -v)) {
+            continue;
+        }
+        let [a, b] = pred.get(&q).copied().unwrap_or_default();
+        let rel = (x - a).hypot(y - b) / x.hypot(y);
+        let [i, j, k] = q;
+        residuals.push(format!("{i}/{j}/{k}:{x:e}:{y:e}:{a:e}:{b:e}:{rel:e}"));
+    }
+    format!("{votes},{active},{}", residuals.join("|"))
+}
+
 fn main() {
-    let csv = fs::read_to_string("research/manifests/MULTIPEAK.csv").unwrap();
+    let study = match std::env::args().nth(1).as_deref() {
+        None => false,
+        Some("sideband") => true,
+        _ => panic!("batch"),
+    };
+    let file = if study { "SIDEBAND" } else { "MULTIPEAK" };
+    let csv = fs::read_to_string(format!("research/manifests/{file}.csv")).unwrap();
     let mut rows = BTreeMap::new();
     for line in csv.lines().skip(1) {
         let r: Vec<_> = line.split(',').collect();
         assert_eq!(r.len(), 34);
         assert!(rows.insert((r[1], r[2], r[3]), r).is_none());
     }
-    assert_eq!(rows.len(), 864);
+    assert_eq!(rows.len(), if study { 928 } else { 864 });
+    let extra_columns = if study {
+        ",coincident,missed_separable,votes,active,extra_comparison,base_jump,consistent_u"
+    } else {
+        ""
+    };
     println!(
-        "base,case,n,method,desired,base_count,proposed,accepted,missed,extra,rho,change_units,p_err,u_err,worst_err,joint,strict,wall_s,observed_bins,target_bins"
+        "base,case,n,method,desired,base_count,proposed,accepted,missed,extra,rho,change_units,p_err,u_err,worst_err,joint,strict,wall_s,observed_bins,target_bins{extra_columns}"
     );
     let mut count = 0;
-    for (file, prefix, width) in [("IDENTIFICATION", "R", 8), ("MULTIPEAK", "S", 10)] {
+    let mut groups = vec![("IDENTIFICATION", "R", 8), ("MULTIPEAK", "S", 10)];
+    if study {
+        groups.push(("SIDEBAND", "T", 11));
+    }
+    for (file, prefix, width) in groups {
         let spec = fs::read_to_string(format!("research/manifests/{file}_DESIGN.csv")).unwrap();
         let cases: Vec<_> = spec
             .lines()
@@ -293,10 +364,23 @@ fn main() {
                     &signals,
                     &truth,
                 );
-                for method in [
-                    "b2-512", "admit", "project", "no-side", "isolate", "crowd", "joined",
-                    "sum-all", "one-lift", "coupled", "apart",
-                ] {
+                let methods: &[&str] = if study {
+                    &[
+                        "b2-512",
+                        "coupled",
+                        "raw-normal",
+                        "retain",
+                        "deduct",
+                        "always-both",
+                        "sideband",
+                    ]
+                } else {
+                    &[
+                        "b2-512", "admit", "project", "no-side", "isolate", "crowd", "joined",
+                        "sum-all", "one-lift", "coupled", "apart",
+                    ]
+                };
+                for &method in methods {
                     let a = &rows[&(base, size, method)];
                     let b = &rows[&(id, size, method)];
                     let left = inspect(a, n, &[], z);
@@ -353,8 +437,60 @@ fn main() {
                     }
                     let missed = desired - right.hits;
                     let extra = right.accepted - right.hits;
+                    let mut details = String::new();
+                    if study {
+                        let coincident = targets
+                            .iter()
+                            .filter(|d| d.iter().filter(|x| x.abs() == 1).count() == 2)
+                            .count();
+                        let evidence =
+                            if matches!(method, "sideband" | "retain" | "deduct" | "always-both") {
+                                let parent = &rows[&(base, size, "coupled")];
+                                prediction(parent, a, &[], n);
+                                prediction(&rows[&(id, size, "coupled")], b, &targets, n)
+                            } else {
+                                ",,".to_string()
+                            };
+                        details = format!(",{coincident},{},{evidence}", missed - coincident);
+                        // Post-hoc. Hold the perturbed endpoint fixed, change only
+                        // the background to the same representation as that endpoint.
+                        if method == "sideband" {
+                            let mut chosen = ["coupled"; 2];
+                            for (ix, row) in [a, b].into_iter().enumerate() {
+                                let log = artifact(row, 6, "log");
+                                if log.lines().any(|s| {
+                                    s.starts_with("sideband,") && s.ends_with(",true,true")
+                                }) {
+                                    chosen[ix] = "always-both";
+                                }
+                                assert_eq!(row[5], rows[&(row[1], size, chosen[ix])][5]);
+                            }
+                            if chosen[0] != chosen[1] {
+                                let common = field(&rows[&(base, size, chosen[1])]);
+                                let mut jump = 0.;
+                                let mut rest = 0.;
+                                for (((x, h), y), t) in
+                                    field(a).iter().zip(common).zip(field(b)).zip(&truth)
+                                {
+                                    for j in 0..3 {
+                                        jump += (h[j] - x[j]).powi(2);
+                                        rest += (y[j] - h[j] - t[j]).powi(2);
+                                    }
+                                }
+                                let normalize =
+                                    |loss: f64| (2. * loss / (us * n.pow(3) as f64)).sqrt();
+                                let (j, r) = (normalize(jump), normalize(rest));
+                                assert!((ue - j).abs() <= r + 1e-12);
+                                details.push_str(&format!(",{j:e},{r:e}"));
+                            } else {
+                                details.push_str(",,");
+                            }
+                        } else {
+                            details.push_str(",,");
+                        }
+                    }
                     println!(
-                        "{base},{id},{size},{method},{desired},{},{},{},{missed},{extra},{:e},{:e},{pe:e},{ue:e},{worst:e},{joint},{strict},{},{observed},{target}",
+                        "{base},{id},{size},{method},{desired},{},{},{},{missed},{extra},{:e},{:e},{pe:e},{ue:e},{worst:e},{joint},{strict},{},{observed},{target}{details}",
                         left.accepted,
                         right.proposed,
                         right.accepted,
@@ -367,7 +503,7 @@ fn main() {
             }
         }
     }
-    assert_eq!(count, 704);
+    assert_eq!(count, if study { 728 } else { 704 });
 }
 
 #[test]

@@ -452,3 +452,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ### P5-P13 补充 · 法向独立性与分箱
 
 [Normal](../proofs/FluidMath/Normal.lean)中 planar_dot、normal_projection 核对平面内点积与法向投影的条件。difference_error 给出两次标量读数误差至多各半格时的差分误差界。lost_change 与 crossed_bin 分别描述变化被吞和跨格过冲。[公理核查](../proofs/FluidMath/NormalChecks.lean)仅见 propext、Classical.choice、Quot.sound。结论限于实数代数及给定误差条件，不覆盖浮点实现、复向量合成或整个速度场，见[法向分箱复核](../reports/NORMAL.md)。
+
+## P5-P14 · 背景输运的可见性
+
+[Sideband](../proofs/FluidMath/Sideband.lean)的 silent 导出无输运变化，驱动 T7、T18 的反例设计。isolate 用背景抵消分离扰动。remainder、no_extra、preserve 给出单个实坐标的预测残差界及不误收、保留真实项的充分条件。[公理核查](../proofs/FluidMath/SidebandChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明复模门槛、浮点误差上界或触发时的一致性。见[配对反例](../reports/SIDEBAND.md)。

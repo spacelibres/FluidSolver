@@ -500,10 +500,12 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
 }
 fn main() {
     let args = env::args().skip(1).collect::<Vec<_>>();
+    let sideband = args.get(2).is_some_and(|s| s == "sideband");
     let (id, out, multi) = match args.as_slice() {
-        [id, out] if !id.starts_with('S') => (id, out, false),
+        [id, out, _] if sideband && id.starts_with(['R', 'S', 'T']) => (id, out, false),
+        [id, out] if !id.starts_with(['S', 'T']) => (id, out, false),
         [id, out, mode] if mode == "multi" && id.starts_with(['R', 'S']) => (id, out, true),
-        _ => panic!("id folder [multi]"),
+        _ => panic!("id folder [multi|sideband]"),
     };
     let more = include_str!("../../../research/manifests/RESPONSE_DESIGN.csv");
     let task = include_str!("../../../research/manifests/REUSE_DESIGN.csv")
@@ -586,6 +588,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/SIDEBAND_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| {
             x[0] == parent
@@ -632,6 +639,22 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
+        if sideband {
+            for mode in [
+                "b2-512",
+                "b3",
+                "coupled",
+                "raw-normal",
+                "retain",
+                "deduct",
+                "always-both",
+                "sideband",
+            ] {
+                invoke(&dir, id, &case, mode);
+            }
+            assert!(fs::read_dir(dir.join("blank")).unwrap().next().is_none());
+            continue;
+        }
         if multi {
             for mode in [
                 "b2-512", "b3", "admit", "project", "no-side", "isolate", "crowd", "joined",
