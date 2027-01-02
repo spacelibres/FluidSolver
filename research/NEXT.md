@@ -1,8 +1,10 @@
 # 下一步与恢复入口
 
-## 仅仿真任务 · 0.0.83
+## 仅仿真任务 · 0.0.84
 
-P3 按[冻结协议第 5 节](../benchmarks/PROTOCOL.md)在开发区完成 B1、B2、B3 的场输出、失败和计量记录。先验证物理输入隔离、稳态凭据与[评价接口](../reports/EVALUATION_CALIBRATION.md)，再作同等质量下的计时比较。候选筛选和正式测试仍未开始。
+按[协议第 5.2 节](../benchmarks/PROTOCOL.md)完成计时驱动和独立核对。新进程只接收已核验的物理数组，先验证冷、热、换工况与全场结果和[已采集场](../reports/BASELINE_FIELDS.md)一致，再按冻结次数轮换。18 次 B2 未收敛，保留失败，不得纳入合格加速比分母。
+
+[六种配置](manifests/BASELINE_FIELDS.csv)已在开发区完成场与窗口检查。待补操作系统级隔离证据。候选筛选和正式测试仍未开始。
 
 [P3 评价校准](../reports/EVALUATION_CALIBRATION.md)已通过同机复核。两次复跑没有增加物理工况数。
 

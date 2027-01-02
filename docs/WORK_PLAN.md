@@ -2,8 +2,8 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.83` |
-| 当前阶段 | P3，仅仿真。已完成 [P2 输入与阶段复核](../reports/P2_SIMULATION_REVIEW.md)。[P3 评价协议](../benchmarks/PROTOCOL.md)已冻结，已完成[开发评价校准](../reports/EVALUATION_CALIBRATION.md)。基线计量待做，尚未开始候选筛选或正式测试。 |
+| 项目版本 | `0.0.84` |
+| 当前阶段 | P3，仅仿真。已完成 [P2 输入与阶段复核](../reports/P2_SIMULATION_REVIEW.md)。[P3 评价协议](../benchmarks/PROTOCOL.md)已冻结，已完成[开发评价校准](../reports/EVALUATION_CALIBRATION.md)。[对照场与窗口采集](../reports/BASELINE_FIELDS.md)已完成，分项计时待做。尚未开始候选筛选或正式测试。 |
 | 执行入口 | [开发输入](../research/manifests/STEADY_INPUTS.csv) · [长期参考](../reports/SHARED_FLUX.md) · [下一步](../research/NEXT.md) |
 
 ## 当前执行范围

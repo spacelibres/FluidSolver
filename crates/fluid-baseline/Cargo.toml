@@ -1,0 +1,5 @@
+[package]
+name = "fluid-baseline"
+version.workspace = true
+edition.workspace = true
+publish = false
