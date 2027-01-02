@@ -292,3 +292,13 @@
 [shared_site](../proofs/FluidMath/FirstScore.lean)允许事前不知道哪个目录先取得资格。有限集合中每项均满足 Trace，且任意两项离开 available 就必须是同一项。若有活动项，复用 one_designated_site。若没有，逐项用 launch_count 得到零。两种情况的启动总数均至多一次。互斥、目录集合完整、文件系统行为与持续保管可靠性仍为外部前提。[两轮并发](SCORE_SITE.md)只核对这次实现的可观察行为。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FirstScoreChecks.lean`。[公理检查](../proofs/FluidMath/FirstScoreChecks.lean)列出 propext、Classical.choice、Quot.sound，等级 M2。
+
+## 仅仿真任务 · SIM-P01 · 时间步与局部判据
+
+2027-01-02 · 0.0.68 · M2 · [Lean 证明](../proofs/FluidMath/SimulationClock.lean) · [公理核查](../proofs/FluidMath/SimulationClockChecks.lean) · [交互结果](../reports/SIMULATION_CLOCK.md)
+
+对任意线性有序域（包括实数）和正步长 h，scaled_cutoff 证明 d/h ≤ t 与 d ≤ th 等价。read_rate 令 d=rh，推得判据等价于 r ≤ t。same_rate 用它两次消去两个正步长。split_decision 对任意 0<h<k 和正阈值 c 取 r=c/h，构造小步原始变化刚好通过而大步失败的正变化率，并复用 same_rate 证明两次按变化率的判定对任意阈值一致。
+
+no_tail_bound 复用 scaled_cutoff，给任意非负界 b 和非负阈值构造标量读数 0、0、b+1。前两次允许停机，后来变化超过 b。未假设该序列可以由固定驱动的离散流体产生。没有证明两个步长下实测变化率相等、物理稳态或浮点程序等价。
+
+使用锁定的 Lean 4.37.1 与 Mathlib4 修订。仅把已安装的依赖编译目录和新输出目录加入 LEAN_PATH，在仓库根执行 `lean -DwarningAsError=true --root=proofs -o tmp/lean/FluidMath/SimulationClock.olean proofs/FluidMath/SimulationClock.lean`，再执行 `lean --root=proofs proofs/FluidMath/SimulationClockChecks.lean`。两步均通过，五条仅依赖 propext、Classical.choice 和 Quot.sound。未导入旧项目定理或重建旧模块。

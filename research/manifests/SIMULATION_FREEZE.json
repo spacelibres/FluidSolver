@@ -1,0 +1,13 @@
+{
+  "time": "2027-01-02T12:17:03.6540055+08:00",
+  "version": "0.0.68",
+  "parents": [
+    "P2-SIM-001",
+    "P2-SIM-002"
+  ],
+  "protocol_sha256": "af323fe77aaea67808da96b701c589df3c2c10e98f52317d68c3ef52e702a199",
+  "discovery_sha256": "302806d246b5f232f03543958d49fe49b9d46d7d951dc7b9b480f1a4e9a34f0b",
+  "executable_sha256": "89a1caa25a2785e033e47ee2644cf3f4871f0c7daab4eb3b8e6b5eb603a524cb",
+  "delta_power": -6,
+  "rate_power": -4
+}
