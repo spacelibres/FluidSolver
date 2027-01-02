@@ -6,6 +6,8 @@ use std::{
     io::{self, Read, Write},
     process::{Command, Stdio},
 };
+#[path = "mixed/response.rs"]
+mod response;
 type Trial<T> = Result<T, &'static str>;
 
 fn bend(p: &[f64], n: usize, j: usize) -> Vec<f64> {
@@ -155,6 +157,9 @@ fn pair(n: usize, p: &[f64], w: &Witness, repeat: bool) -> Trial<Vec<f64>> {
     Ok(out)
 }
 fn recover(mode: &str, n: usize, p: &[f64]) -> Trial<Vec<f64>> {
+    if response::accepts(mode) {
+        return response::learn(mode, n, p);
+    }
     let w = inspect(p, n)?;
     eprintln!("witness,{},{},{:e},{:e}", w.base, w.other, w.a, w.delta);
     if matches!(mode, "pair" | "repeat") {
@@ -240,7 +245,7 @@ fn run() -> Trial<()> {
     let [mode] = options.as_slice() else {
         return Err("option");
     };
-    if !matches!(mode.as_str(), "pivot" | "guard" | "pair" | "repeat") {
+    if !response::accepts(mode) && !matches!(mode.as_str(), "pivot" | "guard" | "pair" | "repeat") {
         return Err("option");
     }
     let mut text = String::new();

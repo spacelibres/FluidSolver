@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.93 — 2027-01-02
+
+### P4 主动干预学习尺度
+
+- 增加[探测与选择协议](benchmarks/RESPONSE_SELECTION.md)、[五项代数命题](proofs/FluidMath/ResponseSelection.lean)、[核查报告](reports/RESPONSE_SELECTION.md)与[消融证据](research/manifests/RESPONSE_ABLATION.csv)。
+- 两个相关包的 38 项全目标 Rust 测试、严格 Clippy、Lean 依赖检查、44 个旧位置与 285 条运行记录复核通过。E 组固定门槛通过 11/15，自校准和全量均通过 13/15 的 1% 检查。
+- 新规则与全量各用 134 次额外干预，未证明减少交互成本。E6 拒绝，E8 漏掉物理微弱项。限于开发周期盒。
+
+
 ## 0.0.92 — 2027-01-02
 
 ### P4 双尺度恢复与方向消融

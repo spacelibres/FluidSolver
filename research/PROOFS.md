@@ -376,3 +376,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P4-P03 · 两位置反证用于恢复
 
 [ScaleRecovery](../proofs/FluidMath/ScaleRecovery.lean)的 next_bend 与 invert 给出递推和反求公式。recover 调用 ScaleWitness.overlap，在两个倍率不同且形状行列式非零时恢复和与积。separate 分离分量，third_mode 证明对给定两真倍率的非零第三项留下残差，own_once 给出剩余量相消恒等式。[依赖检查](../proofs/FluidMath/ScaleRecoveryChecks.lean)只见 propext、Classical.choice、Quot.sound。域上恒等式未覆盖浮点阈值、仿真器正确性或任意多频的可辨识性。见[核查报告](../reports/SCALE_RECOVERY.md)。
+
+## P4-P04 · 可见分量的必要性
+
+[ResponseSelection](../proofs/FluidMath/ResponseSelection.lean)中的 calibrated 给出幅值换算，read_one 与 missing 说明在其余信号读数为零且该项非零时，遗漏会阻止重建。silent 说明相消的不可辨识性，owned 复用 ScaleRecovery.own_once。[依赖检查](../proofs/FluidMath/ResponseSelectionChecks.lean)只见 propext、Classical.choice、Quot.sound。未证明仿真响应严格正交、噪声上界或浮点判定。见[干预核查](../reports/RESPONSE_SELECTION.md)。

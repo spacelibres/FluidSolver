@@ -13,7 +13,7 @@ use std::{
 const DESIGN: &str = include_str!("../../../research/manifests/MIXED_DESIGN.csv");
 const METHODS: &[&str] = &[
     "b1-128", "b1-256", "b2-128", "b2-256", "b2-512", "b3", "r3-split", "pivot", "guard", "pair",
-    "repeat",
+    "repeat", "learn", "coarse", "unit", "all",
 ];
 fn digest(x: &[u8]) -> String {
     format!("{:x}", Sha256::digest(x))
@@ -290,9 +290,11 @@ fn main() {
     let [id, out] = args.as_slice() else {
         panic!("id folder")
     };
+    let more = include_str!("../../../research/manifests/RESPONSE_DESIGN.csv");
     let row = DESIGN
         .lines()
         .skip(1)
+        .chain(more.lines().skip(1))
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| x[0] == id && matches!(x[1], "discovery" | "check"))
         .expect("restricted partition");

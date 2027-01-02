@@ -1,0 +1,61 @@
+{
+  "id": "P4-SIM-05",
+  "version": "0.0.93",
+  "base": "ab0f9616c1b65ba76cf7d8f75f2c187edfd0a14f",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/RESPONSE_SELECTION.md",
+      "sha256_lf": "b68c78597b6d177d13bc15e7f985db9e3b2ec664e2e56b069cbe7e9f1153aaef"
+    },
+    {
+      "path": "research/manifests/P4_SIM_04.json",
+      "sha256_lf": "c818069fca22c22d6b87019a8049a3cc71a5d95e842e6e88a0b1e3afe297a1dd"
+    },
+    {
+      "path": "research/manifests/SCALE_RECOVERY.csv",
+      "sha256_lf": "e34426629bda480dadb18b8a2d2f88d4eac646a2e20793677eb47fd2f42826d1"
+    },
+    {
+      "path": "research/manifests/MIXED_DESIGN.csv",
+      "sha256_lf": "7407fbc2dec8e56738edc6cc14c209b1f6531b3341c08cd6b1149481d8da7cb2"
+    },
+    {
+      "path": "research/manifests/RESPONSE_DESIGN.csv",
+      "sha256_lf": "78d7ff0640a7880566406053a7266848df716629f68bffbf604445cff8271cc3"
+    },
+    {
+      "path": "proofs/FluidMath/ResponseSelection.lean",
+      "sha256_lf": "e5a22073c33489c7afcfb05618b830ecccc0fec49e0f92175abb2ebc00732bbe"
+    },
+    {
+      "path": "proofs/FluidMath/ResponseSelectionChecks.lean",
+      "sha256_lf": "618473543ec7e556285f7da27ec9b3964fdc5ae7b941f3ddf4d94e04a1f53082"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "efef2c52bd8886e0ea99c04a11a15a5ef023ab697a72067f8782e94bbecddf31"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "31647e2c9547214aa635ef1baa91954c70162795691c4ceb8005e353763557b1"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "4e535ae393070dfee79aea23577c612de47d1ac211b18d183ffabfc85d497c66"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials.rs",
+      "sha256_lf": "ef0e235b157418741e0252c621c21da73cae25c3cd34925aceb372a69eb610ad"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/response.rs",
+      "sha256_lf": "eeb3a3711041d707d8712638a378624bd3c9de477eefb76b61e06679bc7b3c26"
+    }
+  ],
+  "worker_sha256": "93b1be6939bc3b1b0dcfb72a066c43b22c4262073f69da6704b2cc942340af43",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "probe90_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "driver_sha256": "e78095edb23494675457cafdc031b4324571bac371b6234e440475cf50501a07"
+}
