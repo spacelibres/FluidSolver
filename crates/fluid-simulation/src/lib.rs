@@ -9,6 +9,8 @@ pub struct BoxFlow {
     plus: Vec<[usize; 3]>,
     minus: Vec<[usize; 3]>,
     drive: Vec<[f64; 3]>,
+    nu: f64,
+    gain: f64,
     basis: Vec<Vec<f64>>,
     inverse: Vec<f64>,
     state: Field,
@@ -73,6 +75,8 @@ impl BoxFlow {
             plus,
             minus,
             drive,
+            nu: 0.05,
+            gain: 1.,
             basis,
             inverse,
             state: vec![[0.; 4]; count],
@@ -111,11 +115,16 @@ impl BoxFlow {
     fn acceleration(&self) -> Vec<[f64; 3]> {
         let s = self.n as f64;
         let mut change = self.drive.clone();
+        for v in &mut change {
+            for f in v {
+                *f *= self.gain;
+            }
+        }
         for (i, u) in self.state.iter().enumerate() {
             for (a, &ia) in self.plus[i].iter().enumerate() {
                 for (b, &j) in self.plus[i].iter().enumerate() {
                     let flux = 0.25 * (u[b] + self.state[ia][b]) * (u[a] + self.state[j][a])
-                        - 0.05 * s * (self.state[j][a] - u[a]);
+                        - self.nu * s * (self.state[j][a] - u[a]);
                     change[i][a] -= s * flux;
                     change[j][a] += s * flux;
                 }
@@ -167,6 +176,30 @@ impl BoxFlow {
         }
         let mean = sums.into_iter().map(f64::abs).fold(0., f64::max) / self.state.len() as f64;
         [speed, divergence, mean]
+    }
+}
+
+/// Matched physical intervention on the fixed six-cell-per-axis box.
+/// The input to advance is the *current* drive, never a future field.
+pub struct ScaledBox {
+    flow: BoxFlow,
+    scale: f64,
+}
+impl ScaledBox {
+    pub fn new(scale: f64) -> Self {
+        assert!([0.25, 0.5, 1., 2., 4.].contains(&scale));
+        let mut flow = BoxFlow::new(6, 0.01, 1.);
+        flow.dt /= scale;
+        flow.nu *= scale;
+        Self { flow, scale }
+    }
+    pub fn advance(&mut self, amplitude: f64) -> &[Point] {
+        assert!((0.0..=0.6).contains(&amplitude));
+        self.flow.gain = self.scale * self.scale * amplitude;
+        self.flow.advance()
+    }
+    pub fn quality(&self) -> [f64; 3] {
+        self.flow.quality()
     }
 }
 

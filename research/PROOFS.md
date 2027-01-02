@@ -302,3 +302,13 @@
 no_tail_bound 复用 scaled_cutoff，给任意非负界 b 和非负阈值构造标量读数 0、0、b+1。前两次允许停机，后来变化超过 b。未假设该序列可以由固定驱动的离散流体产生。没有证明两个步长下实测变化率相等、物理稳态或浮点程序等价。
 
 使用锁定的 Lean 4.37.1 与 Mathlib4 修订。仅把已安装的依赖编译目录和新输出目录加入 LEAN_PATH，在仓库根执行 `lean -DwarningAsError=true --root=proofs -o tmp/lean/FluidMath/SimulationClock.olean proofs/FluidMath/SimulationClock.lean`，再执行 `lean --root=proofs proofs/FluidMath/SimulationClockChecks.lean`。两步均通过，五条仅依赖 propext、Classical.choice 和 Quot.sound。未导入旧项目定理或重建旧模块。
+
+## 仅仿真任务 · SIM-P02 · 时间与场量的两个尺度
+
+2027-01-02 · 0.0.69 · M2 · [证明](../proofs/FluidMath/Similarity.lean) · [公理检查](../proofs/FluidMath/SimilarityChecks.lean) · [实验](../reports/SIMILARITY.md)
+
+对任意线性有序域，取场量尺度 a、步长 h 和时间尺度 s 严格为正。rate_test 三次使用 SIM-P01 的 scaled_cutoff，将 (d/a)/(sh) ≤ t 等价地改写成 d/h ≤ t(sa)。component_rates 分别代入 a=s 与 a=s²，得到速度和压力原始变化率的阈值因子 s²、s³。取 s=4 可见两者不能都只按时间因子修正。
+
+scale_gap 对任意 a>1、t>0 取 e=ta，证明归一化误差通过时原尺度仍可超标。sufficient 在 0<a≤b、t≥0 时从 e/a≤t/b 得 e≤t。此处 e 是已知误差，不是一步增量。没有得到由变化率推导未来偏差的充分条件。
+
+沿用 SIM-P01 的独立编译路径，先保留新建的 SimulationClock.olean，再按相同命令将文件名替换为 Similarity 与 SimilarityChecks。四条声明均通过，只依赖 propext、Classical.choice、Quot.sound。
