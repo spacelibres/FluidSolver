@@ -408,3 +408,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P06 · 逐轴读数、形状分离与闭合障碍
 
 [Axis](../proofs/FluidMath/Axis.lean)中 edge、reverse、response 核对正弦势的格心差、方向反转与面心余弦读数的形状。separate 消去两项中另一项，exact_loop 复用 Increment.square，distorted 与 obstruction 导出非等次错误换算下的方环障碍。按[本地模块序列](manifests/AXIS_IMPORTS.csv)补编 14 个锁定依赖。[依赖核查](../proofs/FluidMath/AxisChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明 f64 舍入、任意叠加的数值稳定性或一般基流分解。见[逐轴实验](../reports/AXIS.md)。
+
+## P5-P07 · 相位对齐与横向约束
+
+[Phase](../proofs/FluidMath/Phase.lean)中 transverse、coefficient、unique 给出垂直分量和标量唯一性，obstruction 说明压力不能消去一般横向项，balance 给出条件平衡。center 与 quarter 核对相位关系，后者复用 Axis.response。[公理核查](../proofs/FluidMath/PhaseChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明有限精度或一般可解性，见[第十二轮](../reports/PHASE.md)。

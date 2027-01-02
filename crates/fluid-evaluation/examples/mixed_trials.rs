@@ -122,6 +122,21 @@ fn build(row: &[&str], n: usize) -> Case {
             p = 0.25 * a * a * ((2. * x).cos() + (2. * y).cos());
             test = 0.5 * a * a * (x.cos().powi(2) + y.cos().powi(2) - 1.);
         }
+        let cycle = row[1] == "cycle-check";
+        let carry = row[1] == "carry-check";
+        let z = w * r[2] - theta;
+        let rotated = [
+            a * z.sin() + c * y.cos(),
+            b * x.sin() + a * z.cos(),
+            c * y.sin() + b * x.cos(),
+        ];
+        if cycle {
+            assert!(c.abs() <= a.abs().max(b.abs()));
+            p = -(a * c * z.sin() * y.cos()
+                + b * a * x.sin() * z.cos()
+                + c * b * y.sin() * x.cos());
+            test = 0.5 * (a * a + b * b + c * c - rotated.iter().map(|v| v * v).sum::<f64>());
+        }
         for q in &waves {
             p += q.height * q.phase(r).sin();
             let s = q.phase(r) - q.angle;
@@ -161,6 +176,28 @@ fn build(row: &[&str], n: usize) -> Case {
                 field[axis] = vel[j];
                 imposed = 0.1 * w * w * vel[j];
                 check = 0.05 * 2. * w.powi(2) * vel[j] + vel[0] * dx[j] + vel[1] * dy[j] + grad[j];
+            }
+            if cycle {
+                let dx = [0., w * b * x.cos(), -w * b * x.sin()];
+                let dy = [-w * c * y.sin(), 0., w * c * y.cos()];
+                let dz = [w * a * z.cos(), -w * a * z.sin(), 0.];
+                let grad = [
+                    w * (-b * a * x.cos() * z.cos() + c * b * y.sin() * x.sin()),
+                    w * (a * c * z.sin() * y.sin() - c * b * y.cos() * x.cos()),
+                    w * (-a * c * z.cos() * y.cos() + b * a * x.sin() * z.sin()),
+                ];
+                field[axis] = rotated[j];
+                imposed = 0.05 * w * w * rotated[j];
+                check = 0.05 * w.powi(2) * rotated[j]
+                    + rotated[0] * dx[j]
+                    + rotated[1] * dy[j]
+                    + rotated[2] * dz[j]
+                    + grad[j];
+            }
+            if carry && j == 2 {
+                field[axis] = c * x.sin();
+                imposed = 0.05 * w * w * field[axis] + a * c * w * y.cos() * x.cos();
+                check = 0.05 * w.powi(2) * field[axis] + u[0] * c * w * x.cos();
             }
             for q in waves.iter().filter(|q| q.direction[j] != 0) {
                 let rate = q.wave * f64::from(q.direction[j]);
@@ -421,8 +458,19 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/PHASE_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
-        .find(|x| x[0] == parent && matches!(x[1], "discovery" | "check" | "cell-check"))
+        .find(|x| {
+            x[0] == parent
+                && matches!(
+                    x[1],
+                    "discovery" | "check" | "cell-check" | "cycle-check" | "carry-check"
+                )
+        })
         .expect("restricted partition");
     let out = fs::canonicalize(out).unwrap();
     println!(
@@ -451,37 +499,44 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        for m in if task.is_some() || id.starts_with(['K', 'L']) {
+        for m in if task.is_some() || id.starts_with(['K', 'L', 'M']) {
             TRANSFER
         } else {
             METHODS
         } {
             invoke(&dir, id, &case, m);
         }
-        if id.starts_with(['H', 'I', 'J', 'K', 'L']) || matches!(id.as_str(), "G4" | "G5" | "G6") {
+        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M'])
+            || matches!(id.as_str(), "G4" | "G5" | "G6")
+        {
             for mode in ["increment", "raw-step", "ignore"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L'])
+        if id.starts_with(['I', 'J', 'K', 'L', 'M'])
             || matches!(id.as_str(), "G4" | "G5" | "G6" | "H0" | "H3" | "H5" | "H6")
         {
             for mode in ["first", "support", "unanimous", "consensus"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L']) {
+        if id.starts_with(['I', 'J', 'K', 'L', 'M']) {
             for mode in ["resolution", "wide", "single"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['J', 'K', 'L']) {
+        if id.starts_with(['J', 'K', 'L', 'M']) {
             for mode in ["route", "retry", "limited"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['K', 'L']) {
+        if id.starts_with(['K', 'L', 'M']) {
             for mode in ["axis", "uniform", "keep-drive", "omit-p"] {
+                invoke(&dir, id, &case, mode);
+            }
+        }
+        if id.starts_with(['L', 'M']) {
+            for mode in ["phase", "no-offset", "no-even", "no-guard"] {
                 invoke(&dir, id, &case, mode);
             }
         }

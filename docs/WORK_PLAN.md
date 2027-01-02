@@ -2,8 +2,8 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.101` |
-| 当前阶段 | P5 [逐轴压力恢复](../reports/AXIS.md)已核查，待检验沿自身方向变化的速度驱动。已完成 [P2 输入与阶段复核](../reports/P2_SIMULATION_REVIEW.md)。[P3 评价协议](../benchmarks/PROTOCOL.md)已冻结，已完成[开发评价校准](../reports/EVALUATION_CALIBRATION.md)。[对照场与窗口采集](../reports/BASELINE_FIELDS.md)和[开发对照计时](../reports/BASELINE_TIMING.md)已完成。[B2 同预算核查](../reports/EQUAL_BUDGET.md)已完成，[P3 逐项复核](../reports/P3_SIMULATION_REVIEW.md)通过当前开发范围。仅开发筛查，尚未正式测试。 |
+| 项目版本 | `0.0.102` |
+| 当前阶段 | P5 [相位与散度](../reports/PHASE.md)已核查，待检验未平衡对流的速度修正。已完成 [P2 输入与阶段复核](../reports/P2_SIMULATION_REVIEW.md)。[P3 评价协议](../benchmarks/PROTOCOL.md)已冻结，已完成[开发评价校准](../reports/EVALUATION_CALIBRATION.md)。[对照场与窗口采集](../reports/BASELINE_FIELDS.md)和[开发对照计时](../reports/BASELINE_TIMING.md)已完成。[B2 同预算核查](../reports/EQUAL_BUDGET.md)已完成，[P3 逐项复核](../reports/P3_SIMULATION_REVIEW.md)通过当前开发范围。仅开发筛查，尚未正式测试。 |
 | 执行入口 | [开发输入](../research/manifests/STEADY_INPUTS.csv) · [长期参考](../reports/SHARED_FLUX.md) · [下一步](../research/NEXT.md) |
 
 ## 当前执行范围

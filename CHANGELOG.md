@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.102 — 2027-01-02
+
+### P5 相位对齐与散度约束
+
+- 新增[第十二轮协议](benchmarks/PHASE.md)、[七项 Lean 命题](proofs/FluidMath/Phase.lean)、[实验报告](reports/PHASE.md)和[消融审计](research/manifests/PHASE_AUDIT.csv)。
+- 两包 58 项 Rust 测试、严格 Clippy、Lean 公理、232 个旧位置回归、1,056 条评价和 256 条分项记录核对通过。修正审计器对去除二次项的计数假设。
+- 上轮四份格内旋转流已恢复，新组整场通过 20/24，未平衡对流四份拒绝，极弱势两份漏项。未冻结候选。
+
+
 ## 0.0.101 — 2027-01-02
 
 ### P5 逐轴采样与压力恢复

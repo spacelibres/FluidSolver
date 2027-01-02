@@ -6,7 +6,7 @@ pub(super) fn accepts(mode: &str) -> bool {
     matches!(mode, "axis" | "uniform" | "keep-drive" | "omit-p")
 }
 
-fn library(n: usize) -> Trial<Vec<f64>> {
+pub(super) fn library(n: usize) -> Trial<Vec<f64>> {
     let label = n.to_string();
     let row = include_str!("../../../../../research/manifests/PROBE_MEMORY.csv")
         .lines()
