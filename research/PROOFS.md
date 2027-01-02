@@ -336,3 +336,7 @@ scale_gap 对任意 a>1、t>0 取 e=ta，证明归一化误差通过时原尺度
 [Lean 命题](../proofs/FluidMath/CommonCenters.lean)与[依赖检查](../proofs/FluidMath/CommonCentersChecks.lean)对应 [SIM-H06](../reports/COMMON_CENTERS.md)。location 将三倍加密的对齐推广到任意奇数倍。coverage 给出任意两点之差的上界，missed 复用它得到漏掉的振幅下界。取全场极值点及所在分区的中心即得 F−A≤R。
 
 transport 将逐点扰动转移到有向差上。对换方向并取有限集最大值得到最大绝对差的变化上界。range_transport 复用该结论，代入新场最大最小值所在点，再交换两场，得到半极差的变化上界。若两档步长下各网格的八点扰动上界为 dₙ，成对差的扰动最多为两项之和。trend 合并相邻两对，再交换步长，得变化量的替换界 d₆+2d₁₀+d₁₄。六项至多依赖 propext、Classical.choice、Quot.sound。形式化范围为标量不等式和格心整数恒等式，有限数组的极值选取与浮点复算另检。该界不控制离散时间相对连续时间的误差。
+
+## SIM-P07 · 原压力和受控体力的分开检验
+
+[六条命题](../proofs/FluidMath/PressureProbe.lean)和[依赖检查](../proofs/FluidMath/PressureProbeChecks.lean)对应 [SIM-H07](../reports/PRESSURE_PROBE.md)。pair_balance 核对交叉导数的六项乘积与压力项抵消。discrete_pair 在代入半步三角关系后核对单对面上平衡，potential_factor 要求半步正弦非零。cancel 验证在同一面上相容的势力和压力改变量恰好抵消。hidden_bias 证明同一偏差会从两次读数之差消失。combined 复用 SIM-P06 的 transport，把原场和增量的单侧偏差相加，反向同理。六项至多依赖 propext、Classical.choice、Quot.sound。未将连续微分、三角展开、数组索引、周期分量求逆或浮点运算形式化。
