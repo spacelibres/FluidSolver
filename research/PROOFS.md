@@ -352,3 +352,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## SIM-P10 · 离散平衡和时间响应
 
 [Lean 命题](../proofs/FluidMath/SteadyReference.lean)和[依赖核查](../proofs/FluidMath/SteadyReferenceChecks.lean)对应 [SIM-H10](../reports/STEADY_REFERENCE.md)。gauge 用三组三角平方关系将压力改写为交叉项。transport_pair 校验一个方向的抵消，另两轴按相同代数关系置换。invariant 给出非零空间频率下的幅度平衡。trajectory 对从零开始的一步标量递推作归纳。nonzero_bias 说明非单位缩放在非零点会留下偏差。五项至多依赖 propext、Classical.choice、Quot.sound。离散算子在该空间结构上是否闭合由物理推导和轨迹复算另检，未形式化微分、无限时间收敛或完整浮点程序。
+
+## SIM-P11 · 成对交换和周期线求和
+
+[命题](../proofs/FluidMath/SharedFlux.lean)及[依赖](../proofs/FluidMath/SharedFluxChecks.lean)对应[动量对照](../reports/SHARED_FLUX.md)。one_exchange 说明一对相反记账保持总和。telescope 给出有限差分和，periodic_balance 代入首尾相同得到零。unchanged 校验界面速度沿线不变时的等式，energy 说明局部动量交换与平方差的关系。cumulative 从逐步均值关系推到累计变化，still_biased 复用 SIM-P10 的非零偏差命题。七项至多依赖 propext、Classical.choice、Quot.sound。未形式化浮点舍入、三维具体存储映射和全局能量稳定性。

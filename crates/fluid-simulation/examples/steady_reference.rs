@@ -57,7 +57,74 @@ impl Quality {
         [peak[0], peak[1], peak[2], sq[0] / count, sq[1] / count]
     }
 }
-fn run(n: usize, amp: f64, rate: usize, disturbed: bool) {
+// Return A-C in acceleration units. Pair transfers *before* the pressure
+// constraint. No centering or reference pressure is used.
+fn transfers(n: usize, u: &[Vector]) -> Vec<Vector> {
+    let mut d = vec![[0.; 3]; u.len()];
+    for (i, v) in u.iter().enumerate() {
+        let strides = [1, n, n * n];
+        let next: [usize; 3] = strides.map(|h| {
+            if i / h % n + 1 == n {
+                i - h * (n - 1)
+            } else {
+                i + h
+            }
+        });
+        for (b, stride) in strides.into_iter().enumerate() {
+            let back = if (i / stride).is_multiple_of(n) {
+                i + stride * (n - 1)
+            } else {
+                i - stride
+            };
+            for (a, step) in strides.into_iter().enumerate() {
+                let back_next = if back / step % n + 1 == n {
+                    back - step * (n - 1)
+                } else {
+                    back + step
+                };
+                let through = (v[b] + u[next[a]][b]) * 0.5;
+                let into = (u[back][b] + u[back_next][b]) * 0.5;
+                let advector = if a == b { v[a] } else { (through + into) * 0.5 };
+                let transport = advector * (u[next[b]][a] - u[back][a]) * 0.5 * n as f64;
+                let flux = through * (v[a] + u[next[b]][a]) * 0.5 * n as f64;
+                d[i][a] += transport - flux;
+                d[next[b]][a] += flux;
+            }
+        }
+    }
+    d
+}
+fn average(v: &[Vector]) -> Vector {
+    std::array::from_fn(|a| v.iter().map(|row| row[a]).sum::<f64>() / v.len() as f64)
+}
+fn diagnose(n: usize, rate: usize) {
+    let mut u: Vec<_> = (0..n.pow(3)).map(|i| initial(n, i, true)).collect();
+    let f: Vec<_> = (0..n.pow(3)).map(|i| drive(n, i, 0.12)).collect();
+    let start = average(&u);
+    let mut correction = [0.; 3];
+    let mut error = 0.0_f64;
+    for _ in 0..12 * rate {
+        let delta = average(&transfers(n, &u));
+        let current = step(n, &u, &f);
+        for (v, d) in u.iter_mut().zip(&current.acceleration) {
+            for c in 0..3 {
+                v[c] += d[c] / rate as f64;
+            }
+        }
+        let now = average(&u);
+        for c in 0..3 {
+            correction[c] += delta[c] / rate as f64;
+            error = error.max((now[c] - start[c] + correction[c]).abs());
+        }
+    }
+    let [x, y, z] = correction;
+    println!("drift,{n},{rate},{error:e},{x:e},{y:e},{z:e}");
+    let state = step(n, &u, &f);
+    for (i, [x, y, z]) in u.iter().enumerate() {
+        println!("original,{i},{x:e},{y:e},{z:e},{:e}", state.pressure[i]);
+    }
+}
+fn run(n: usize, amp: f64, rate: usize, disturbed: bool, paired: bool) {
     let count = n.pow(3);
     let mut u: Vec<_> = (0..count).map(|i| initial(n, i, disturbed)).collect();
     let f: Vec<_> = (0..count).map(|i| drive(n, i, amp)).collect();
@@ -67,7 +134,17 @@ fn run(n: usize, amp: f64, rate: usize, disturbed: bool) {
     let label = if disturbed { "perturbed" } else { "rest" };
     println!("start,{amp},{n},{rate},{label}");
     for j in 0..=12 * rate {
-        let current = step(n, &u, &f);
+        let current = if paired {
+            let mut effective = transfers(n, &u);
+            for (d, force) in effective.iter_mut().zip(&f) {
+                for c in 0..3 {
+                    d[c] += force[c];
+                }
+            }
+            step(n, &u, &effective)
+        } else {
+            step(n, &u, &f)
+        };
         let p = &current.pressure;
         let a = &current.acceleration;
         let [vmax, pmax, amax, vsq, psq] = quality.observe(n, &u, p, a);
@@ -117,15 +194,24 @@ fn run(n: usize, amp: f64, rate: usize, disturbed: bool) {
     }
 }
 fn main() {
-    let amp = match std::env::args().nth(1).as_deref() {
-        Some("low") => 0.05,
-        Some("high") => 0.12,
-        _ => panic!("low or high"),
+    let (amp, paired) = match std::env::args().nth(1).as_deref() {
+        Some("low") => (0.05, false),
+        Some("high") => (0.12, false),
+        Some("paired-low") => (0.05, true),
+        Some("paired-high") => (0.12, true),
+        _ => panic!("low, high, paired-low or paired-high"),
     };
     for n in [4, 8, 16] {
         for rate in [128, 256] {
             for perturbed in [false, true] {
-                run(n, amp, rate, perturbed);
+                run(n, amp, rate, perturbed, paired);
+            }
+        }
+    }
+    if paired && amp == 0.12 {
+        for n in [4, 8] {
+            for rate in [128, 256] {
+                diagnose(n, rate);
             }
         }
     }
@@ -141,6 +227,13 @@ mod tests {
             assert_eq!(max_div(n, &u), 0.);
             assert_eq!(max_div(n, &f), 0.);
             assert!(u.iter().flatten().any(|v| v.abs() > 0.15));
+        }
+    }
+    #[test]
+    fn constructed_shape_is_unchanged() {
+        for n in [4_usize, 8, 16] {
+            let f: Vec<_> = (0..n.pow(3)).map(|i| drive(n, i, 0.12)).collect();
+            assert!(transfers(n, &f).iter().flatten().all(|d| d.abs() < 1e-14));
         }
     }
     #[test]

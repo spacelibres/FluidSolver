@@ -55,7 +55,7 @@ fn diff(a: &[Cell], b: &[Cell]) -> Pair {
 
 // Reconstruct the momentum balance using explicit integer coordinates,
 // not the pressure solver's transform or its acceleration output.
-fn residual(n: usize, f: &[Cell]) -> Pair {
+fn residual(n: usize, f: &[Cell], paired: bool) -> Pair {
     let mut mass = 0.0_f64;
     let mut momentum = 0.0_f64;
     let h = 1. / n as f64;
@@ -84,8 +84,15 @@ fn residual(n: usize, f: &[Cell]) -> Pair {
                         + at(&[(j, -1), (axis, 1)])[j])
                         / 4.
                 };
-                r += 0.05 * (plus - 2. * row[axis] + minus) / (h * h)
-                    - v * (plus - minus) / (2. * h);
+                let convection = if paired {
+                    let right = (row[j] + at(&[(axis, 1)])[j]) * (row[axis] + plus);
+                    let left =
+                        (at(&[(j, -1)])[j] + at(&[(j, -1), (axis, 1)])[j]) * (minus + row[axis]);
+                    (right - left) / (4. * h)
+                } else {
+                    v * (plus - minus) / (2. * h)
+                };
+                r += 0.05 * (plus - 2. * row[axis] + minus) / (h * h) - convection;
             }
             momentum = momentum.max(r.abs());
         }
@@ -113,7 +120,7 @@ struct Metrics {
     mass: f64,
     momentum: f64,
 }
-fn assess(run: &Run, n: usize, rate: usize, amp: f64, rest: bool) -> Metrics {
+fn assess(run: &Run, n: usize, rate: usize, amp: f64, rest: bool, paired: bool) -> Metrics {
     let q = std::f64::consts::PI / n as f64;
     let freq = 2. * n as f64 * q.sin();
     let gamma = (TAU / freq).powi(2);
@@ -162,7 +169,7 @@ fn assess(run: &Run, n: usize, rate: usize, amp: f64, rest: bool) -> Metrics {
         }
         e
     });
-    let [mass, momentum] = residual(n, &run.field);
+    let [mass, momentum] = residual(n, &run.field, paired);
     Metrics {
         means,
         relative,
@@ -173,14 +180,61 @@ fn assess(run: &Run, n: usize, rate: usize, amp: f64, rest: bool) -> Metrics {
         momentum,
     }
 }
+fn original_traces(text: &str, amp: f64) -> Vec<Run> {
+    let mut rows = text.lines();
+    let mut out = Vec::new();
+    for n in [4, 8, 16] {
+        for rate in [128, 256] {
+            for name in ["rest", "perturbed"] {
+                out.push(read_run(&mut rows, n, rate, amp, name));
+            }
+        }
+    }
+    assert!(rows.next().is_none());
+    out
+}
+fn check_drift(rows: &mut std::str::Lines<'_>, old: &[Run]) {
+    for (j, (n, rate)) in [(4, 128), (4, 256), (8, 128), (8, 256)]
+        .into_iter()
+        .enumerate()
+    {
+        let [error, x, y, z] = parse(rows.next().unwrap(), &format!("drift,{n},{rate},"));
+        let original = &old[j * 2 + 1];
+        assert!((0.0..=1e-12).contains(&error));
+        for (i, cell) in original.field.iter().enumerate() {
+            let got: [f64; 4] = parse(rows.next().unwrap(), &format!("original,{i},"));
+            for (a, b) in got.iter().zip(cell) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+        for (k, integral) in [x, y, z].into_iter().enumerate() {
+            let mean =
+                original.field.iter().map(|v| v[k]).sum::<f64>() / original.field.len() as f64;
+            assert!((mean + integral).abs() < 1e-12);
+        }
+        eprintln!("drift,{n},{rate},{error:e},{x:e},{y:e},{z:e}");
+    }
+}
 fn main() {
+    let paired = match std::env::args().nth(1).as_deref() {
+        Some("paired") => true,
+        None => false,
+        _ => panic!("optional: paired"),
+    };
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let load =
         |id: u32| fs::read_to_string(root.join(format!("results/P2-SIM-{id:03}/sim.csv"))).unwrap();
     println!(
         "id,n,rate,start,speed,mean,div,window_u,window_p,acc,mass,momentum,transient,discrete_u,discrete_p,rel_u,rel_p,max_u,max_p,order_u,order_p,init_u,init_p,dt_u,dt_p,mean_x,mean_y,mean_z,mean_p,pass,coarse_counterexample"
     );
-    for (id, amp) in [(35, 0.05), (37, 0.12)] {
+    for (parent, amp) in [(35, 0.05), (37, 0.12)] {
+        let id = if paired { parent + 4 } else { parent };
+        let old = if paired {
+            original_traces(&load(parent), amp)
+        } else {
+            Vec::new()
+        };
+        let mut index = 0;
         let s = load(id);
         assert_eq!(s, load(id + 1));
         let mut rows = s.lines();
@@ -195,7 +249,7 @@ fn main() {
             let runs = keys.map(|(rate, name)| read_run(&mut rows, n, rate, amp, name));
             for (i, (rate, name)) in keys.into_iter().enumerate() {
                 let run = &runs[i];
-                let m = assess(run, n, rate, amp, name == "rest");
+                let m = assess(run, n, rate, amp, name == "rest", paired);
                 let initial = diff(&run.field, &runs[i ^ 1].field);
                 let step = diff(&run.field, &runs[i ^ 2].field);
                 let [v, mean, div, tu, tp, acc] = run.quality;
@@ -215,6 +269,17 @@ fn main() {
                         .chain(&step)
                         .chain(&m.discrete)
                         .all(|v| *v <= 1e-6);
+                if paired {
+                    let original = &old[index];
+                    if original.quality[1] > 1e-10 {
+                        pass &= mean * 100. <= original.quality[1];
+                        eprintln!("paired,{n},{rate},{:e},{mean:e}", original.quality[1]);
+                    }
+                    for (x, y) in original.field.iter().zip(&run.field) {
+                        assert_eq!(x[4..], y[4..]);
+                    }
+                    index += 1;
+                }
                 let orders = if n == 4 {
                     ",,".to_string()
                 } else {
@@ -244,6 +309,9 @@ fn main() {
                 println!("{line},{pass},{witness}");
             }
         }
+        if paired && parent == 37 {
+            check_drift(&mut rows, &old);
+        }
         assert!(rows.next().is_none());
     }
 }
@@ -254,12 +322,17 @@ mod tests {
     #[test]
     fn motionless_and_local_defects() {
         let mut cells = [[0.; 7]; 64];
-        assert_eq!(residual(4, &cells), [0.; 2]);
+        assert_eq!(residual(4, &cells, false), [0.; 2]);
         cells[0][3] = 1.;
-        assert_eq!(residual(4, &cells), [0., 4.]);
+        assert_eq!(residual(4, &cells, false), [0., 4.]);
         cells[0][3] = 0.;
         cells[63][1] = 1.;
-        assert_eq!(residual(4, &cells)[0], 4.);
+        assert_eq!(residual(4, &cells, false)[0], 4.);
+    }
+    #[test]
+    fn uniform_motion_has_no_interface_defect() {
+        let cells = [[0.3, -0.4, 0.1, 0., 0., 0., 0.]; 64];
+        assert_eq!(residual(4, &cells, true), [0., 0.]);
     }
     #[test]
     fn pressure_has_nonzero_variance() {
