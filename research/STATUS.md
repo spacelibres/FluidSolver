@@ -1,6 +1,6 @@
 # 实施状态
 
-2027-01-02 · 0.0.82 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+2027-01-02 · 0.0.83 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
 
 [剩余变化复查](../reports/TAIL_BUDGET.md)已否定仅凭三对衰减即可保证压力界。12 条开发轨迹中两条压力超出估计。
 
@@ -26,7 +26,9 @@
 
 [P2 仅仿真范围复核](../reports/P2_SIMULATION_REVIEW.md)已完成，转入 P3 评价校准。下列 P2 进度均按发生时记录，当前状态以本段为准。
 
-[P3-SIM-01](../benchmarks/PROTOCOL.md)和[摘要](manifests/P3_SIM_01.json)已冻结，独立评价实现与基线仍待验证。
+[P3-SIM-01](../benchmarks/PROTOCOL.md)和[摘要](manifests/P3_SIM_01.json)已冻结，独立评价实现已校准，基线仍待验证。
+
+[六份开发场校准](../reports/EVALUATION_CALIBRATION.md)与同机复跑已完成。P3 仍待基线计量。以下仅仿真 P2 记录为当时进展。
 
 仅仿真任务 P2 已从空经验集完成[八条周期流动轨迹](../reports/SIMULATION_CLOCK.md)与同机重放。[尺度和驱动干预](../reports/SIMILARITY.md)进一步限制了变化率判据。已知日程下归一化读数在 15 条配对轨迹上通过，原始精度仅 12 条通过。尚未获得空间误差界、不同初值的稳态一致性、独立裁判或正式结果。以[预算](BUDGET.md)末项为准。原有研究材料保留隔离，不能作为新实验经验。
 

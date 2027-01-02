@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.83 — 2027-01-02
+
+### 仅仿真 P3 开发评价校准
+
+- 新增独立 Rust 评价包、[六份原生场的校准报告](reports/EVALUATION_CALIBRATION.md)、[逐场指标](research/manifests/EVALUATION_CALIBRATION.csv)和[不确定度分项](research/manifests/EVALUATION_UNCERTAINTY.csv)。冻结输入与协议保持原样。
+- 13 项检查含本地实场故障测试通过，严格 Clippy 与格式检查通过。P3-SIM-001 和 002 的完整输出相同。首次错序样本未注入，已修正并复验。
+- 两组驱动的 4³ 离散动量残差很小，连续场误差均超过 23%。16³ 仍未达 1%。结果限开发校准，尚缺对照计量、跨几何验证与独立裁判结果。
+
+
 ## 0.0.82 — 2027-01-02
 
 ### P3 评价协议与数学条件冻结

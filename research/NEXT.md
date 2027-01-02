@@ -1,8 +1,10 @@
 # 下一步与恢复入口
 
-## 仅仿真任务 · 0.0.82
+## 仅仿真任务 · 0.0.83
 
-P3 先以独立 Rust 包实现[冻结协议](../benchmarks/PROTOCOL.md)的误差、物理量和故障核验，再按同一边界计量基线。
+P3 按[冻结协议第 5 节](../benchmarks/PROTOCOL.md)在开发区完成 B1、B2、B3 的场输出、失败和计量记录。先验证物理输入隔离、稳态凭据与[评价接口](../reports/EVALUATION_CALIBRATION.md)，再作同等质量下的计时比较。候选筛选和正式测试仍未开始。
+
+[P3 评价校准](../reports/EVALUATION_CALIBRATION.md)已通过同机复核。两次复跑没有增加物理工况数。
 
 已按[首题与输入边界](../reports/P2_SIMULATION_REVIEW.md)冻结评价协议。不开展候选筛选或正式测试。
 
