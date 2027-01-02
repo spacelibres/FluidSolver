@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.87 — 2027-01-02
+
+### P3 开发阶段复核和定标误差推导
+
+- 完成[同一几何族的 P3 复核](reports/P3_SIMULATION_REVIEW.md)，登记 P3.1、P3.2 的证据与限制，进入 P4 假设登记。
+- 新增[非均匀网格积分与浮点反例](crates/fluid-evaluation/tests/weighted_grid.rs)，复用加权和命题证明[定标后残余偏置的平方代价](proofs/FluidMath/GaugePenalty.lean)。两包 28 项测试、严格 Clippy、格式、七项 Lean 命题与公理检查通过。66 份运行回执和本地输出已复核。
+- 常量平移可能在 f64 定标之前丢失信息。非均匀网格验证限于积分指标。未获跨几何、候选性能或独立裁判结论。
+
+
 ## 0.0.86 — 2027-01-02
 
 ### P3 固定步长同预算诊断

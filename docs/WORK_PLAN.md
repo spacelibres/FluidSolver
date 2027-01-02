@@ -2,8 +2,8 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.86` |
-| 当前阶段 | P3，仅仿真。已完成 [P2 输入与阶段复核](../reports/P2_SIMULATION_REVIEW.md)。[P3 评价协议](../benchmarks/PROTOCOL.md)已冻结，已完成[开发评价校准](../reports/EVALUATION_CALIBRATION.md)。[对照场与窗口采集](../reports/BASELINE_FIELDS.md)和[开发对照计时](../reports/BASELINE_TIMING.md)已完成。[B2 同预算核查](../reports/EQUAL_BUDGET.md)已完成，待 P3 逐项复核。尚未开始候选筛选或正式测试。 |
+| 项目版本 | `0.0.87` |
+| 当前阶段 | P4 假设登记，仅仿真。已完成 [P2 输入与阶段复核](../reports/P2_SIMULATION_REVIEW.md)。[P3 评价协议](../benchmarks/PROTOCOL.md)已冻结，已完成[开发评价校准](../reports/EVALUATION_CALIBRATION.md)。[对照场与窗口采集](../reports/BASELINE_FIELDS.md)和[开发对照计时](../reports/BASELINE_TIMING.md)已完成。[B2 同预算核查](../reports/EQUAL_BUDGET.md)已完成，[P3 逐项复核](../reports/P3_SIMULATION_REVIEW.md)通过当前开发范围。尚未开始候选筛选或正式测试。 |
 | 执行入口 | [开发输入](../research/manifests/STEADY_INPUTS.csv) · [长期参考](../reports/SHARED_FLUX.md) · [下一步](../research/NEXT.md) |
 
 ## 当前执行范围
@@ -165,8 +165,8 @@ Rust 采用 Cargo 工作区，Lean 采用 Lake 项目。分别锁定编译器、
 - [x] P2.2b-2g [同一受理点跨工作目录排他](../research/SCORE_SITE.md)。已见校准任务的登记及占用各限一次，中心收据与离线副本一致。
 - [ ] P2.2b-2 对实际候选生成和独立评分建立进程权限、标签保管及资源隔离。核查几何族重合与参考资格，封存盲测。
 - [x] P2.2c 只在 [D16 发现集](../research/CAVITY_SPAN.md)上分析无量纲场、局部差商和低维性。两种量均未通过此次二维仿射表示筛查。完整工况移除仍为发现性诊断。
-- [ ] P3.1 先写明指标、容差、基线选择和拒绝条件，再检验评价程序。用手算小样本、解析解、非均匀网格及故意破坏的样本分别检查。
-- [ ] P3.2 在 Lean 中证明首个可复用命题，Rust 独立核对其适用前提和有限精度偏差。评价与证明记录齐全后才进入候选搜索。
+- [x] P3.1 先写明指标、容差、基线选择和拒绝条件，再检验评价程序。用手算小样本、解析解、非均匀网格及故意破坏的样本分别检查。
+- [x] P3.2 在 Lean 中证明首个可复用命题，Rust 独立核对其适用前提和有限精度偏差。评价与证明记录齐全后才进入候选搜索。
 
 ### 3.2 首轮完整研究的最低工作量
 

@@ -360,3 +360,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P3-P01 · 独立压力定标与权重
 
 [Lean 证明](../proofs/FluidMath/Evaluation.lean)与[公理检查](../proofs/FluidMath/EvaluationChecks.lean)支撑 [P3-SIM-01](../benchmarks/PROTOCOL.md)。在有限索引集且权重和非零时，mean_shift 说明常量平移移动自身均值，center_shift 复用它证明定标值不变，independent_gauges 再证明预测与参考分别加任意常数不改变定标后的均方误差。zero_sum 核对加权和归零。two_weights 给出两个误差和权重错配导致的平方误差变化。五项至多依赖 propext、Classical.choice、Quot.sound。实际评价仍须确保正权、有效坐标、浮点精度和数据权限。
+
+## P3-P02 · 定标后残差的常量偏置
+
+[GaugePenalty](../proofs/FluidMath/GaugePenalty.lean)复用 P3-P01 的 zero_sum，先得 error_zero，再以消去交叉项证明 gauge_penalty。权重和须非零。工程上另要求每个积分权有限且严格为正。[公理检查](../proofs/FluidMath/GaugePenaltyChecks.lean)只见 propext、Classical.choice、Quot.sound。[非均匀积分测试](../crates/fluid-evaluation/tests/weighted_grid.rs)在两种剖分验证平方偏置，并给出 f64 输入信息丢失的反例。适用界限与复现见[阶段复核](../reports/P3_SIMULATION_REVIEW.md)。
