@@ -396,3 +396,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P03 · 候选分歧与计数前提
 
 [Consensus](../proofs/FluidMath/Consensus.lean)中 extra 与 equal_size_ambiguous 记录额外计数与总数对调恒等式，same_query、prediction_gap、cancellation 表明同一输入下候选差如何进入压力比较。winding_still_required 继承 Increment.obstruction。[依赖检查](../proofs/FluidMath/ConsensusChecks.lean)前两项不依赖公理，其余只见 propext、Classical.choice、Quot.sound。未证明计数最少最优或候选一致可保证真实精度。见[分歧报告](../reports/CONSENSUS.md)。
+
+## P5-P04 · 周期平移极差与残差界
+
+[Resolution](../proofs/FluidMath/Resolution.lean)中 retain 复用 Consensus.same_query，span 给出同区间两读数差界，translated 将两者合并。separated 用 Consensus.prediction_gap 推出超过两倍标量容差的互斥条件。[依赖检查](../proofs/FluidMath/ResolutionChecks.lean)只见 propext、Classical.choice、Quot.sound。未证明浮点实现或分歧门槛可靠，见[实验反例](../reports/RESOLUTION.md)。

@@ -61,8 +61,31 @@ struct Images {
     peak: f64,
     best: f64,
     tied: Vec<usize>,
+    band: Vec<usize>,
 }
-fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]]) -> Images {
+// Independently compare all cyclic translations of the paired control.
+fn measured_width(n: usize, p: &[[f64; 3]]) -> f64 {
+    let cap = 8. * f64::EPSILON * p.iter().flatten().copied().map(f64::abs).fold(0., f64::max);
+    let mut width = 0_f64;
+    for stride in [1, n, n * n] {
+        let mut gap = 0_f64;
+        for k in 1..n {
+            for (i, row) in p.iter().enumerate() {
+                let a = i / stride % n;
+                let j = i - a * stride + ((a + k) % n) * stride;
+                for (&x, &y) in row.iter().zip(&p[j]) {
+                    gap = gap.max((x - y).abs());
+                }
+            }
+        }
+        if gap <= cap {
+            width = width.max(gap);
+        }
+    }
+    width
+}
+
+fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]], width: f64) -> Images {
     let peak = p
         .iter()
         .flatten()
@@ -76,6 +99,7 @@ fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]]) -> Images {
     let mut high = 0;
     let mut tied = Vec::new();
     let mut best = peak;
+    let mut scores = Vec::new();
     for r in 0..3 {
         'other: for offset in 0..p.len() {
             let shift = [offset % n, offset / n % n, offset / n / n];
@@ -89,12 +113,16 @@ fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]]) -> Images {
                 for (axis, value) in source.into_iter().enumerate() {
                     let j = (axis + r) % 3;
                     score = score.max((value - entry[j]).abs());
-                    if score > peak {
+                    if score - peak > width {
                         continue 'other;
                     }
                     changed += usize::from(value != entry[j]);
                     gap = gap.max((value - p[i][j]).abs());
                 }
+            }
+            scores.push((score, changed));
+            if score > peak {
+                continue;
             }
             if score < best {
                 tied.clear();
@@ -120,16 +148,29 @@ fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]]) -> Images {
         peak,
         best,
         tied,
+        band: scores
+            .into_iter()
+            .filter_map(|(v, c)| (v - best <= width).then_some(c))
+            .collect(),
     }
 }
 
 fn main() {
-    let later = match std::env::args().nth(1).as_deref() {
-        None => false,
-        Some("consensus") => true,
+    let stage = match std::env::args().nth(1).as_deref() {
+        None => 2,
+        Some("consensus") => 3,
+        Some("resolution") => 4,
         _ => panic!("audit"),
     };
-    let path = if later { "CONSENSUS" } else { "INCREMENT" };
+    let later = stage >= 3;
+    let expanded = stage == 4;
+    let path = if expanded {
+        "RESOLUTION"
+    } else if later {
+        "CONSENSUS"
+    } else {
+        "INCREMENT"
+    };
     let csv = fs::read_to_string(format!("research/manifests/{path}.csv")).unwrap();
     let mut table = BTreeMap::new();
     for line in csv.lines().skip(1) {
@@ -141,10 +182,21 @@ fn main() {
                 .is_none()
         );
     }
-    assert_eq!(table.len(), if later { 684 } else { 420 });
+    assert_eq!(
+        table.len(),
+        if expanded {
+            616
+        } else if later {
+            684
+        } else {
+            420
+        }
+    );
     println!(
         "case,n,method,status,control,compatible_images,changed_images,max_parent_gap,min_changes,max_changes,mode,quiet,pass_1,delta_relative,delta_peak,delta_pass{}",
-        if later {
+        if expanded {
+            ",parent_peak,best_peak,ulp_gap,best_count,kept,attempted,width,in_band,parent_attempted,max_relative_gap"
+        } else if later {
             ",parent_peak,best_peak,ulp_gap,best_count,kept,attempted"
         } else {
             ""
@@ -164,15 +216,27 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/RESOLUTION_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
     {
         let d = line.split(',').collect::<Vec<_>>();
         let case = d[0];
+        if (expanded && !case.starts_with('J') && !matches!(case, "I0" | "I1" | "I4" | "I7"))
+            || (!expanded && case.starts_with('J'))
+        {
+            continue;
+        }
         if (!later && case.starts_with('I'))
             || (later && case.starts_with('H') && !matches!(case, "H0" | "H3" | "H5" | "H6"))
         {
             continue;
         }
-        let control = if case.starts_with('G') {
+        let control = if case.starts_with('J') {
+            "J0"
+        } else if case.starts_with('G') {
             "G4"
         } else if case.starts_with('I') {
             if d[1] == "F6" { "I0" } else { "I8" }
@@ -189,6 +253,12 @@ fn main() {
                 let row = &table[&(key, n, "select")];
                 force(&file(&format!("results/{}/{n}/force.csv", row[0]), row[4]))
             };
+            let parent = drive(control);
+            let width = if expanded {
+                measured_width(n, &parent)
+            } else {
+                0.
+            };
             let Images {
                 count,
                 distinct: different,
@@ -198,7 +268,8 @@ fn main() {
                 peak,
                 best,
                 tied,
-            } = alternatives(n, &drive(control), &drive(case));
+                band,
+            } = alternatives(n, &parent, &drive(case), width);
             for name in [
                 "increment",
                 "ignore",
@@ -215,14 +286,32 @@ fn main() {
                 ["first", "support", "unanimous", "consensus"]
                     .into_iter()
                     .filter(|_| later),
+            )
+            .chain(
+                ["resolution", "wide", "single"]
+                    .into_iter()
+                    .filter(|_| expanded),
             ) {
                 let row = &table[&(case, n, name)];
                 let base = &table[&(control, n, name)];
                 let log = file(&format!("results/{}/{n}/{name}.log", row[0]), row[6]);
-                let suffix = if later {
+                let mut suffix = if later {
                     let steps = peak.to_bits() - best.to_bits();
                     let mut extra = String::from(",");
-                    if matches!(name, "first" | "support" | "unanimous" | "consensus") {
+                    let use_band = matches!(name, "resolution" | "wide" | "single");
+                    if use_band || matches!(name, "first" | "support" | "unanimous" | "consensus") {
+                        let tied = if use_band {
+                            let reported = log
+                                .lines()
+                                .find_map(|s| s.strip_prefix("width,"))
+                                .unwrap()
+                                .parse::<f64>()
+                                .unwrap();
+                            assert_eq!(reported, width);
+                            &band
+                        } else {
+                            &tied
+                        };
                         let summary = log
                             .lines()
                             .find_map(|l| l.strip_prefix("choices,"))
@@ -232,8 +321,8 @@ fn main() {
                             .collect::<Vec<_>>();
                         let least = *tied.iter().min().unwrap();
                         let keep = match name {
-                            "first" => 1,
-                            "unanimous" => tied.len(),
+                            "first" | "single" => 1,
+                            "unanimous" | "wide" => tied.len(),
                             _ => tied.iter().filter(|&&v| v == least).count(),
                         };
                         assert_eq!(
@@ -252,6 +341,37 @@ fn main() {
                 } else {
                     String::new()
                 };
+                if expanded {
+                    assert_eq!(d[1], "F6");
+                    let offset = [3, 4, 5].map(|i| d[i].parse::<usize>().unwrap());
+                    let index = offset[0] + n * (offset[1] + n * offset[2]);
+                    let prefix = format!("candidate,1,{},{index},", d[2]);
+                    let found = if log.lines().any(|s| s.starts_with("candidate,")) {
+                        log.lines().any(|s| s.starts_with(&prefix)).to_string()
+                    } else {
+                        String::new()
+                    };
+                    let mut worst = None;
+                    for (a, b) in log
+                        .lines()
+                        .filter_map(|s| s.strip_prefix("distance,"))
+                        .map(|s| s.split_once(',').unwrap())
+                    {
+                        let scale = b.parse::<f64>().unwrap();
+                        if scale > 0. {
+                            let v = a.parse::<f64>().unwrap() / scale;
+                            worst = Some(v.max(worst.unwrap_or(0.)));
+                        }
+                    }
+                    if row[10] == "refused-disagreement" {
+                        assert!(worst.is_some_and(|v| v > 0.005));
+                    }
+                    if row[10] == "predicted" {
+                        assert!(worst.is_none_or(|v| v <= 0.005));
+                    }
+                    let ratio = worst.map(|v| format!("{v:e}")).unwrap_or_default();
+                    suffix.push_str(&format!(",{width:e},{},{found},{ratio}", band.len()));
+                }
                 let frequency = log
                     .lines()
                     .find_map(|l| l.strip_prefix("integration,"))

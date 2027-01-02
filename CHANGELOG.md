@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.99 — 2027-01-02
+
+### P5 配对分辨率与极弱信号
+
+- 新增[第九轮协议](benchmarks/RESOLUTION.md)、[四项有序域命题](proofs/FluidMath/Resolution.lean)、[核查报告](reports/RESOLUTION.md)和[配对明细](research/manifests/RESOLUTION_AUDIT.csv)。
+- 两包 50 项 Rust 测试、严格 Clippy、Lean 依赖、152 个旧位置回归、本批 616 条评价和 448 条增量记录复核通过。
+- 放宽范围修复两个剪切配对，单尺度双通过却由 12/12 降至 6/12。保留原规则，未解决带外遗漏。仍属同环境开发筛查。
+
+
 ## 0.0.98 — 2027-01-02
 
 ### P5 并列匹配与预测分歧
