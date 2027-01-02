@@ -96,3 +96,13 @@ fn d02_retains_momentum_counterexample_and_revises_axis_rule() {
     assert!(text.contains("P2-D02-035") && text.contains("24416"));
     assert!(!text.contains("HL-012") && !text.contains("HL-007"));
 }
+
+#[test]
+fn d16_native_recalculation_does_not_certify_upstream_convergence() {
+    let out = invoke(&["D16"]);
+    assert!(out.status.success());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("HL-039") && !text.contains("HL-009"));
+    assert!(text.contains("P2-D16-020") && text.contains("1.835e-6"));
+    assert!(text.contains("待查"));
+}

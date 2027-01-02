@@ -2,6 +2,8 @@ module
 
 public import FluidMath.Pressure
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 @[expose] public section
 
@@ -36,5 +38,23 @@ theorem corrected_gradient (p q mean a b : α) (h : a = b) :
     pressureDifference (p - mean - a) (q - mean - b) = pressureDifference p q := by
   rw [h, sub_eq_add_neg, sub_eq_add_neg (q - mean), pressureDifference_add_right,
     sub_eq_add_neg, sub_eq_add_neg q, pressureDifference_add_right]
+
+/-- 每个有向面在 owner 处计入，在内部 neighbour 处扣除。
+    交换有限求和次序后，只剩没有邻居的面。无需笛卡尔编号或逐线排序。 -/
+theorem owner_neighbour_flux {C F : Type*} [DecidableEq C] (cells : Finset C)
+    (faces : Finset F) (owner : F → C) (neighbour : F → Option C) (q : F → α)
+    (ho : ∀ f ∈ faces, owner f ∈ cells)
+    (hn : ∀ f ∈ faces, ∀ c, neighbour f = some c → c ∈ cells) :
+    (∑ c ∈ cells, ∑ f ∈ faces,
+      ((if c = owner f then q f else 0) -
+        (if neighbour f = some c then q f else 0))) =
+    ∑ f ∈ faces, (if neighbour f = none then q f else 0) := by
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro f hf
+  rw [Finset.sum_sub_distrib]
+  cases h : neighbour f with
+  | none => simp [Finset.sum_ite_eq', ho f hf]
+  | some c => simp [Finset.sum_ite_eq', Finset.sum_ite_eq, ho f hf, hn f hf c h]
 
 end FluidMath

@@ -87,3 +87,7 @@ example : FluidMath.pressureDifference ((3 : ℤ) + 7) (1 + 7) = 2 := by rfl
 ### P2 数据工具
 
 0.0.6 的 [fluid-data](../crates/fluid-data/Cargo.toml) 使用 hdf5-reader 0.13.1（关闭默认特性）和 sha2，具体修订与校验值见 [Cargo.lock](../Cargo.lock)。从空依赖缓存复建时先运行 `cargo fetch --locked`。读取无需本机 HDF5 动态库。HDF5 官方工具仅用于独立导出对照。常规测试默认跳过真实文件，完整命令见 [D16 核验](D16_AUDIT.md)。已有压差定理的构建和假设不变。
+
+### 0.0.53 本机串行 OpenFOAM
+
+2027-01-02 未连接到 Docker Desktop Linux Engine。在工作卷的 `tmp/p2/native/` 使用 [OpenCFD Windows v2412](CAVITY_NATIVE.md) 解包目录。未运行安装程序，没有系统环境变更。使用已有 Docker 配套 7zr 26.02 提取 [7-Zip 26.07 x64](https://github.com/ip7z/7zip/releases/tag/26.07) 中的 7z.exe 及 DLL，安装包 SHA-256 `8e060d5a418d7f546bfe731676c8eccf7955f529f17b15a33bf4059200c37e49` 与发布记录一致。OpenFOAM 的 NSIS 外包内含 msys64.7z。保留 etc、COPYING、win64MingwDPInt32Opt/bin 的 DLL、串行 Pstream 和三项命令。程序输出只留在实验目录。首次默认库启动缺少运行依赖，改用包内串行库。本机未验证多进程。

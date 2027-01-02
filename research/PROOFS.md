@@ -220,3 +220,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `mask_interval_iff` 对任意线序及向下封闭的判别条件，证明给定两类各自可达的上、下极值后，全体分类正确等价于接受前者并拒绝后者。取阈值 ≤ d 或 < d 即得两种边界规则。该证明不负责证明几何模型、极值见证或 Rust 扫描无误，见[逐例核查](FLOWBENCH_MASK.md)。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 0.0.53 · 内部面的关联与相消
+
+[FaceFlux](../proofs/FluidMath/FaceFlux.lean) 的 `owner_neighbour_flux` 将逐线求和推广到任意有限单元集合与面集合。每面有一个集合内的 owner，内部面另有集合内的 neighbour。每面按同一个量分别加、减，交换求和后仅保留无邻居面。等式在加法交换群成立，不推断逐点守恒、网格正确、物理闭合或浮点精确抵消。[Rust](CAVITY_NATIVE.md)另核邻接、顶点绕序和局部量，并以边界相消而面值非零的样本检验。
+
+2027-01-02 初次构建缺少交换求和及条件求和的 Mathlib 导入，补充 Sigma 与 Piecewise 并指明化简引理后，`lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean` 通过。[公理检查](../proofs/FluidMath/FaceFluxChecks.lean)只列 propext、Classical.choice、Quot.sound。等级 M2。

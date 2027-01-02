@@ -10,3 +10,4 @@ import FluidMath
 #print axioms FluidMath.profile_rotate
 #print axioms FluidMath.score_reference_shift
 #print axioms FluidMath.weight_gap_centered
+#print axioms FluidMath.owner_neighbour_flux

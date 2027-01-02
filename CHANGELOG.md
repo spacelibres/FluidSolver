@@ -2,6 +2,13 @@
 
 按版本从新到旧记录已验收成果。以 `0.0.0` 为初始基线，此后每个通过验证的小成果将最小版本号加 1。条目与成果同步提交，详见[工作计划第 9 节](docs/WORK_PLAN.md#9-版本变更与科研记录)。
 
+## 0.0.53 — 2027-01-02
+
+### P2.1c-2c-4ae 六档 Re=100 原生面通量与速度漂移
+
+- 新增 [OpenFOAM 串行校准输入](benchmarks/cavity/system/blockMeshDict)与 [Rust 逐面核验](crates/fluid-data/examples/native_cavity.rs)。[六档结果](research/CAVITY_NATIVE.md)中，8³、16³、32³ 通过，12³、24³、48³ 出现极小非零壁面量。48³ 归一残差达标但速度漂移超限。两次 12³ 的六份场文件相同，两次 D16 场差表相同。不能据此认定原发布场已收敛。
+- [HL-039](research/EVOLUTION.md)接续 HL-009，保留待查。[Lean](research/PROOFS.md)证明有向内部面相消。171 项工作区回归及 4 项示例测试、格式、Clippy、Lean 构建和公理查询通过。
+
 ## 0.0.52 — 2027-01-02
 
 ### P2.1c-2c-4ad 方腔发布源核验与补采
