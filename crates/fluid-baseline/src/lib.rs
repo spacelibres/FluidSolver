@@ -103,6 +103,19 @@ impl BoxGrid {
         }
         Ok(Self { n, plus, minus })
     }
+    /// Diagnostic fixed-work prefix only. It is too short to establish a steady state.
+    pub fn prefix(&self, force: &[Vector], steps: usize) -> Result<Vec<State>, Error> {
+        if steps > 128 {
+            return Err(Error::Config);
+        }
+        if force.len() != self.plus.len() {
+            return Err(Error::Shape);
+        }
+        if !force.iter().flatten().all(|x| x.is_finite()) {
+            return Err(Error::NonFinite);
+        }
+        Ok(advance::solve(self, force, Config::Fixed128, Some(steps))?.field)
+    }
     pub fn solve(&self, f: &[Vector], config: Config) -> Result<Output, Error> {
         if f.len() != self.plus.len() {
             return Err(Error::Shape);
@@ -112,7 +125,7 @@ impl BoxGrid {
         }
         match config {
             Config::Single => self.single(f),
-            _ => advance::solve(self, f, config),
+            _ => advance::solve(self, f, config, None),
         }
     }
     // A single transverse harmonic with matching handedness has curl 2π times itself.

@@ -86,7 +86,18 @@ fn run(stamp: u128) -> Result<(), Error> {
     let [cfg, mode] = args.as_slice() else {
         return Err(Error::Config);
     };
-    let cfg = Config::parse(cfg)?;
+    let prefix = cfg
+        .strip_prefix("prefix-")
+        .map(|x| x.parse::<usize>().map_err(|_| Error::Config))
+        .transpose()?;
+    let cfg = if prefix.is_some() {
+        if mode != "full" {
+            return Err(Error::Config);
+        }
+        Config::Fixed128
+    } else {
+        Config::parse(cfg)?
+    };
     let pair = matches!(mode.as_str(), "switch" | "resize");
     if !pair && !matches!(mode.as_str(), "one" | "full" | "ready") {
         return Err(Error::Config);
@@ -124,14 +135,26 @@ fn run(stamp: u128) -> Result<(), Error> {
             grid = Some(BoxGrid::new(n)?);
         }
         let built = Instant::now();
-        let out = grid.as_ref().ok_or(Error::Shape)?.solve(f, cfg)?;
+        let active = grid.as_ref().ok_or(Error::Shape)?;
+        let out = if let Some(steps) = prefix {
+            Output {
+                field: active.prefix(f, steps)?,
+                windows: vec![],
+            }
+        } else {
+            active.solve(f, cfg)?
+        };
         let prepared = Instant::now();
         if mode == "ready" {
             let one = hot(&out, n, 1)?;
             let batch = hot(&out, n, BATCH)?;
             output.push(Reading {
                 kind: "prepare",
-                status: out.status(),
+                status: if prefix.is_some() {
+                    "unconverged"
+                } else {
+                    out.status()
+                },
                 geometry: (built - t).as_nanos(),
                 solve: (prepared - built).as_nanos(),
                 query: 0,
@@ -158,7 +181,11 @@ fn run(stamp: u128) -> Result<(), Error> {
         };
         output.push(Reading {
             kind,
-            status: out.status(),
+            status: if prefix.is_some() {
+                "unconverged"
+            } else {
+                out.status()
+            },
             geometry: (built - t).as_nanos(),
             solve: (prepared - built).as_nanos(),
             query: (done - prepared).as_nanos(),

@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.86 — 2027-01-02
+
+### P3 固定步长同预算诊断
+
+- [冻结同预算核查](benchmarks/EQUAL_BUDGET.md)，新增 B2 前缀诊断与[交付报告](reports/EQUAL_BUDGET.md)。归档[12 份预检](research/manifests/EQUAL_BUDGET_PREFLIGHT.csv)、[90 次测量](research/manifests/EQUAL_BUDGET_RUNS.csv)与[按工况汇总](research/manifests/EQUAL_BUDGET.csv)。
+- 24 项测试、严格 Clippy、格式、场值摘要和分项耗时复核通过。128 步和 B3 全场与原值逐位一致。主协议与资格未变。
+- 60 次 B2 前缀均超时，连零步场也未按时交付。B3 重测 22/30 次按时。只报告本次有限观测，未推断未测步数或正式性能。
+
+
 ## 0.0.85 — 2027-01-02
 
 ### P3 开发对照计时

@@ -39,13 +39,18 @@ fn acceleration(
     Ok(peak)
 }
 
-pub fn solve(g: &BoxGrid, force: &[Vector], cfg: Config) -> Result<Output, Error> {
+pub fn solve(
+    g: &BoxGrid,
+    force: &[Vector],
+    cfg: Config,
+    prefix: Option<usize>,
+) -> Result<Output, Error> {
     let (rate, total, early) = match cfg {
         Config::Early128 => (128, 12 * 128, true),
         Config::Early256 => (256, 12 * 256, true),
         Config::Audit128 => (128, 12 * 128, false),
         Config::Audit256 => (256, 12 * 256, false),
-        Config::Fixed128 => (128, 128, false),
+        Config::Fixed128 => (128, prefix.unwrap_or(128), false),
         Config::Fixed256 => (128, 256, false),
         Config::Fixed512 => (128, 512, false),
         Config::Single => return Err(Error::Config),
