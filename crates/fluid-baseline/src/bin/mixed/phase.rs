@@ -34,7 +34,8 @@ fn weak(m: &str) -> bool {
     longitudinal(m) || matches!(m, "old-cut" | "loose-cut" | "free-cut" | "faint")
 }
 pub(super) fn accepts(m: &str) -> bool {
-    identify::accepts(m)
+    m == "joined"
+        || identify::accepts(m)
         || weak(m)
         || repair::accepts(m)
         || matches!(m, "parts" | "phase" | "no-offset" | "no-even" | "no-guard")
@@ -170,8 +171,9 @@ fn convection(frame: &Frame, active: &[(Key, Triple)]) -> BTreeMap<Key, Triple> 
 }
 
 pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
-    let trial = mode;
-    let mode = if identify::accepts(mode) {
+    let joined = mode == "joined";
+    let trial = if joined { "isolate" } else { mode };
+    let mode = if identify::accepts(trial) {
         "project"
     } else {
         mode
@@ -256,9 +258,12 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
             removed = removed.max(peak(drive));
         }
     }
+    let strong_count = velocity.len();
     if identify::accepts(trial) {
         identify::select(&frame, f, trial, scale, &mut velocity, &mut p)?;
     }
+    // Only group the newly selected signed pair. Later iterations may remove it.
+    let selected = (joined && velocity.len() == strong_count + 2).then(|| velocity[strong_count].0);
     if velocity.len() > 96 {
         return Err("rank");
     }
@@ -307,14 +312,37 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
             eprintln!("part,{x},{y},{z},{u:e},{v:e},{w:e},{a:e},{b:e}");
         }
     }
+    let is_selected = |key: Key| selected.is_some_and(|a| key == a || key == a.map(|v| -v));
+    if joined {
+        for &(key, u) in &velocity {
+            if is_selected(key) {
+                let [x, y, z] = frame.wave(key);
+                eprintln!(
+                    "join,{x:e},{y:e},{z:e},{:e},{:e},{:e},{:e},{:e},{:e}",
+                    u[0].0, u[0].1, u[1].0, u[1].1, u[2].0, u[2].1
+                );
+            }
+        }
+    }
     let mut out = vec![[0.; 4]; f.len()];
     for (i, r) in out.iter_mut().enumerate() {
         let x = [i % n, i / n % n, i / n / n].map(|j| (j as f64 + 0.5) / n as f64);
         let phase = |k: Vector| k[0] * x[0] + k[1] * x[1] + k[2] * x[2];
+        let mut tail = [0.; 3];
         for &(key, u) in &velocity {
             let k = frame.wave(key);
+            let target = if is_selected(key) {
+                &mut tail[..]
+            } else {
+                &mut r[..3]
+            };
             for j in 0..3 {
-                r[j] += (u[j] * Pair::rot(phase(k) + 0.5 * k[j] / n as f64)).0;
+                target[j] += (u[j] * Pair::rot(phase(k) + 0.5 * k[j] / n as f64)).0;
+            }
+        }
+        if selected.is_some() {
+            for j in 0..3 {
+                r[j] += tail[j];
             }
         }
         for (&key, &value) in &p {
@@ -390,6 +418,34 @@ mod tests {
             assert!(row[..3].iter().all(|x| x.abs() < 1e-12));
             assert!((row[3] - p).abs() < 1e-12);
         }
+    }
+    #[test]
+    fn joined_preserves_pressure_and_recombines_small_tail() {
+        let n = 8;
+        let tau = std::f64::consts::TAU;
+        let mut f = vec![];
+        for i in 0..n * n * n {
+            let x = tau * ((i % n) as f64 + 0.5) / n as f64;
+            let y = tau * ((i / n % n) as f64 + 0.5) / n as f64;
+            // Only the z velocity varies and its convective derivative is zero.
+            f.push([
+                0.,
+                0.,
+                0.15 * x.sin() * y.sin() + 2e-15 * (2. * x - y).cos(),
+            ]);
+        }
+        let first = solve(n, &f, "isolate").unwrap();
+        let next = solve(n, &f, "joined").unwrap();
+        let quiet = solve(n, &f, "no-side").unwrap();
+        assert_ne!(first, next);
+        for ((a, b), c) in first.iter().zip(&next).zip(&quiet) {
+            assert_eq!(a[3], b[3]);
+            let delta = a[2] - c[2];
+            assert!((b[2] - c[2] - delta).abs() < 1e-16);
+        }
+        let h = f64::EPSILON * 0.5;
+        assert_eq!((1. + h) + h, 1.);
+        assert!(1. + (h + h) > 1.);
     }
     #[test]
     fn refuses_mean_and_alternating_modes() {

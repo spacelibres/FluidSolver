@@ -440,3 +440,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P12 · 单项识别和背景分箱
 
 [Identification](../proofs/FluidMath/Identification.lean)以 EvenChannel.gap 及 Attribution.floor 推出 select、separated，给出受扰测量与竞争峰值间的条件。inside、hidden 分别说明留在同一分箱的条件和真实变化消失的风险。recover 由半周期相消还原速度项。[公理核查](../proofs/FluidMath/IdentificationChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明实际输入满足间隔，见[实验](../reports/IDENTIFICATION.md)。
+
+## P5-P12 补充 · 共轭与累加
+
+[Assembly](../proofs/FluidMath/Assembly.lean)的 conjugate 给出共轭乘积实部关系，vanish、visible 推导单项被吞和合并后非零的充分条件，error 将估计误差和抽象舍入界联系起来。[公理核查](../proofs/FluidMath/AssemblyChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明所有 f64 输入合并后精度必升，见[反例](../reports/ASSEMBLY.md)。
