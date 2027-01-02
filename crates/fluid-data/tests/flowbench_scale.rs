@@ -412,3 +412,34 @@ fn a_shared_section_does_not_establish_a_circular_cylinder() {
         }
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首份 X 前缀"]
+fn matching_masks_do_not_certify_exact_polygons() {
+    let rows = fluid_data::flowbench::columns::polygon::audit_at(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../.."
+    )))
+    .unwrap();
+    assert_eq!(rows.len(), 6);
+    for (i, r) in rows.iter().enumerate() {
+        assert_eq!((r.n, r.vertex), (32 << (i / 2), i % 2 == 0));
+        assert_eq!(r.signs, [1024, 512, 0, 0, 0, 0][i]);
+        assert_eq!(
+            r.outside,
+            [1493576, 1497184, 144080, 1826536, 1488592, 1826088][i]
+        );
+        assert_eq!(
+            r.midpoint,
+            [1560816, 1579328, 498656, 1826536, 1564008, 1826264][i]
+        );
+        assert_eq!(r.midpoint + r.contained, 128usize.pow(3));
+        assert_eq!(
+            r.relaxed,
+            [1481264, 1489136, 0, 1826536, 1477016, 1825032][i]
+        );
+        if i == 2 {
+            assert_eq!(r.first, Some(285471));
+        }
+    }
+}

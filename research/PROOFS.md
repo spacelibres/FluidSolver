@@ -202,3 +202,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `prism_inner_interval` 复用 `prismDistance_from_slice`。在非正侧距分支、c≤0 且 c≤b 时，代换所得距离落在 [l,u]，当且仅当 b≤u、s≤u 且 b<l 时 s≥l。只对该分支给出闭区间判据，不涉及外部平方分支、浮点表示或实际几何。[整列复核](FLOWBENCH_COLUMNS.md)另在 Rust 检查交集与回代。
 
 2027-01-02 通过 `lake --wfail build` 及 `lake env lean FluidMath/FieldScaleChecks.lean`，[公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext。等级 M2。
+
+## 点到直线的投影坐标
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `segment_projection_sq` 以 u²+v²=1 为前提，在交换环中证明将点投影到 (u,v) 与 (−v,u) 后，两坐标相对 (a,b) 的平方差之和与原坐标下的平方距离相同。该命题不含投影参数截断、最近边选择、方向余弦近似或实际数据。[正棱柱检验](FLOWBENCH_POLYGON.md)另用有限线段及区间。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`，[公理检查](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。

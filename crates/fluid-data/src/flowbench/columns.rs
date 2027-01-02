@@ -5,6 +5,8 @@ use std::{
     path::Path,
 };
 
+pub mod polygon;
+
 pub const Q: i128 = 1 << 47;
 #[derive(Clone, Copy, Debug, Default)]
 struct Band(i128, i128);
@@ -188,7 +190,7 @@ fn audit(values: &[f32], d: i128) -> io::Result<[Report; 2]> {
     Ok(rows)
 }
 
-pub fn audit_at(root: &Path) -> io::Result<Vec<Report>> {
+fn read(root: &Path) -> io::Result<Vec<f32>> {
     let mut stream = Prefixes::input(&root.join(ROOT), Coverage::Original)?;
     let mut bytes = vec![0; 4 * N.pow(3)];
     stream.read_exact(&mut bytes)?;
@@ -205,6 +207,11 @@ pub fn audit_at(root: &Path) -> io::Result<Vec<Report>> {
             return Err(invalid("首例镜像不符"));
         }
     }
+    Ok(values)
+}
+
+pub fn audit_at(root: &Path) -> io::Result<Vec<Report>> {
+    let values = read(root)?;
     let mut rows = Vec::from(audit(&values, 127)?);
     rows.extend(audit(&values, 128)?);
     Ok(rows)

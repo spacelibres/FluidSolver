@@ -17,3 +17,4 @@ import FluidMath
 #print axioms FluidMath.pressure_template_minor
 #print axioms FluidMath.prismDistance_from_slice
 #print axioms FluidMath.prism_inner_interval
+#print axioms FluidMath.segment_projection_sq

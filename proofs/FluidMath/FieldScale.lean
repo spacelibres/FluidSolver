@@ -276,4 +276,12 @@ theorem prism_inner_interval {α : Type*} [LinearOrder α] [Zero α]
   · rintro ⟨hbu, hsu, h⟩
     exact ⟨(lt_or_ge b l).imp h id, hsu, hbu⟩
 
+/-- 单位法向 (u,v) 和切向 (-v,u) 下，到直线上参数 (a,b) 的平方距离。
+    不包含最近端点选择或方向余弦近似。 -/
+theorem segment_projection_sq {α : Type*} [CommRing α] (x y u v a b : α)
+    (unit : u*u + v*v = 1) :
+    (x - (a*u - b*v))^2 + (y - (a*v + b*u))^2 =
+    (x*u + y*v - a)^2 + (y*u - x*v - b)^2 := by
+  grind
+
 end FluidMath

@@ -3,6 +3,7 @@ fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
         [flag] if flag == "--rays" || flag == "--overwrite" => return rays(flag == "--overwrite"),
+        [flag] if flag == "--polygon" => return polygon(),
         [flag] if flag == "--columns" => return columns(),
         [flag] if flag == "--layout" => return layout(),
         [flag] if flag == "--fill" => return fill(),
@@ -14,7 +15,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --rays、--overwrite、--support、--fill、--layout、--columns、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--overwrite、--support、--fill、--layout、--columns、--polygon、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -325,6 +326,27 @@ fn columns() -> std::io::Result<()> {
             r.hi_at,
             r.impossible_cap,
             2 * r.d * Q
+        );
+    }
+    Ok(())
+}
+
+fn polygon() -> std::io::Result<()> {
+    let rows = fluid_data::flowbench::columns::polygon::audit_at(std::path::Path::new("."))?;
+    println!("n,vertex,signs,outside,first,midpoint,contained,relaxed,max_error,max_at");
+    for r in rows {
+        let first = r.first.map_or(String::new(), |i| i.to_string());
+        println!(
+            "{},{},{},{},{first},{},{},{},{},{}",
+            r.n,
+            r.vertex,
+            r.signs,
+            r.outside,
+            r.midpoint,
+            r.contained,
+            r.relaxed,
+            r.max_error,
+            r.max_at
         );
     }
     Ok(())
