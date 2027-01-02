@@ -226,3 +226,9 @@
 [FaceFlux](../proofs/FluidMath/FaceFlux.lean) 的 `owner_neighbour_flux` 将逐线求和推广到任意有限单元集合与面集合。每面有一个集合内的 owner，内部面另有集合内的 neighbour。每面按同一个量分别加、减，交换求和后仅保留无邻居面。等式在加法交换群成立，不推断逐点守恒、网格正确、物理闭合或浮点精确抵消。[Rust](CAVITY_NATIVE.md)另核邻接、顶点绕序和局部量，并以边界相消而面值非零的样本检验。
 
 2027-01-02 初次构建缺少交换求和及条件求和的 Mathlib 导入，补充 Sigma 与 Piecewise 并指明化简引理后，`lake --wfail build` 与 `lake env lean FluidMath/FaceFluxChecks.lean` 通过。[公理检查](../proofs/FluidMath/FaceFluxChecks.lean)只列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 0.0.54 · 顶盖的投影面积
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `quad_area_x` 在交换环上证明，按边顺序的 yz 鞋带和等于两条对角线在该平面上的行列式。复用该式证明 `planar_lid_flux`，当四个 y 坐标相等，沿 x 的常速乘以两倍有向投影面积为零。实数中可除以二得到对应的零通量结论。不承诺外部求解器具体采用这一公式，不断言逆命题或浮点求值无误。见[顶盖点表配对](CAVITY_RESTART.md)。
+
+2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/FieldScaleChecks.lean`，[公理检查](../proofs/FluidMath/FieldScaleChecks.lean)只列 propext、Classical.choice、Quot.sound。等级 M2。

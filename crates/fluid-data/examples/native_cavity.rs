@@ -2,6 +2,9 @@
 use fluid_data::{D16, SteadyRe, cavity_grid::Grid};
 use std::{fs, io, path::Path};
 
+#[path = "native_cavity/restart.rs"]
+mod restart;
+
 type Result<T> = io::Result<T>;
 
 fn bad() -> io::Error {
@@ -427,7 +430,7 @@ fn residual(line: &str, field: &str) -> Result<f64> {
     Ok(initial)
 }
 
-fn history(log: &str, steps: usize, window: usize) -> Result<[f64; 4]> {
+fn history(log: &str, start: usize, steps: usize, window: usize) -> Result<[f64; 4]> {
     let (head, body) = log.split_once("Starting time loop").ok_or_else(bad)?;
     require(
         head.contains("Selecting turbulence model type laminar")
@@ -438,7 +441,7 @@ fn history(log: &str, steps: usize, window: usize) -> Result<[f64; 4]> {
     let mut f = Lines::body(body);
     let mut peak = [0.0_f64; 4];
     for i in 1..=steps {
-        f.expect(&format!("Time = {i}"))?;
+        f.expect(&format!("Time = {}", start + i))?;
         for (j, name) in ["Ux", "Uy", "Uz", "p"].into_iter().enumerate() {
             let v = residual(f.line()?, name)?;
             if i > steps - window {
@@ -470,24 +473,36 @@ fn history(log: &str, steps: usize, window: usize) -> Result<[f64; 4]> {
     Ok(peak)
 }
 
-fn audit(root: &Path, n: usize) -> Result<()> {
+fn audit(root: &Path, n: usize, restart: bool) -> Result<()> {
     require(
         fs::read_to_string(root.join("checkMesh.log"))?
             .lines()
             .any(|l| l.trim() == "Mesh OK."),
     )?;
-    let peak = history(&fs::read_to_string(root.join("simpleFoam.log"))?, 1200, 100)?;
+    let (start, count) = if restart {
+        require(n == 48)?;
+        (1200, 200)
+    } else {
+        (0, 1200)
+    };
+    let last = start + count;
+    let peak = history(
+        &fs::read_to_string(root.join("simpleFoam.log"))?,
+        start,
+        count,
+        100,
+    )?;
     let d = root.join("case");
     let mesh = Mesh::read(&d, n)?;
-    let a = State::read(&d.join("1100"), &mesh)?;
-    let b = State::read(&d.join("1200"), &mesh)?;
+    let a = State::read(&d.join((last - 100).to_string()), &mesh)?;
+    let b = State::read(&d.join(last.to_string()), &mesh)?;
     let (du, dp) = a.drift(&b)?;
     let pass = peak.iter().all(|&x| x <= 1e-7)
         && du <= 1e-6
         && dp <= 1e-6
         && a.balance.passes()
         && b.balance.passes();
-    for (t, state) in [(1100, &a), (1200, &b)] {
+    for (t, state) in [(last - 100, &a), (last, &b)] {
         let Balance {
             rms,
             max,
@@ -513,13 +528,23 @@ fn audit(root: &Path, n: usize) -> Result<()> {
 
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let [n, path] = args.as_slice() else {
-        return Err(io::Error::other("参数为网格边数和实验目录"));
+    let (n, path, restart) = match args.as_slice() {
+        [cmd, src, out, kind] if cmd == "--prepare" && (kind == "original" || kind == "flat") => {
+            return restart::prepare(src.as_ref(), out.as_ref(), kind == "flat");
+        }
+        [cmd, a, b] if cmd == "--compare" => return restart::compare(a.as_ref(), b.as_ref()),
+        [cmd, path] if cmd == "--restart" => (48, path, true),
+        [n, path] => (label(n.to_str().ok_or_else(bad)?)?, path, false),
+        _ => {
+            return Err(io::Error::other(
+                "参数为网格边数和实验目录，或使用 --prepare、--compare、--restart",
+            ));
+        }
     };
     println!(
         "n,step,max_ux,max_uy,max_uz,max_p,drift_u,drift_p,rms_div,max_div,nonzero_wall,max_wall,net_wall,min_u,min_v,gap_u,gap_v,pass"
     );
-    audit(Path::new(path), label(n.to_str().ok_or_else(bad)?)?)
+    audit(Path::new(path), n, restart)
 }
 
 #[cfg(test)]
@@ -605,17 +630,17 @@ mod tests {
             }
             log.push_str("time step continuity errors : sum local = 0, global = 0, cumulative = 0\nExecutionTime = 0 s ClockTime = 0 s\n");
         }
-        assert!(history(&log, 2, 1).is_err());
+        assert!(history(&log, 0, 2, 1).is_err());
         log.push_str("End\n");
-        assert_eq!(history(&log, 2, 1).unwrap(), [0.01; 4]);
-        assert_eq!(history(&log, 2, 2).unwrap(), [0.1; 4]);
+        assert_eq!(history(&log, 0, 2, 1).unwrap(), [0.01; 4]);
+        assert_eq!(history(&log, 0, 2, 2).unwrap(), [0.1; 4]);
         for (k, v) in [
             ("Uy", "Ux"),
             ("Time = 2", "Time = 1"),
             ("1e-5", "NaN"),
             ("local = 0", "local = inf"),
         ] {
-            assert!(history(&log.replacen(k, v, 1), 2, 1).is_err());
+            assert!(history(&log.replacen(k, v, 1), 0, 2, 1).is_err());
         }
         assert!(vector("(1 2 3 4)").is_err());
         assert!(vector("(1 -inf 0)").is_err());

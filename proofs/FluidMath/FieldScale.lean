@@ -310,4 +310,16 @@ theorem mask_interval_iff {ι α : Type*} [LinearOrder α]
       by_contra hn
       exact hh (down _ _ (lower i hn) h)
 
+/-- 有向四边形在 yz 平面的两倍投影面积。循环边和与对角线叉积等价。 -/
+theorem quad_area_x {α : Type*} [CommRing α] (a b c d z w v u : α) :
+    (a*w - z*b) + (b*v - w*c) + (c*u - v*d) + (d*z - u*a) =
+      (c-a)*(u-w) - (v-z)*(d-b) := by
+  grind
+
+/-- 顶盖四点 y 坐标相同时，x 方向的常速乘以两倍有向投影面积为零。 -/
+theorem planar_lid_flux {α : Type*} [CommRing α] (h z w v u speed : α) :
+    speed * ((h*w - z*h) + (h*v - w*h) + (h*u - v*h) + (h*z - u*h)) = 0 := by
+  rw [quad_area_x]
+  simp
+
 end FluidMath

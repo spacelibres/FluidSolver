@@ -20,3 +20,5 @@ import FluidMath
 #print axioms FluidMath.segment_projection_sq
 #print axioms FluidMath.segment_cross_sq
 #print axioms FluidMath.mask_interval_iff
+#print axioms FluidMath.quad_area_x
+#print axioms FluidMath.planar_lid_flux
