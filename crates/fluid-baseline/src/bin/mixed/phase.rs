@@ -10,7 +10,9 @@ fn weak(m: &str) -> bool {
     matches!(m, "old-cut" | "loose-cut" | "free-cut" | "faint")
 }
 pub(super) fn accepts(m: &str) -> bool {
-    weak(m) || repair::accepts(m) || matches!(m, "phase" | "no-offset" | "no-even" | "no-guard")
+    weak(m)
+        || repair::accepts(m)
+        || matches!(m, "parts" | "phase" | "no-offset" | "no-even" | "no-guard")
 }
 
 #[derive(Copy, Clone, Default, Debug)]
@@ -219,7 +221,13 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
     if weak(mode) {
         eprint!("{trace}");
     }
-    let mode = if weak(mode) { "admit" } else { mode };
+    let parts = mode == "parts";
+    if parts {
+        for &[x, y, z] in p.keys() {
+            eprintln!("source,{x},{y},{z}");
+        }
+    }
+    let mode = if weak(mode) || parts { "admit" } else { mode };
     if repair::accepts(mode) {
         repair::refine(&frame, &mut velocity, &mut p, mode, scale)?;
     } else {
@@ -243,6 +251,16 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
         );
         if mode != "no-guard" && defect > tol {
             return Err("incompatible");
+        }
+    }
+    if parts {
+        for &([x, y, z], _) in &velocity {
+            eprintln!("motion,{x},{y},{z}");
+        }
+        for (&key, &Pair(a, b)) in &p {
+            let [x, y, z] = key;
+            let [u, v, w] = frame.wave(key);
+            eprintln!("part,{x},{y},{z},{u:e},{v:e},{w:e},{a:e},{b:e}");
         }
     }
     let mut out = vec![[0.; 4]; f.len()];

@@ -424,3 +424,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P10 · 极弱项与共同背景
 
 [Weak](../proofs/FluidMath/Weak.lean)中 paired 和 background 推出相反权重的做差形式，input_bound 限制输入误差，erased 给出两次截断归零后的绝对误差，collision 约束同一观测对应不同目标的误差之和。[公理核查](../proofs/FluidMath/WeakChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明浮点角度精确反相或阈值最优，见[适用范围](../reports/WEAK.md)。
+
+## P5-P10 补充 · 误差归因
+
+[Attribution](../proofs/FluidMath/Attribution.lean)中 corrected 在满足三角不等式的度量函数下给出精确消去直接项后的上界，floor 和 unavoidable 再要求取负不改变大小，推出旧路径变化过大时仅改新增项仍失败的条件。[公理核查](../proofs/FluidMath/AttributionChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明实际求解器能满足消项前提，见[分项重放](../reports/PRESSURE_PARTS.md)。
