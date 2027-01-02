@@ -163,6 +163,7 @@ fn main() {
         "WEAK",
         "LONGITUDINAL",
         "IDENTIFICATION",
+        "MULTIPEAK",
     ] {
         for l in read(&format!("research/manifests/{file}_DESIGN.csv"))
             .lines()
@@ -190,6 +191,7 @@ fn main() {
         Some("weak") => 10,
         Some("longitudinal") => 11,
         Some("identification") => 12,
+        Some("multipeak") => 13,
         _ => panic!("unknown audit"),
     };
     let transport = batch != 0;
@@ -250,6 +252,7 @@ fn main() {
                     != [
                         "", "0.0.96", "0.0.97", "0.0.98", "0.0.99", "0.0.100", "0.0.101",
                         "0.0.102", "0.0.103", "0.0.104", "0.0.105", "0.0.107", "0.0.109",
+                        "0.0.111",
                     ][batch])
         {
             continue;
@@ -259,11 +262,13 @@ fn main() {
     }
     assert_eq!(
         ledger.len(),
-        [51, 10, 14, 18, 14, 16, 16, 16, 16, 16, 16, 22, 30][batch]
+        [51, 10, 14, 18, 14, 16, 16, 16, 16, 16, 16, 22, 30, 36][batch]
     );
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    let batches: &[&str] = if batch == 12 {
+    let batches: &[&str] = if batch == 13 {
+        &["MULTIPEAK"]
+    } else if batch == 12 {
         &["IDENTIFICATION"]
     } else if batch == 11 {
         &["LONGITUDINAL"]
@@ -346,6 +351,8 @@ fn main() {
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
             let expected = if !transport {
                 [9, 11, 9, 11, 15, 20][i]
+            } else if batch == 13 {
+                12
             } else if batch == 12 {
                 56
             } else if batch == 11 {
@@ -381,7 +388,7 @@ fn main() {
     assert_eq!(
         seen.len(),
         [
-            1363, 272, 420, 684, 616, 800, 928, 1056, 1216, 1344, 1472, 2244, 3360
+            1363, 272, 420, 684, 616, 800, 928, 1056, 1216, 1344, 1472, 2244, 3360, 864
         ][batch]
     );
 }

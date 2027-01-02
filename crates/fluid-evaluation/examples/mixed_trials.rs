@@ -268,24 +268,24 @@ fn build(row: &[&str], n: usize) -> Case {
                     0.05 * w.powi(2) * (y1 + 4. * y2 + 2. * m1 + 5. * m2) + u[0] * dx + u[1] * dy;
             }
             if side && j == 2 {
-                assert_eq!(waves.len(), 1);
-                let q = &waves[0];
-                assert_eq!(q.direction[2], 0);
-                let [kx, ky, _] = q.direction.map(|d| q.wave * f64::from(d));
-                let m = kx.hypot(ky);
-                let h = q.height / (0.05 * m);
-                let phase = q.phase(face);
-                let ux = a * x.sin() * y.cos();
-                let uy = -a * x.cos() * y.sin();
-                let dw = h * phase.sin();
-                let df = q.height * m * phase.sin() + h * (ux * kx + uy * ky) * phase.cos();
-                let cross = 0.05 * (kx * kx + ky * ky) * dw
-                    + ux * (h * kx * phase.cos())
-                    + uy * (h * ky * phase.cos());
-                assert!((df - cross).abs() < 1e-13 * q.height.abs() * m);
-                field[axis] += dw;
-                imposed += df;
-                check += cross;
+                for q in &waves {
+                    assert_eq!(q.direction[2], 0);
+                    let [kx, ky, _] = q.direction.map(|d| q.wave * f64::from(d));
+                    let m = kx.hypot(ky);
+                    let h = q.height / (0.05 * m);
+                    let phase = q.phase(face);
+                    let ux = a * x.sin() * y.cos();
+                    let uy = -a * x.cos() * y.sin();
+                    let dw = h * phase.sin();
+                    let df = q.height * m * phase.sin() + h * (ux * kx + uy * ky) * phase.cos();
+                    let cross = 0.05 * (kx * kx + ky * ky) * dw
+                        + ux * (h * kx * phase.cos())
+                        + uy * (h * ky * phase.cos());
+                    assert!((df - cross).abs() < 1e-13 * q.height.abs() * m);
+                    field[axis] += dw;
+                    imposed += df;
+                    check += cross;
+                }
             }
             for q in waves
                 .iter()
@@ -500,8 +500,10 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
 }
 fn main() {
     let args = env::args().skip(1).collect::<Vec<_>>();
-    let [id, out] = args.as_slice() else {
-        panic!("id folder")
+    let (id, out, multi) = match args.as_slice() {
+        [id, out] if !id.starts_with('S') => (id, out, false),
+        [id, out, mode] if mode == "multi" && id.starts_with(['R', 'S']) => (id, out, true),
+        _ => panic!("id folder [multi]"),
     };
     let more = include_str!("../../../research/manifests/RESPONSE_DESIGN.csv");
     let task = include_str!("../../../research/manifests/REUSE_DESIGN.csv")
@@ -579,6 +581,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/MULTIPEAK_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| {
             x[0] == parent
@@ -625,6 +632,16 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
+        if multi {
+            for mode in [
+                "b2-512", "b3", "admit", "project", "no-side", "isolate", "crowd", "joined",
+                "sum-all", "one-lift", "coupled", "apart",
+            ] {
+                invoke(&dir, id, &case, mode);
+            }
+            assert!(fs::read_dir(dir.join("blank")).unwrap().next().is_none());
+            continue;
+        }
         for m in if task.is_some() || id.starts_with(['K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R']) {
             TRANSFER
         } else {

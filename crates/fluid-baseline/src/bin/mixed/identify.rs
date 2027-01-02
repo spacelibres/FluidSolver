@@ -1,11 +1,16 @@
 //! Select a transverse pair from the observed planar strong support.
-use super::{BTreeMap, Frame, Key, Pair, Trial, Triple, Vector, norm2, peak, split};
+use super::{BTreeMap, Frame, Key, Pair, Trial, Triple, Vector, dot, norm2, peak, split};
+
+pub(super) fn multi(mode: &str) -> bool {
+    matches!(mode, "sum-all" | "one-lift" | "coupled" | "apart")
+}
 
 pub(super) fn accepts(mode: &str) -> bool {
-    matches!(
-        mode,
-        "isolate" | "unsteady" | "no-mean" | "crowd" | "no-side"
-    )
+    multi(mode)
+        || matches!(
+            mode,
+            "isolate" | "unsteady" | "no-mean" | "crowd" | "no-side"
+        )
 }
 
 fn average(field: &[Vector], n: usize, axis: usize) -> Vec<Vector> {
@@ -44,12 +49,55 @@ fn stabilize(frame: &Frame, velocity: &mut [(Key, Triple)], scale: f64) -> f64 {
 }
 
 fn count(mode: &str, peaks: &[(Key, Pair)]) -> usize {
+    if multi(mode) {
+        return peaks.len();
+    }
     match mode {
         "no-side" => 0,
         "crowd" => peaks.len(),
         _ if peaks.len() > 1 && peaks[1].1.norm() > 0.35 * peaks[0].1.norm() => 0,
         _ => peaks.len().min(1),
     }
+}
+
+// Solve for the viscous part on every observable planar position before screening.
+// Keys with zero measured force still participate: transport can mask a signal.
+fn correct(
+    frame: &Frame,
+    background: &[(Key, Triple)],
+    observed: &BTreeMap<Key, Pair>,
+    rounds: usize,
+) -> BTreeMap<Key, Pair> {
+    let mut edges = vec![];
+    let mut bound = BTreeMap::<Key, f64>::new();
+    for &p in observed.keys() {
+        let k = frame.wave(p);
+        for &(a, u) in background {
+            let q = [0, 1, 2].map(|j| a[j] + p[j]);
+            if observed.contains_key(&q) {
+                let factor = dot(k, u).quarter() * (1. / (0.05 * norm2(k)));
+                *bound.entry(q).or_default() += factor.norm();
+                edges.push((p, q, factor));
+            }
+        }
+    }
+    let rho = bound.into_values().fold(0., f64::max);
+    let mut state = observed.clone();
+    let mut difference = 0_f64;
+    for _ in 0..rounds {
+        let mut next = observed.clone();
+        for &(p, q, w) in &edges {
+            let t = next.get_mut(&q).unwrap();
+            *t = *t - w * state[&p];
+        }
+        difference = next
+            .iter()
+            .map(|(p, &v)| (v - state[p]).norm())
+            .fold(0., f64::max);
+        state = next;
+    }
+    eprintln!("coupling,{rounds},{rho:e},{difference:e},{}", edges.len());
+    state
 }
 
 pub(super) fn select(
@@ -77,6 +125,7 @@ pub(super) fn select(
         stabilize(frame, velocity, scale)
     };
     let mut peaks = vec![];
+    let mut observed = BTreeMap::new();
     let unit = f64::EPSILON * scale;
     let mut pressure = 0;
     for axis in 0..3 {
@@ -106,8 +155,23 @@ pub(super) fn select(
             } else {
                 p.remove(&key);
             }
-            if key > key.map(|a| -a) && row[z].norm() > 2. * unit {
+            if multi(mode) {
+                observed.insert(key, row[z]);
+            } else if key > key.map(|a| -a) && row[z].norm() > 2. * unit {
                 peaks.push((key, row[z]));
+            }
+        }
+    }
+    if multi(mode) {
+        let passes = match mode {
+            "sum-all" => 0,
+            "one-lift" => 1,
+            _ => 6,
+        };
+        let state = correct(frame, velocity, &observed, passes);
+        for (key, g) in state {
+            if key > key.map(|a| -a) && g.norm() > 2. * unit {
+                peaks.push((key, g));
             }
         }
     }
@@ -140,6 +204,24 @@ pub(super) fn select(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn one_pass_recovers_a_masked_position() {
+        let frame = Frame {
+            n: 8,
+            theta: (0..=4)
+                .map(|j| std::f64::consts::TAU * j as f64 / 8.)
+                .collect(),
+        };
+        let a = [-1, 1, 0];
+        let u = [Pair(1., 0.), Pair(1., 0.), Pair::default()];
+        let p = [2, 1, 0];
+        let q = [1, 2, 0];
+        let obs = BTreeMap::from([(p, Pair(1., 0.)), (q, Pair::default())]);
+        let state = correct(&frame, &[(a, u)], &obs, 1);
+        let expected = -3. / (0.05 * 5. * std::f64::consts::TAU);
+        assert!((state[&q].1 - expected).abs() < 1e-14);
+        assert_eq!(state[&p].0, 1.);
+    }
     #[test]
     fn plane_requires_two_odd_components() {
         assert_eq!(common_normal(&[]), None);

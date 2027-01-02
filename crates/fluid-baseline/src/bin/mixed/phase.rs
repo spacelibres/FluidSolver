@@ -171,8 +171,8 @@ fn convection(frame: &Frame, active: &[(Key, Triple)]) -> BTreeMap<Key, Triple> 
 }
 
 pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
-    let joined = mode == "joined";
-    let trial = if joined { "isolate" } else { mode };
+    let joined = mode == "joined" || (identify::multi(mode) && mode != "apart");
+    let trial = if mode == "joined" { "isolate" } else { mode };
     let mode = if identify::accepts(trial) {
         "project"
     } else {
@@ -262,8 +262,12 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
     if identify::accepts(trial) {
         identify::select(&frame, f, trial, scale, &mut velocity, &mut p)?;
     }
-    // Only group the newly selected signed pair. Later iterations may remove it.
-    let selected = (joined && velocity.len() == strong_count + 2).then(|| velocity[strong_count].0);
+    // Preserve original membership through any later reordering or removal.
+    let selected: std::collections::BTreeSet<_> = if joined {
+        velocity[strong_count..].iter().map(|r| r.0).collect()
+    } else {
+        Default::default()
+    };
     if velocity.len() > 96 {
         return Err("rank");
     }
@@ -312,7 +316,7 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
             eprintln!("part,{x},{y},{z},{u:e},{v:e},{w:e},{a:e},{b:e}");
         }
     }
-    let is_selected = |key: Key| selected.is_some_and(|a| key == a || key == a.map(|v| -v));
+    let is_selected = |key: Key| selected.contains(&key);
     if joined {
         for &(key, u) in &velocity {
             if is_selected(key) {
@@ -340,7 +344,7 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
                 target[j] += (u[j] * Pair::rot(phase(k) + 0.5 * k[j] / n as f64)).0;
             }
         }
-        if selected.is_some() {
+        if !selected.is_empty() {
             for j in 0..3 {
                 r[j] += tail[j];
             }

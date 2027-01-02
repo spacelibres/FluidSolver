@@ -444,3 +444,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P12 补充 · 共轭与累加
 
 [Assembly](../proofs/FluidMath/Assembly.lean)的 conjugate 给出共轭乘积实部关系，vanish、visible 推导单项被吞和合并后非零的充分条件，error 将估计误差和抽象舍入界联系起来。[公理核查](../proofs/FluidMath/AssemblyChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明所有 f64 输入合并后精度必升，见[反例](../reports/ASSEMBLY.md)。
+
+## P5-P13 · 速度与输运的可分性
+
+[Multipeak](../proofs/FluidMath/Multipeak.lean)中 apparent 和 masked 分别说明额外峰值与相消，correct 和 envelope 给出标量修正误差与给定递推不等式下的误差包络。resolved 复用 EvenChannel.gap 说明间隔足够时可保留信号。[公理核查](../proofs/FluidMath/MultipeakChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明浮点误差上限或有限模型能覆盖遗漏位置，见[实验反例](../reports/MULTIPEAK.md)。
