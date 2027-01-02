@@ -122,7 +122,8 @@ fn build(row: &[&str], n: usize) -> Case {
             p = 0.25 * a * a * ((2. * x).cos() + (2. * y).cos());
             test = 0.5 * a * a * (x.cos().powi(2) + y.cos().powi(2) - 1.);
         }
-        let cycle = row[1] == "cycle-check";
+        let twist = row[1] == "twist-check";
+        let cycle = row[1] == "cycle-check" || twist;
         let carry = row[1] == "carry-check";
         let z = w * r[2] - theta;
         let rotated = [
@@ -198,6 +199,47 @@ fn build(row: &[&str], n: usize) -> Case {
                 field[axis] = c * x.sin();
                 imposed = 0.05 * w * w * field[axis] + a * c * w * y.cos() * x.cos();
                 check = 0.05 * w.powi(2) * field[axis] + u[0] * c * w * x.cos();
+            }
+            if row[1] == "cancel-check" && j == 2 {
+                assert!(4. * k < n as f64);
+                let e = -a * c / (0.1 * w);
+                field[axis] = c * x.sin() + e * x.cos() * y.cos();
+                // The viscosity of the product exactly cancels the original transported term.
+                imposed = 0.05 * w * w * c * x.sin()
+                    - w * e * (a * x.sin() * y.cos().powi(2) + b * x.cos().powi(2) * y.sin());
+                check = 0.05 * w.powi(2) * (c * x.sin() + 2. * e * x.cos() * y.cos())
+                    + u[0] * w * (c * x.cos() - e * x.sin() * y.cos())
+                    - u[1] * w * e * x.cos() * y.sin();
+            }
+            if twist {
+                let xx = w * face[0] + theta;
+                let yy = w * face[1] + phi;
+                let zz = w * face[2] - theta;
+                let vel = [
+                    a * zz.sin() + c * yy.cos(),
+                    b * xx.sin() + a * zz.cos(),
+                    c * yy.sin() - b * xx.cos(),
+                ];
+                let dx = [0., w * b * xx.cos(), w * b * xx.sin()];
+                let dy = [-w * c * yy.sin(), 0., w * c * yy.cos()];
+                let dz = [w * a * zz.cos(), -w * a * zz.sin(), 0.];
+                let grad = [
+                    w * (-b * a * xx.cos() * zz.cos() + c * b * yy.sin() * xx.sin()),
+                    w * (a * c * zz.sin() * yy.sin() - c * b * yy.cos() * xx.cos()),
+                    w * (-a * c * zz.cos() * yy.cos() + b * a * xx.sin() * zz.sin()),
+                ];
+                let extra = [
+                    -2. * b * xx.cos() * w * a * zz.cos(),
+                    2. * b * xx.cos() * w * a * zz.sin(),
+                    2. * b * w * xx.sin() * vel[0],
+                ];
+                field[axis] = vel[j];
+                imposed = 0.05 * w * w * vel[j] + extra[j];
+                check = 0.05 * w.powi(2) * vel[j]
+                    + vel[0] * dx[j]
+                    + vel[1] * dy[j]
+                    + vel[2] * dz[j]
+                    + grad[j];
             }
             for q in waves.iter().filter(|q| q.direction[j] != 0) {
                 let rate = q.wave * f64::from(q.direction[j]);
@@ -463,12 +505,23 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/REPAIR_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| {
             x[0] == parent
                 && matches!(
                     x[1],
-                    "discovery" | "check" | "cell-check" | "cycle-check" | "carry-check"
+                    "discovery"
+                        | "check"
+                        | "cell-check"
+                        | "cycle-check"
+                        | "carry-check"
+                        | "cancel-check"
+                        | "twist-check"
                 )
         })
         .expect("restricted partition");
@@ -499,44 +552,49 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        for m in if task.is_some() || id.starts_with(['K', 'L', 'M']) {
+        for m in if task.is_some() || id.starts_with(['K', 'L', 'M', 'N']) {
             TRANSFER
         } else {
             METHODS
         } {
             invoke(&dir, id, &case, m);
         }
-        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M'])
+        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M', 'N'])
             || matches!(id.as_str(), "G4" | "G5" | "G6")
         {
             for mode in ["increment", "raw-step", "ignore"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L', 'M'])
+        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N'])
             || matches!(id.as_str(), "G4" | "G5" | "G6" | "H0" | "H3" | "H5" | "H6")
         {
             for mode in ["first", "support", "unanimous", "consensus"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L', 'M']) {
+        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N']) {
             for mode in ["resolution", "wide", "single"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['J', 'K', 'L', 'M']) {
+        if id.starts_with(['J', 'K', 'L', 'M', 'N']) {
             for mode in ["route", "retry", "limited"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['K', 'L', 'M']) {
+        if id.starts_with(['K', 'L', 'M', 'N']) {
             for mode in ["axis", "uniform", "keep-drive", "omit-p"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['L', 'M']) {
+        if id.starts_with(['L', 'M', 'N']) {
             for mode in ["phase", "no-offset", "no-even", "no-guard"] {
+                invoke(&dir, id, &case, mode);
+            }
+        }
+        if id.starts_with(['M', 'N']) {
+            for mode in ["once", "twice", "four", "locked", "repair"] {
                 invoke(&dir, id, &case, mode);
             }
         }

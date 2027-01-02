@@ -412,3 +412,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P07 · 相位对齐与横向约束
 
 [Phase](../proofs/FluidMath/Phase.lean)中 transverse、coefficient、unique 给出垂直分量和标量唯一性，obstruction 说明压力不能消去一般横向项，balance 给出条件平衡。center 与 quarter 核对相位关系，后者复用 Axis.response。[公理核查](../proofs/FluidMath/PhaseChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明有限精度或一般可解性，见[第十二轮](../reports/PHASE.md)。
+
+## P5-P08 · 对流更新及条件误差界
+
+[Repair](../proofs/FluidMath/Repair.lean)中 projected、hidden 复用 Phase 的无散度分解与唯一性，update、remainder 描述无截断单项的修正与新剩余。stable、measured 给出标量稳定条件下的误差界，bound_fails_without_gap 给出缺少间隔时的相消例。[公理核查](../proofs/FluidMath/RepairChecks.lean)仅见 propext、Classical.choice、Quot.sound。未给出整个速度场的收敛保证。见[实验限制](../reports/REPAIR.md)。

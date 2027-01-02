@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.103 — 2027-01-02
+
+### P5 对流剩余与速度修正
+
+- 新增[第十三轮协议](benchmarks/REPAIR.md)、[七项命题](proofs/FluidMath/Repair.lean)、[报告](reports/REPAIR.md)及[审计表](research/manifests/REPAIR_AUDIT.csv)。
+- 两包 61 项 Rust 测试、严格 Clippy、Lean 公理核查、264 个旧位置回归、1,216 条评价和 256 条分项记录复核通过。
+- 上轮四份对流拒绝已恢复。新组按剩余停止通过 14/24，相消组只达 4/8。保留项数超限和固定步数反例，未冻结候选。
+
+
 ## 0.0.102 — 2027-01-02
 
 ### P5 相位对齐与散度约束

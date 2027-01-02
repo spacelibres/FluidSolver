@@ -4,8 +4,10 @@ use std::{
     collections::BTreeMap,
     ops::{Add, Mul, Sub},
 };
+#[path = "repair.rs"]
+mod repair;
 pub(super) fn accepts(m: &str) -> bool {
-    matches!(m, "phase" | "no-offset" | "no-even" | "no-guard")
+    repair::accepts(m) || matches!(m, "phase" | "no-offset" | "no-even" | "no-guard")
 }
 
 #[derive(Copy, Clone, Default, Debug)]
@@ -169,26 +171,30 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
     if velocity.len() > 96 {
         return Err("rank");
     }
-    let mut defect = 0_f64;
-    for (key, adv) in convection(&frame, &velocity) {
-        if key == [0; 3] || !frame.supported(key) {
-            defect = defect.max(peak(adv));
-            continue;
+    if repair::accepts(mode) {
+        repair::refine(&frame, &mut velocity, &mut p, mode, scale)?;
+    } else {
+        let mut defect = 0_f64;
+        for (key, adv) in convection(&frame, &velocity) {
+            if key == [0; 3] || !frame.supported(key) {
+                defect = defect.max(peak(adv));
+                continue;
+            }
+            let (remainder, term) = split(frame.wave(key), adv);
+            defect = defect.max(peak(remainder));
+            if mode != "no-even" {
+                let entry = p.entry(key).or_default();
+                *entry = *entry - term;
+            }
         }
-        let (remainder, term) = split(frame.wave(key), adv);
-        defect = defect.max(peak(remainder));
-        if mode != "no-even" {
-            let entry = p.entry(key).or_default();
-            *entry = *entry - term;
+        eprintln!(
+            "balance,{},{},{removed:e},{leakage:e},{defect:e},{tol:e}",
+            velocity.len(),
+            p.len()
+        );
+        if mode != "no-guard" && defect > tol {
+            return Err("incompatible");
         }
-    }
-    eprintln!(
-        "balance,{},{},{removed:e},{leakage:e},{defect:e},{tol:e}",
-        velocity.len(),
-        p.len()
-    );
-    if mode != "no-guard" && defect > tol {
-        return Err("incompatible");
     }
     let mut out = vec![[0.; 4]; f.len()];
     for (i, r) in out.iter_mut().enumerate() {

@@ -151,7 +151,7 @@ fn check(v: &BTreeMap<&str, &str>, cross: bool, amp: f64) -> [usize; 5] {
 fn main() {
     let mut scales = BTreeMap::new();
     for file in [
-        "CROSSED", "MIXED", "RESPONSE", "ORDER", "DRIVE", "AXIS", "PHASE",
+        "CROSSED", "MIXED", "RESPONSE", "ORDER", "DRIVE", "AXIS", "PHASE", "REPAIR",
     ] {
         for l in read(&format!("research/manifests/{file}_DESIGN.csv"))
             .lines()
@@ -174,6 +174,7 @@ fn main() {
         Some("routing") => 5,
         Some("axis") => 6,
         Some("phase") => 7,
+        Some("repair") => 8,
         _ => panic!("unknown audit"),
     };
     let transport = batch != 0;
@@ -232,7 +233,8 @@ fn main() {
             || (transport
                 && r["version"]
                     != [
-                        "", "0.0.96", "0.0.97", "0.0.98", "0.0.99", "0.0.100", "0.0.101", "0.0.102",
+                        "", "0.0.96", "0.0.97", "0.0.98", "0.0.99", "0.0.100", "0.0.101",
+                        "0.0.102", "0.0.103",
                     ][batch])
         {
             continue;
@@ -240,10 +242,12 @@ fn main() {
         assert_eq!(read(&format!("results/{run}/run.json")).trim(), line);
         assert!(ledger.insert(run.to_string(), r).is_none());
     }
-    assert_eq!(ledger.len(), [51, 10, 14, 18, 14, 16, 16, 16][batch]);
+    assert_eq!(ledger.len(), [51, 10, 14, 18, 14, 16, 16, 16, 16][batch]);
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    let batches: &[&str] = if batch == 7 {
+    let batches: &[&str] = if batch == 8 {
+        &["REPAIR"]
+    } else if batch == 7 {
         &["PHASE"]
     } else if batch == 6 {
         &["AXIS"]
@@ -316,6 +320,8 @@ fn main() {
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
             let expected = if !transport {
                 [9, 11, 9, 11, 15, 20][i]
+            } else if batch == 8 {
+                38
             } else if batch == 7 {
                 33
             } else if batch == 6 {
@@ -340,6 +346,6 @@ fn main() {
     assert!(ledger.is_empty());
     assert_eq!(
         seen.len(),
-        [1363, 272, 420, 684, 616, 800, 928, 1056][batch]
+        [1363, 272, 420, 684, 616, 800, 928, 1056, 1216][batch]
     );
 }
