@@ -485,6 +485,10 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 
 [Chain](../proofs/FluidMath/Chain.lean) 中 hidden 给出两个相邻谐波系数同时相消的代数条件，present 验证非零剪切和幅度时两项本身均非零，separated 给出小于半峰时无法入选的条件。[公理核查](../proofs/FluidMath/ChainChecks.lean)仅见 propext、Classical.choice、Quot.sound。与[轨迹](../reports/CHAIN.md)分开核验，未形式化三角展开或证明求解过程收敛。
 
-### P5-P17 补充 · 共享开销与严格时间门槛
+## P5-P18 · 共享开销与严格时间门槛
 
 [AdmissionTiming](../proofs/FluidMath/AdmissionTiming.lean) 的 strict 给出正时间上的严格 5% 比较，with_costs 分开考虑两端附加开销，shared_queries 给出相同查询开销下保持优势的必要充分条件。[公理核查](../proofs/FluidMath/AdmissionTimingChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有假定实测进程有相同启动耗时，见[敏感性分析](../reports/ADMISSION_TIMING.md)。
+
+## P5-P19 · 多轮交付与判稳时刻
+
+[PrefixBudget](../proofs/FluidMath/PrefixBudget.lean) 的 joint_bound 给出共同步数上界，downward 证明向下封闭足以使用各轮最大值的最小值，gap 给出条件缺失的反例。too_early 核验 128 步以内的时间均小于 2。[公理核查](../proofs/FluidMath/PrefixBudgetChecks.lean)显示前两项无公理依赖，gap 使用 propext，too_early 仅见 propext、Classical.choice、Quot.sound。参见[测量](../reports/ADMISSION_PREFIX.md)，未将时间单调性当作已证前提。

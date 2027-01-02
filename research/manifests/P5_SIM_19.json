@@ -1,0 +1,106 @@
+{
+  "id": "P5-SIM-19",
+  "version": "0.0.122",
+  "base": "7e44b5827790115d929908bac3d3a17f9ff0fdcc",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/ADMISSION_PREFIX.md",
+      "sha256_lf": "c8c6493d6d5b6093638ad7d39bcd092e147379436b014a4ec2ba8e8123bf8949"
+    },
+    {
+      "path": "benchmarks/EQUAL_BUDGET.md",
+      "sha256_lf": "39706d0f07d30acbfdd13ece13cc21ac9aadcac72bb4bafe734373620c8fad46"
+    },
+    {
+      "path": "benchmarks/ADMISSION_TIMING.md",
+      "sha256_lf": "0087eedae5b9f173c8b40cf7d84073a6d03ba6dabb52cd3976e9b6a7c212f1e0"
+    },
+    {
+      "path": "benchmarks/PROTOCOL.md",
+      "sha256_lf": "4b824ffb74120bcc46a371732aa9950791c42b67e6c22ba4ed5c6973b0ccf834"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/admission_prefix.rs",
+      "sha256_lf": "7ba53713967444f7ffa86dc418d1193ffbe1477c924e8eafffb9bb7fec8c268c"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/measure.rs",
+      "sha256_lf": "f7477640f01c7f12b5f5802178d540d68a43e9e257a6a5137f2253ddc947d449"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/measure/session.rs",
+      "sha256_lf": "3f117c97cbf8d1dee9c3e9823be7fd0eb7bc5f9a8f8fbcffea411510a0868610"
+    },
+    {
+      "path": "research/manifests/P5_SIM_18.json",
+      "sha256_lf": "54534473df83eab71403a843b869fcd538e04ad803beaf77b15fd2bf6b08416c"
+    },
+    {
+      "path": "research/manifests/ADMISSION_TIME_RUNS.csv",
+      "sha256_lf": "93d8d865e63849c666c948a725c2c54a31906987af1cc3323edd37d699d81551"
+    },
+    {
+      "path": "research/manifests/ADMISSION.csv",
+      "sha256_lf": "7c1bde55d5be254fcad7219e246b7ac75824ff96028e446d8121a073af15e0e5"
+    },
+    {
+      "path": "research/manifests/CHAIN.csv",
+      "sha256_lf": "d6d7e645f839592d99b1c5b64d0864148dce71bbcd7440ada1d30ffad6abd2f6"
+    },
+    {
+      "path": "research/manifests/ADMISSION_DESIGN.csv",
+      "sha256_lf": "2ba3e6d18e2ad4735faf44073c537a2b01717a0ac0879c56231fff2c9cb16b35"
+    },
+    {
+      "path": "research/manifests/CHAIN_DESIGN.csv",
+      "sha256_lf": "601405d008fa6732a3982b06215acb63cd31626c3d577c91f8c1e939f1dcfff0"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "28f4c3c8954366b1677e44aeb0cd29eec03bd8625da2f51c2be3af66ad34f7dc"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "03239ba32f9fa0e7846ef91c1628eee05edc5150b2706d64fb835de8792b487b"
+    },
+    {
+      "path": "crates/fluid-baseline/src/advance.rs",
+      "sha256_lf": "1f0c1645e16c2ad809d90f01e616fdd0cd5f23e44d92cc4c53f9adb9b665b9bc"
+    },
+    {
+      "path": "crates/fluid-baseline/src/lib.rs",
+      "sha256_lf": "8deb577ac1e3f1b225e79b1425ac7030f7e38ab21aca081b9c70171fea8248f0"
+    },
+    {
+      "path": "crates/fluid-baseline/src/pressure.rs",
+      "sha256_lf": "24e62c0296d807381bbd5d21d9003c171eb2b155659e95d882c79c748031edcb"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/cases.rs",
+      "sha256_lf": "1fcb1c67e05e1acb02d588e25b05085c0792eaf6c7b06ddaaa2d0faaf2ab8f56"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/lib.rs",
+      "sha256_lf": "3d66f33b937e9e11f9340668f725d42c7c1398c24915adfa622ec54dd6314d76"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/main.rs",
+      "sha256_lf": "ac457c2d9ee712c8aba8bef0a7ff3e141a6a63a09841a5d47114fbb6d4b8e7d8"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/metrics.rs",
+      "sha256_lf": "4acf96f88ca18e572662506448510ff2fd43d999b0801fe43fc9c063346de7a0"
+    },
+    {
+      "path": "crates/fluid-evaluation/src/physics.rs",
+      "sha256_lf": "95ade0974d7a7b889ba33ce147986dae973070b646ec6de210076f9ba5f09ece"
+    }
+  ],
+  "worker_sha256": "6be6a10471def9fa93c56db9fca7a757045a3946e8c6631928dae0d70e8eed0b",
+  "driver_sha256": "f5b9eff12429b4274e2c31ba607e78105c04970b66c2cd4461959db8f99a8fde",
+  "limit_sha256": "496f5d3c28fa3a149e11f6c836eac4c1c31423c204b761b8d1e9c977e0516ca5",
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "cpu": "Intel(R) Core(TM) Ultra X7 358H"
+}
