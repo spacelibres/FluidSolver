@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.95 — 2027-01-02
+
+### P4 阶段复核
+
+- 新增[阶段报告](reports/P4_SIMULATION_REVIEW.md)、[原场复核](crates/fluid-evaluation/examples/stage_review.rs)和[分组结果](research/manifests/P4_REVIEW.csv)。
+- 51 批记录中，1,120 个非空场的数值和判定复现，243 次拒绝核对通过。相关两包 41 项测试和严格 Clippy 通过。
+- P4 三条实测路线达到开发入口要求。复用原评价器，未做独立复现，未计新增迭代。
+
+
 ## 0.0.94 — 2027-01-02
 
 ### P4 学习干预次序
