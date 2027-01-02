@@ -2,7 +2,7 @@
 
 [知识库索引](LITERATURE.md) · [工作计划第 4 节](../docs/WORK_PLAN.md#4-数据与参考解)
 
-2027-01-01 初筛 14 项来源或基准。2027-01-02 分两批取得 D01、D02、D03、D05 和 D15–D25 的文件或片段。随后补取 [D26 方腔](XPINN_CAVITY.md)。26 个编号中 16 个有本地实验样本或网格，范围从单个算例到完整源档不等。另查得 [D04 三维统计表](literature/NYU_BENCHMARK.md)，仅属文献资料，未计入 16 个样本来源。D06–D14 仍为文献候选。**没有来源通过独立盲测准入。** [整组划分与限制](DATA_SPLITS.md)及[机器清单](manifests/SPLITS.jsonl)覆盖所有已登记原件和区段。 见[首批验收单](STARTER_DATA.md)、[首批清单](manifests/STARTER_DATA.csv)、[第二批证据卡](PHASE2_DATA.md)与[第二批清单](manifests/PHASE2_DATA.csv)。
+2027-01-01 初筛 14 项来源或基准。2027-01-02 分两批取得 D01、D02、D03、D05 和 D15–D25 的文件或片段。随后补取 [D26 方腔](XPINN_CAVITY.md)。D27–D29 仅取得目录或文献资料。29 个编号中 16 个有本地实验样本或网格，范围从单个算例到完整源档不等。另查得 [D04 三维统计表](literature/NYU_BENCHMARK.md)，仅属文献资料，未计入 16 个样本来源。D06–D14 仍为文献候选。**没有来源通过独立盲测准入。** [整组划分与限制](DATA_SPLITS.md)及[机器清单](manifests/SPLITS.jsonl)覆盖所有已登记原件和区段。 见[首批验收单](STARTER_DATA.md)、[首批清单](manifests/STARTER_DATA.csv)、[第二批证据卡](PHASE2_DATA.md)与[第二批清单](manifests/PHASE2_DATA.csv)。
 
 ## 第二批与后续补采
 
@@ -19,6 +19,16 @@
 | D24 [Ceci，超声速零压梯度边界层](https://zenodo.org/records/12810196) | M2 包 | 统计剖面，不能替代激波工况 |
 | D25 [Volpiani 等，激波与边界层相互作用](https://zenodo.org/records/8307822) | 两种壁温条件的输入、入口剖面与统计文件 | 已核成员完整性，统计量定义与二进制布局待核 |
 | D26 [El Halabi 与 Takahashi，XPINN 附件](https://doi.org/10.5281/zenodo.25578162) | [Re=1000 三维单盖方腔](XPINN_CAVITY.md)，64³ 内点、三分量速度与压力，MIT | D16 同族校准。未证参考求解器、残差与网格误差 |
+
+## 三维稳态候选
+
+[核查记录与限制](literature/STEADY_VOLUMES.md) · 2027-01-02 · 均未下载标签。
+
+| 来源 | 公开依据 | 准入决定 |
+|---|---|---|
+| D27 [Emeliana 等，数字砂岩](https://grid.unpad.ac.id/~mlporeflow/en/index.html) | 9 组砂岩，698 个可见子体目录，Kirby 70 组文件名配对 | 待核 1,163 个子体的版本映射、许可、来源重合和停机记录 |
+| D28 [Wang 等，三维异形通道](https://doi.org/10.57760/sciencedb.38455) | CC BY 4.0，声明三分量速度、压力与温度 | 先查流热耦合、干净参考解、压力基准与保管路径 |
+| D29 [Kanavas 等，岩石溶蚀](https://doi.org/10.5061/dryad.dr7sqvb81) | CC0，26 组速度模长与反应速率 | 无法恢复方向和压力，排除矢量场基准 |
 
 ## 优先核对
 

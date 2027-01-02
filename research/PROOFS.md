@@ -256,3 +256,9 @@
 [Lineage](../proofs/FluidMath/Lineage.lean) 采用 Mathlib 的 Relation.TransGen 描述非空依赖路径。由每条父边的行号严格递增，`lineage_before` 归纳得到整条路径的端点有序，再由 `lineage_acyclic` 排除回路。若每条边都传播某限制，`lineage_restriction` 推出沿任一非空路径都保持该限制。`lineage_no_promotion` 再结合资格与限制互斥，排除通过多父项获得相应资格。只覆盖登记的关系和上述前提，未证明清单完整、实际文件访问权限或 Rust 实现正确。
 
 2027-01-02 完成 `lake --wfail build` 与 `lake env lean FluidMath/LineageChecks.lean`。[四个命题](../proofs/FluidMath/LineageChecks.lean)均无公理依赖。等级 M2。对应[实际证据核查](HL_LINEAGE.md)。
+
+## 0.0.60 · 格子尺度与末位舍入
+
+[LatticeScale](../proofs/FluidMath/LatticeScale.lean)定义包含两端点的半末位误差界。matchesPrint_iff 展开乘积，sandstone_intervals 对所有自然数分母判定唯一相容值 127，sandstone_not_nodes 排除 128，sandstone_viscosity 检查 1/6 的显示精度。前提和缩放见[三维稳态体场](literature/STEADY_VOLUMES.md)。不推断压差实测精度或格子到 SI 的映射。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/LatticeScaleChecks.lean`。[公理检查](../proofs/FluidMath/LatticeScaleChecks.lean)首项仅 propext，其余三项为 propext、Classical.choice、Quot.sound。等级 M2。
