@@ -462,3 +462,38 @@ fn vertex_rounding_reconstructs_first_distance_field_only_in_centered_model() {
         assert_eq!(r.first_bit, [None, Some(7), Some(0), Some(0)][i]);
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首组四份前缀"]
+fn velocity_mask_identifies_an_interval_not_a_unique_grid() {
+    let rows = fluid_data::flowbench::columns::polygon::quantized::mask::audit_at(
+        std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")),
+    )
+    .unwrap();
+    assert_eq!(rows.len(), 10);
+    for (r, re) in rows
+        .iter()
+        .zip([198, 20, 279, 28, 418, 42, 734, 73, 877, 88])
+    {
+        assert_eq!(r.re, re);
+        assert_eq!(
+            (r.wall_still, r.still, r.sdf_disagreements),
+            (80392, 202752, 0)
+        );
+        assert_eq!(r.touches, [0, 0]);
+        assert!(r.compatible());
+        assert_eq!(r.low.fraction(), (874881476460544, 6897343235721));
+        assert_eq!(r.high.fraction(), (3505492110344192, 27589379936523));
+        assert_eq!((r.low.index, r.high.index), (532000, 612128));
+        assert_eq!(r.band, 2816);
+        let [min, max, rms] = r.speed;
+        assert!(0. < min && min < rms && rms < max && max < 0.016);
+        for (e, want) in r
+            .errors
+            .iter()
+            .zip([(0, 0), (2816, 0), (0, 5632), (17688, 0)])
+        {
+            assert_eq!((e.moving_inside, e.still_outside), want);
+        }
+    }
+}

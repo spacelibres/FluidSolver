@@ -214,3 +214,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `segment_cross_sq` 在交换环中证明 (x²+y²)(u²+v²)−(xu+yv)²=(xv−yu)²。与上一轮按单位向量投影的形式不同，此式无需先将量化顶点间的向量归一化。用于实数距离时，仍须确认边非退化、投影在线段内。端点、整数量化和全场结果由 [Rust 另验](FLOWBENCH_VERTICES.md)。
 
 2027-01-02 首次编辑重复尝试修改已更新的版本号，导致检查文件先于定理写入而报未定义。补全定理后通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 0.0.51 · 阈值分类的极值判据
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `mask_interval_iff` 对任意线序及向下封闭的判别条件，证明给定两类各自可达的上、下极值后，全体分类正确等价于接受前者并拒绝后者。取阈值 ≤ d 或 < d 即得两种边界规则。该证明不负责证明几何模型、极值见证或 Rust 扫描无误，见[逐例核查](FLOWBENCH_MASK.md)。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。

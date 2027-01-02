@@ -290,4 +290,24 @@ theorem segment_cross_sq {α : Type*} [CommRing α] (x y u v : α) :
     (x^2 + y^2) * (u^2 + v^2) - (x*u + y*v)^2 = (x*v - y*u)^2 := by
   grind
 
+/-- 低于某阈值便判为内部。只要两组极值可达，任意向下封闭的规则
+    对全部样本判定正确，当且仅当它能分开两个极值。允许开或闭边界。 -/
+theorem mask_interval_iff {ι α : Type*} [LinearOrder α]
+    (t : ι → α) (zero : ι → Prop) (lo hi : ι)
+    (zl : zero lo) (nh : ¬zero hi)
+    (upper : ∀ i, zero i → t i ≤ t lo) (lower : ∀ i, ¬zero i → t hi ≤ t i)
+    (inside : α → Prop) (down : ∀ x y, x ≤ y → inside y → inside x) :
+    (∀ i, zero i ↔ inside (t i)) ↔ inside (t lo) ∧ ¬inside (t hi) := by
+  classical
+  constructor
+  · intro h
+    exact ⟨(h lo).mp zl, fun hy => nh ((h hi).mpr hy)⟩
+  · rintro ⟨hl, hh⟩ i
+    constructor
+    · intro hz
+      exact down _ _ (upper i hz) hl
+    · intro h
+      by_contra hn
+      exact hh (down _ _ (lower i hn) h)
+
 end FluidMath

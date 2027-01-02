@@ -2,6 +2,8 @@
 use super::{Band, N, Polygon, Q, Report, T, UNIT, bounds, cosine, invalid, io, prism, read};
 use std::path::Path;
 
+pub mod mask;
+
 const SIDES: usize = 64;
 type Point = [i128; 2];
 

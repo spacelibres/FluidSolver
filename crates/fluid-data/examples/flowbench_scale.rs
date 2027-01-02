@@ -3,6 +3,7 @@ fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
         [flag] if flag == "--rays" || flag == "--overwrite" => return rays(flag == "--overwrite"),
+        [flag] if flag == "--mask" => return mask(),
         [flag] if flag == "--vertices" => return vertices(),
         [flag] if flag == "--polygon" => return polygon(),
         [flag] if flag == "--columns" => return columns(),
@@ -16,7 +17,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --rays、--overwrite、--support、--fill、--layout、--columns、--polygon、--vertices、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--overwrite、--support、--fill、--layout、--columns、--polygon、--vertices、--mask、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -375,6 +376,36 @@ fn vertices() -> std::io::Result<()> {
             m.max_error,
             m.max_at
         );
+    }
+    Ok(())
+}
+
+fn mask() -> std::io::Result<()> {
+    let rows = fluid_data::flowbench::columns::polygon::quantized::mask::audit_at(
+        std::path::Path::new("."),
+    )?;
+    println!(
+        "re,wall_still,still,sdf_disagreements,touch127,touch128,lo_num,lo_den,lo_index,hi_num,hi_den,hi_index,compatible,endpoint_moving_in,endpoint_still_out,center_moving_in,center_still_out,all_moving_in,all_still_out,any_moving_in,any_still_out,band,min,max,rms"
+    );
+    for r in rows {
+        let (l, m) = r.low.fraction();
+        let (h, n) = r.high.fraction();
+        print!(
+            "{},{},{},{},{},{},{l},{m},{},{h},{n},{},{}",
+            r.re,
+            r.wall_still,
+            r.still,
+            r.sdf_disagreements,
+            r.touches[0],
+            r.touches[1],
+            r.low.index,
+            r.high.index,
+            r.compatible()
+        );
+        for e in r.errors {
+            print!(",{},{}", e.moving_inside, e.still_outside);
+        }
+        println!(",{},{},{},{}", r.band, r.speed[0], r.speed[1], r.speed[2]);
     }
     Ok(())
 }

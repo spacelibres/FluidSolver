@@ -19,3 +19,4 @@ import FluidMath
 #print axioms FluidMath.prism_inner_interval
 #print axioms FluidMath.segment_projection_sq
 #print axioms FluidMath.segment_cross_sq
+#print axioms FluidMath.mask_interval_iff
