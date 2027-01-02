@@ -114,17 +114,25 @@ fn lookup(
     chosen.ok_or("unseen")
 }
 
+#[path = "reuse/consensus.rs"]
+mod consensus;
 #[path = "reuse/increment.rs"]
 mod increment;
 fn main() {
     let method = env::args().nth(1).unwrap();
-    assert!(matches!(method.as_str(), "reuse" | "plane") || increment::accepts(&method));
+    assert!(
+        matches!(method.as_str(), "reuse" | "plane")
+            || increment::accepts(&method)
+            || consensus::accepts(&method)
+    );
     let mut input = String::new();
     io::stdin().read_to_string(&mut input).unwrap();
     let (n, f) = read_force(&input).unwrap();
     assert!(matches!(n, 8 | 16));
     let bank = [load(n, 0), load(n, 1)];
-    let candidate = if increment::accepts(&method) {
+    let candidate = if consensus::accepts(&method) {
+        consensus::predict(n, &bank, &f, &method)
+    } else if increment::accepts(&method) {
         increment::predict(n, &bank, &f, &method)
     } else {
         lookup(n, &bank, &f, method == "plane")

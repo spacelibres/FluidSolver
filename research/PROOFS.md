@@ -392,3 +392,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P02 · 回路相容和对齐增量
 
 [Increment](../proofs/FluidMath/Increment.lean)以 square、path_sum、winding、obstruction 给出闭合方环和跨周期绕行的必要性。isolate 复用 Transport.aligned，balance_shift 与 error_split 分别表明压力梯度和体力同增时平衡不变、总误差可拆分。[依赖检查](../proofs/FluidMath/IncrementChecks.lean)仅见 propext、Classical.choice、Quot.sound。没有证明离散恢复连续压力的充分性，见[增量报告](../reports/INCREMENT.md)。
+
+## P5-P03 · 候选分歧与计数前提
+
+[Consensus](../proofs/FluidMath/Consensus.lean)中 extra 与 equal_size_ambiguous 记录额外计数与总数对调恒等式，same_query、prediction_gap、cancellation 表明同一输入下候选差如何进入压力比较。winding_still_required 继承 Increment.obstruction。[依赖检查](../proofs/FluidMath/ConsensusChecks.lean)前两项不依赖公理，其余只见 propext、Classical.choice、Quot.sound。未证明计数最少最优或候选一致可保证真实精度。见[分歧报告](../reports/CONSENSUS.md)。

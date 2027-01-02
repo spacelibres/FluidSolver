@@ -36,6 +36,8 @@ fn expected(n: usize, term: &str, h: f64) -> Vec<f64> {
                     "none" | "shear" => 0.,
                     "cos" => z.cos(),
                     "x1" => first,
+                    "x3" => (3. * x - 0.23).cos(),
+                    "xyz2" => (2. * (x + y + z) + 0.64).cos(),
                     "y3" => third,
                     "xz2" => (2. * x + 2. * z + 0.72).cos(),
                     "mixed" => first + 0.5 * third,
@@ -50,7 +52,17 @@ fn expected(n: usize, term: &str, h: f64) -> Vec<f64> {
 
 // Compare every relative image of the paired parent that achieves at most
 // the true pair's peak. The worker does not see this pairing.
-fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]]) -> (usize, usize, f64, usize, usize) {
+struct Images {
+    count: usize,
+    distinct: usize,
+    max_gap: f64,
+    low: usize,
+    high: usize,
+    peak: f64,
+    best: f64,
+    tied: Vec<usize>,
+}
+fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]]) -> Images {
     let peak = p
         .iter()
         .flatten()
@@ -62,23 +74,34 @@ fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]]) -> (usize, usize, f64,
     let mut max_gap = 0_f64;
     let mut low = usize::MAX;
     let mut high = 0;
+    let mut tied = Vec::new();
+    let mut best = peak;
     for r in 0..3 {
         'other: for offset in 0..p.len() {
             let shift = [offset % n, offset / n % n, offset / n / n];
             let mut changed = 0;
             let mut gap = 0_f64;
+            let mut score = 0_f64;
             for (i, entry) in q.iter().enumerate() {
                 let coord = [i % n, i / n % n, i / n / n];
                 let [x, y, z] = [0, 1, 2].map(|j| (coord[(j + r) % 3] + shift[j]) % n);
                 let source = p[x + n * (y + n * z)];
                 for (axis, value) in source.into_iter().enumerate() {
                     let j = (axis + r) % 3;
-                    if (value - entry[j]).abs() > peak {
+                    score = score.max((value - entry[j]).abs());
+                    if score > peak {
                         continue 'other;
                     }
                     changed += usize::from(value != entry[j]);
                     gap = gap.max((value - p[i][j]).abs());
                 }
+            }
+            if score < best {
+                tied.clear();
+                best = score;
+            }
+            if score == best {
+                tied.push(changed);
             }
             count += 1;
             distinct += usize::from(gap > 0.);
@@ -88,11 +111,26 @@ fn alternatives(n: usize, p: &[[f64; 3]], q: &[[f64; 3]]) -> (usize, usize, f64,
         }
     }
     assert!(count > 0);
-    (count, distinct, max_gap, low, high)
+    Images {
+        count,
+        distinct,
+        max_gap,
+        low,
+        high,
+        peak,
+        best,
+        tied,
+    }
 }
 
 fn main() {
-    let csv = fs::read_to_string("research/manifests/INCREMENT.csv").unwrap();
+    let later = match std::env::args().nth(1).as_deref() {
+        None => false,
+        Some("consensus") => true,
+        _ => panic!("audit"),
+    };
+    let path = if later { "CONSENSUS" } else { "INCREMENT" };
+    let csv = fs::read_to_string(format!("research/manifests/{path}.csv")).unwrap();
     let mut table = BTreeMap::new();
     for line in csv.lines().skip(1) {
         let d = line.split(',').collect::<Vec<_>>();
@@ -103,9 +141,14 @@ fn main() {
                 .is_none()
         );
     }
-    assert_eq!(table.len(), 420);
+    assert_eq!(table.len(), if later { 684 } else { 420 });
     println!(
-        "case,n,method,status,control,compatible_images,changed_images,max_parent_gap,min_changes,max_changes,mode,quiet,pass_1,delta_relative,delta_peak,delta_pass"
+        "case,n,method,status,control,compatible_images,changed_images,max_parent_gap,min_changes,max_changes,mode,quiet,pass_1,delta_relative,delta_peak,delta_pass{}",
+        if later {
+            ",parent_peak,best_peak,ulp_gap,best_count,kept,attempted"
+        } else {
+            ""
+        }
     );
     for line in include_str!("../../../research/manifests/REUSE_DESIGN.csv")
         .lines()
@@ -116,11 +159,23 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/CONSENSUS_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
     {
         let d = line.split(',').collect::<Vec<_>>();
         let case = d[0];
+        if (!later && case.starts_with('I'))
+            || (later && case.starts_with('H') && !matches!(case, "H0" | "H3" | "H5" | "H6"))
+        {
+            continue;
+        }
         let control = if case.starts_with('G') {
             "G4"
+        } else if case.starts_with('I') {
+            if d[1] == "F6" { "I0" } else { "I8" }
         } else if d[1] == "F6" {
             "H0"
         } else {
@@ -134,7 +189,16 @@ fn main() {
                 let row = &table[&(key, n, "select")];
                 force(&file(&format!("results/{}/{n}/force.csv", row[0]), row[4]))
             };
-            let (count, different, gap, low, high) = alternatives(n, &drive(control), &drive(case));
+            let Images {
+                count,
+                distinct: different,
+                max_gap: gap,
+                low,
+                high,
+                peak,
+                best,
+                tied,
+            } = alternatives(n, &drive(control), &drive(case));
             for name in [
                 "increment",
                 "ignore",
@@ -145,10 +209,49 @@ fn main() {
                 "reuse",
                 "r3-split",
                 "plane",
-            ] {
+            ]
+            .into_iter()
+            .chain(
+                ["first", "support", "unanimous", "consensus"]
+                    .into_iter()
+                    .filter(|_| later),
+            ) {
                 let row = &table[&(case, n, name)];
                 let base = &table[&(control, n, name)];
                 let log = file(&format!("results/{}/{n}/{name}.log", row[0]), row[6]);
+                let suffix = if later {
+                    let steps = peak.to_bits() - best.to_bits();
+                    let mut extra = String::from(",");
+                    if matches!(name, "first" | "support" | "unanimous" | "consensus") {
+                        let summary = log
+                            .lines()
+                            .find_map(|l| l.strip_prefix("choices,"))
+                            .unwrap()
+                            .split(',')
+                            .map(|s| s.parse::<usize>().unwrap())
+                            .collect::<Vec<_>>();
+                        let least = *tied.iter().min().unwrap();
+                        let keep = match name {
+                            "first" => 1,
+                            "unanimous" => tied.len(),
+                            _ => tied.iter().filter(|&&v| v == least).count(),
+                        };
+                        assert_eq!(
+                            summary,
+                            vec![tied.len(), least, *tied.iter().max().unwrap(), keep],
+                            "{case}/{n}/{name}"
+                        );
+                        let attempted = log.lines().filter(|s| s.starts_with("candidate,")).count();
+                        assert!(attempted > 0 && attempted <= keep);
+                        if row[10] == "predicted" {
+                            assert_eq!(attempted, keep);
+                        }
+                        extra = format!("{keep},{attempted}");
+                    }
+                    format!(",{peak:e},{best:e},{steps},{},{extra}", tied.len())
+                } else {
+                    String::new()
+                };
                 let frequency = log
                     .lines()
                     .find_map(|l| l.strip_prefix("integration,"))
@@ -189,7 +292,7 @@ fn main() {
                     stats = format!("{relative:e},{peak:e},{}", relative < 0.01);
                 }
                 println!(
-                    "{case},{n},{name},{},{control},{count},{different},{gap:e},{low},{high},{frequency},{quiet},{},{stats}",
+                    "{case},{n},{name},{},{control},{count},{different},{gap:e},{low},{high},{frequency},{quiet},{},{stats}{suffix}",
                     row[10], row[33]
                 );
             }

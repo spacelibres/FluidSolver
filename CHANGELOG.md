@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.98 — 2027-01-02
+
+### P5 并列匹配与预测分歧
+
+- 新增[第八轮协议](benchmarks/CONSENSUS.md)、[六项代数命题](proofs/FluidMath/Consensus.lean)、[核查报告](reports/CONSENSUS.md)和[配对明细](research/manifests/CONSENSUS_AUDIT.csv)。
+- 相关两包 48 项 Rust 测试、严格 Clippy、Lean 依赖、210 个旧位置回归及本批 684 条记录核对通过。新组单尺度双通过从 8/12 增至 12/12。
+- 四种新选法通过数相同，尚不能确认一致性检查有额外交付收益。I4 细格可因两个浮点间距改变选择，I10 带外遗漏仍存在。
+
+
 ## 0.0.97 — 2027-01-02
 
 ### P5 配对增量与闭合回路

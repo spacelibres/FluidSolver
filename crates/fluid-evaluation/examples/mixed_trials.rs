@@ -204,7 +204,15 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
         base.join("probe90.exe")
     } else if matches!(
         method,
-        "reuse" | "plane" | "increment" | "raw-step" | "ignore"
+        "reuse"
+            | "plane"
+            | "increment"
+            | "raw-step"
+            | "ignore"
+            | "first"
+            | "support"
+            | "unanimous"
+            | "consensus"
     ) {
         base.join("reuse.exe")
     } else {
@@ -272,6 +280,7 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
                     | "rank"
                     | "unseen"
                     | "ambiguous"
+                    | "disagreement"
                     | "curl"
                     | "winding"
                     | "shape"
@@ -321,6 +330,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/CONSENSUS_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|l| l.split(',').collect::<Vec<_>>())
         .find(|v| v[0] == id);
     let parent = task.as_ref().map_or(id.as_str(), |v| v[1]);
@@ -366,8 +380,15 @@ fn main() {
         for m in if task.is_some() { TRANSFER } else { METHODS } {
             invoke(&dir, id, &case, m);
         }
-        if id.starts_with('H') || matches!(id.as_str(), "G4" | "G5" | "G6") {
+        if id.starts_with(['H', 'I']) || matches!(id.as_str(), "G4" | "G5" | "G6") {
             for mode in ["increment", "raw-step", "ignore"] {
+                invoke(&dir, id, &case, mode);
+            }
+        }
+        if id.starts_with('I')
+            || matches!(id.as_str(), "G4" | "G5" | "G6" | "H0" | "H3" | "H5" | "H6")
+        {
+            for mode in ["first", "support", "unanimous", "consensus"] {
                 invoke(&dir, id, &case, mode);
             }
         }

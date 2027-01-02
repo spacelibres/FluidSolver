@@ -41,9 +41,11 @@ pub(super) fn transform(mut case: Case, spec: &[&str]) -> Case {
                 }
             }
             "shear" => {} // change in the parent velocity was applied before translation
-            "x1" | "y3" | "xz2" | "xy3" | "mixed" => {
+            "x1" | "y3" | "xz2" | "xy3" | "mixed" | "x3" | "xyz2" => {
                 let terms: &[(usize, usize, f64, f64)] = match spec[6] {
                     "x1" => &[(1, 1, 1., 0.37)],
+                    "x3" => &[(1, 3, 1., -0.23)],
+                    "xyz2" => &[(7, 2, 1., 0.64)],
                     "y3" => &[(2, 3, 1., -0.58)],
                     "xz2" => &[(5, 2, 1., 0.72)],
                     "xy3" => &[(3, 3, 1., -0.81)],

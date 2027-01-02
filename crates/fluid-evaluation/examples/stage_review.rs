@@ -167,13 +167,23 @@ fn main() {
         None => 0,
         Some("transport") => 1,
         Some("increment") => 2,
+        Some("consensus") => 3,
         _ => panic!("unknown audit"),
     };
     let transport = batch != 0;
     let phase = if transport { "P5" } else { "P4" };
     if transport {
         let mut designs = read("research/manifests/REUSE_DESIGN.csv");
-        if batch == 2 {
+        if batch == 3 {
+            for row in read("research/manifests/CONSENSUS_DESIGN.csv")
+                .lines()
+                .skip(1)
+            {
+                designs.push_str(row);
+                designs.push('\n');
+            }
+        }
+        if batch >= 2 {
             for row in read("research/manifests/INCREMENT_DESIGN.csv")
                 .lines()
                 .skip(1)
@@ -195,17 +205,19 @@ fn main() {
         let r: Value = serde_json::from_str(line).unwrap();
         let run = r["id"].as_str().unwrap();
         if !run.starts_with(&format!("{phase}-SIM-"))
-            || (transport && r["version"] != ["", "0.0.96", "0.0.97"][batch])
+            || (transport && r["version"] != ["", "0.0.96", "0.0.97", "0.0.98"][batch])
         {
             continue;
         }
         assert_eq!(read(&format!("results/{run}/run.json")).trim(), line);
         assert!(ledger.insert(run.to_string(), r).is_none());
     }
-    assert_eq!(ledger.len(), [51, 10, 14][batch]);
+    assert_eq!(ledger.len(), [51, 10, 14, 18][batch]);
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    let batches: &[&str] = if batch == 2 {
+    let batches: &[&str] = if batch == 3 {
+        &["CONSENSUS"]
+    } else if batch == 2 {
         &["INCREMENT"]
     } else if transport {
         &["TRANSPORT"]
@@ -268,6 +280,8 @@ fn main() {
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
             let expected = if !transport {
                 [9, 11, 9, 11, 15, 20][i]
+            } else if batch == 3 {
+                19
             } else if batch == 2 {
                 15
             } else if source.starts_with('G') {
@@ -280,5 +294,5 @@ fn main() {
         }
     }
     assert!(ledger.is_empty());
-    assert_eq!(seen.len(), [1363, 272, 420][batch]);
+    assert_eq!(seen.len(), [1363, 272, 420, 684][batch]);
 }

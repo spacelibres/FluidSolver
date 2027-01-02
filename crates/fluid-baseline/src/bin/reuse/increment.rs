@@ -91,7 +91,7 @@ fn scale(n: usize, d: &[Vector], noise: f64) -> Check<usize> {
     fit.ok_or("shape")
 }
 
-fn correct(n: usize, d: &[Vector], bound: f64, mode: &str) -> Check<Vec<f64>> {
+pub(super) fn correct(n: usize, d: &[Vector], bound: f64, mode: &str) -> Check<Vec<f64>> {
     let peak = d.iter().flatten().map(|x| x.abs()).fold(0., f64::max);
     let eps = f64::EPSILON * bound;
     eprintln!("difference,{peak:e},{eps:e}");
