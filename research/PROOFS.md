@@ -250,3 +250,9 @@
 [Ethier](../proofs/FluidMath/Ethier.lean) 在交换环上证明四个条件命题。依[解析输入](ETHIER_INPUTS.md)的符号，a、b、c 依次为 kA sin α、kB sin β、kC sin γ，d、e、f 为相应余弦项。代入已求导的速度梯度，`ethier_gradient` 给出散度为零及旋度等于速度。`ethier_energy` 将模平方展开成三对平方和与交叉项。实际得到二倍压力的相反数还需实数的三角恒等式。
 
 `beltrami_balance` 由两个旋度分量、压力梯度、衰减和拉普拉斯的假设得到一个动量分量为零。`ethier_momentum` 复用梯度定理并循环调用三次该分量定理。没有证明三角函数的导数、连续解唯一性、求积误差或 Rust 实现。2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/EthierChecks.lean`，[四项公理检查](../proofs/FluidMath/EthierChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 0.0.59 · 父实验的登记顺序与用途约束
+
+[Lineage](../proofs/FluidMath/Lineage.lean) 采用 Mathlib 的 Relation.TransGen 描述非空依赖路径。由每条父边的行号严格递增，`lineage_before` 归纳得到整条路径的端点有序，再由 `lineage_acyclic` 排除回路。若每条边都传播某限制，`lineage_restriction` 推出沿任一非空路径都保持该限制。`lineage_no_promotion` 再结合资格与限制互斥，排除通过多父项获得相应资格。只覆盖登记的关系和上述前提，未证明清单完整、实际文件访问权限或 Rust 实现正确。
+
+2027-01-02 完成 `lake --wfail build` 与 `lake env lean FluidMath/LineageChecks.lean`。[四个命题](../proofs/FluidMath/LineageChecks.lean)均无公理依赖。等级 M2。对应[实际证据核查](HL_LINEAGE.md)。

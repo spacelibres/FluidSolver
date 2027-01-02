@@ -113,3 +113,16 @@ fn d16_native_recalculation_does_not_certify_upstream_convergence() {
     assert!(text.contains("P2-D16-020") && text.contains("1.835e-6"));
     assert!(text.contains("待查"));
 }
+
+#[test]
+fn public_lineage_traces_calibration_without_opening_labels() {
+    let out = invoke(&["--lineage"]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8(out.stdout).unwrap();
+    assert!(s.contains("直接实验 85") && s.contains("混合证据 14") && s.contains("校准父项 6"));
+    assert!(s.contains("HL-039、HL-040、HL-041") && !s.contains("复核"));
+}

@@ -10,3 +10,4 @@ public import FluidMath.FieldScale
 public import FluidMath.PressureScore
 public import FluidMath.FaceFlux
 public import FluidMath.Ethier
+public import FluidMath.Lineage

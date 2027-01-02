@@ -1,4 +1,6 @@
 //! 从已审定的反馈重建当前可用规则。只读科研台账，不加载数据或候选模型。
+#[path = "hl-review/lineage.rs"]
+mod lineage;
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -193,14 +195,16 @@ impl Ledger {
 fn run() -> Result<String, String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let [query] = args.as_slice() else {
-        return Err("用法：hl-review --check 或 hl-review D01".into());
+        return Err("用法：hl-review --check、--lineage、--lineage-local 或 D01".into());
     };
     let load = |file| fs::read_to_string(file).map_err(|e| format!("{file} {e}"));
-    Ledger::replay(
-        &load("research/EXPERIMENTS.jsonl")?,
-        &load("research/HEURISTICS.jsonl")?,
-    )?
-    .report(query)
+    let experiments = load("research/EXPERIMENTS.jsonl")?;
+    let ledger = Ledger::replay(&experiments, &load("research/HEURISTICS.jsonl")?)?;
+    let audit = lineage::check(&ledger, &experiments, query == "--lineage-local")?;
+    match query.as_str() {
+        "--lineage" | "--lineage-local" => Ok(audit),
+        _ => ledger.report(query),
+    }
 }
 
 fn main() -> std::process::ExitCode {
