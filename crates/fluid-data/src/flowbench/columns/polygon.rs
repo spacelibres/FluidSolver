@@ -2,6 +2,8 @@
 use super::{Band, N, Q, bounds, invalid, io, read};
 use std::{f64::consts::PI, path::Path};
 
+pub mod quantized;
+
 const T: i128 = 1 << 50;
 const UNIT: i128 = 254 * T;
 

@@ -443,3 +443,22 @@ fn matching_masks_do_not_certify_exact_polygons() {
         }
     }
 }
+
+#[test]
+#[ignore = "需要 D02 首份 X 前缀"]
+fn vertex_rounding_reconstructs_first_distance_field_only_in_centered_model() {
+    let rows = fluid_data::flowbench::columns::polygon::quantized::audit_at(std::path::Path::new(
+        concat!(env!("CARGO_MANIFEST_DIR"), "/../.."),
+    ))
+    .unwrap();
+    assert_eq!(rows.len(), 4);
+    for (i, r) in rows.iter().enumerate() {
+        assert_eq!((r.model.vertex, r.shift), (i < 2, i % 2 != 0));
+        assert_eq!(r.model.signs, 0);
+        assert_eq!(r.model.outside, [0, 579892, 1826536, 1826536][i]);
+        assert_eq!(r.strict, [2097152, 1049804, 270616, 270616][i]);
+        assert_eq!(r.model.midpoint + r.strict, 128usize.pow(3));
+        assert_eq!(r.bit_diff, r.model.midpoint);
+        assert_eq!(r.first_bit, [None, Some(7), Some(0), Some(0)][i]);
+    }
+}

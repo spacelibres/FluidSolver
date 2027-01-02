@@ -3,6 +3,7 @@ fn main() -> std::io::Result<()> {
     let mode = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => "all",
         [flag] if flag == "--rays" || flag == "--overwrite" => return rays(flag == "--overwrite"),
+        [flag] if flag == "--vertices" => return vertices(),
         [flag] if flag == "--polygon" => return polygon(),
         [flag] if flag == "--columns" => return columns(),
         [flag] if flag == "--layout" => return layout(),
@@ -15,7 +16,7 @@ fn main() -> std::io::Result<()> {
         [flag] if flag == "--partition" => "partition",
         _ => {
             return Err(std::io::Error::other(
-                "仅支持 --rays、--overwrite、--support、--fill、--layout、--columns、--polygon、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
+                "仅支持 --rays、--overwrite、--support、--fill、--layout、--columns、--polygon、--vertices、--strides、--balance、--neighborhood、--blocks、--partition 或不传参数",
             ));
         }
     };
@@ -347,6 +348,32 @@ fn polygon() -> std::io::Result<()> {
             r.relaxed,
             r.max_error,
             r.max_at
+        );
+    }
+    Ok(())
+}
+
+fn vertices() -> std::io::Result<()> {
+    let rows =
+        fluid_data::flowbench::columns::polygon::quantized::audit_at(std::path::Path::new("."))?;
+    println!(
+        "vertex,shift,signs,outside,midpoint,strict,unknown,bit_diff,first_bit,max_error,max_at"
+    );
+    for r in rows {
+        let m = r.model;
+        let first = r.first_bit.map_or(String::new(), |i| i.to_string());
+        println!(
+            "{},{},{},{},{},{},{},{},{first},{},{}",
+            m.vertex,
+            r.shift,
+            m.signs,
+            m.outside,
+            m.midpoint,
+            r.strict,
+            128usize.pow(3) - m.midpoint - r.strict,
+            r.bit_diff,
+            m.max_error,
+            m.max_at
         );
     }
     Ok(())

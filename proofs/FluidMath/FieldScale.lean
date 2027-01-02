@@ -284,4 +284,10 @@ theorem segment_projection_sq {α : Type*} [CommRing α] (x y u v a b : α)
     (x*u + y*v - a)^2 + (y*u - x*v - b)^2 := by
   grind
 
+/-- 量化顶点后边长不再相等。在边内投影分支可直接使用叉积，
+    不需要预先把边向量 (u,v) 归一化。 -/
+theorem segment_cross_sq {α : Type*} [CommRing α] (x y u v : α) :
+    (x^2 + y^2) * (u^2 + v^2) - (x*u + y*v)^2 = (x*v - y*u)^2 := by
+  grind
+
 end FluidMath

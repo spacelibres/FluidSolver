@@ -208,3 +208,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `segment_projection_sq` 以 u²+v²=1 为前提，在交换环中证明将点投影到 (u,v) 与 (−v,u) 后，两坐标相对 (a,b) 的平方差之和与原坐标下的平方距离相同。该命题不含投影参数截断、最近边选择、方向余弦近似或实际数据。[正棱柱检验](FLOWBENCH_POLYGON.md)另用有限线段及区间。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`，[公理检查](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 量化边的叉积
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `segment_cross_sq` 在交换环中证明 (x²+y²)(u²+v²)−(xu+yv)²=(xv−yu)²。与上一轮按单位向量投影的形式不同，此式无需先将量化顶点间的向量归一化。用于实数距离时，仍须确认边非退化、投影在线段内。端点、整数量化和全场结果由 [Rust 另验](FLOWBENCH_VERTICES.md)。
+
+2027-01-02 首次编辑重复尝试修改已更新的版本号，导致检查文件先于定理写入而报未定义。补全定理后通过 `lake --wfail build` 与 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理查询](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2。

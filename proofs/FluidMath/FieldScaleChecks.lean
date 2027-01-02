@@ -18,3 +18,4 @@ import FluidMath
 #print axioms FluidMath.prismDistance_from_slice
 #print axioms FluidMath.prism_inner_interval
 #print axioms FluidMath.segment_projection_sq
+#print axioms FluidMath.segment_cross_sq
