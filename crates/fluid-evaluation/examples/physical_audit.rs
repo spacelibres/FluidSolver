@@ -309,9 +309,13 @@ fn force_projection(
     })
 }
 
+#[path = "physical_audit/remainder.rs"]
+mod remainder;
 fn main() {
+    let mut replay = remainder::Replay::default();
+    let diagnose = std::env::args().nth(1).as_deref() == Some("remainder");
     let precision = match std::env::args().nth(1).as_deref() {
-        None => false,
+        None | Some("remainder") => false,
         Some("precision") => true,
         _ => panic!("audit mode"),
     };
@@ -331,7 +335,9 @@ fn main() {
         assert!(rows.insert((r[1], r[2], r[3]), r).is_none());
     }
     assert_eq!(rows.len(), 720);
-    if precision {
+    if diagnose {
+        remainder::Replay::header();
+    } else if precision {
         println!(
             "family,environment,base,case,offset,n,saved_u,roundtrip_delta,solver_delta,roundtrip_u,output_u,output_lattice,reference_lattice,output_worst,strict,force_peak,scaled_force_peak"
         );
@@ -368,6 +374,18 @@ fn main() {
             let physical = expected(r, n, true);
             let unit = expected(r, n, false);
             check_change(&a, &b, r, &physical, n);
+            if diagnose {
+                replay.pair(
+                    [base, id].map(|name| rows[&(name, size, "return-loop")].as_slice()),
+                    r,
+                    &grid,
+                    &unit,
+                    &physical,
+                    offset,
+                );
+                count += 6;
+                continue;
+            }
             for method in [
                 "b2-512",
                 "b3",

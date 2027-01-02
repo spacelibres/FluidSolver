@@ -468,3 +468,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ### P5-P15 补充 · 配对变化的表示误差
 
 [Precision](../proofs/FluidMath/Precision.lean)中 lattice 核对两个整数倍之差，gap 给出相邻格点间的条件距离界。partition、interference、budget 分别核对分解、交叉项与三角不等式。[公理核查](../proofs/FluidMath/PrecisionChecks.lean)仅见 propext、Classical.choice、Quot.sound。未形式化 f64 运算、端点间距计算或连续参考的不确定度。见[精度复核](../reports/PRECISION.md)。
+
+### P5-P15 补充 · 两步余量传播
+
+[Remainder](../proofs/FluidMath/Remainder.lean)中 split 和 transport 分解加法与乘法的残差，difference 和 identical_high 说明相同高位无法记录低位变化，stages 将读出与重建误差分开。[公理核查](../proofs/FluidMath/RemainderChecks.lean)仅见 propext、Classical.choice、Quot.sound。仅为实数恒等式，未证明任意浮点输入的低位计算精度，见[消融](../reports/REMAINDER.md)。

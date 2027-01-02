@@ -6,6 +6,8 @@ use std::{
 };
 #[path = "identify.rs"]
 mod identify;
+#[path = "remainder.rs"]
+mod remainder;
 #[path = "repair.rs"]
 mod repair;
 fn longitudinal(m: &str) -> bool {
@@ -34,7 +36,8 @@ fn weak(m: &str) -> bool {
     longitudinal(m) || matches!(m, "old-cut" | "loose-cut" | "free-cut" | "faint")
 }
 pub(super) fn accepts(m: &str) -> bool {
-    m == "joined"
+    remainder::accepts(m)
+        || m == "joined"
         || identify::accepts(m)
         || weak(m)
         || repair::accepts(m)
@@ -171,6 +174,8 @@ fn convection(frame: &Frame, active: &[(Key, Triple)]) -> BTreeMap<Key, Triple> 
 }
 
 pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
+    let fine = remainder::accepts(mode).then_some(mode);
+    let mode = if fine.is_some() { "return-loop" } else { mode };
     let joined = mode == "joined" || (identify::multi(mode) && mode != "apart");
     let trial = if mode == "joined" { "isolate" } else { mode };
     let mode = if identify::accepts(trial) {
@@ -259,9 +264,15 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
         }
     }
     let strong_count = velocity.len();
+    let initial = fine.map(|_| velocity.clone());
     if identify::accepts(trial) {
         identify::select(&frame, f, trial, scale, &mut velocity, &mut p)?;
     }
+    let plan = match (fine, initial) {
+        (Some(m), Some(rows)) => Some(remainder::Plan::new(&frame, f, m, &rows, &mut velocity)?),
+        _ => None,
+    };
+    let snapshot = plan.as_ref().map(|_| velocity.clone());
     // Preserve original membership through any later reordering or removal.
     let selected: std::collections::BTreeSet<_> = if joined {
         velocity[strong_count..].iter().map(|r| r.0).collect()
@@ -316,6 +327,14 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
             eprintln!("part,{x},{y},{z},{u:e},{v:e},{w:e},{a:e},{b:e}");
         }
     }
+    if let Some(original) = snapshot
+        && (original.len() != velocity.len()
+            || original.iter().zip(&velocity).any(|((a, u), (b, v))| {
+                a != b || u.iter().zip(v).any(|(x, y)| x.0 != y.0 || x.1 != y.1)
+            }))
+    {
+        return Err("residual");
+    }
     let is_selected = |key: Key| selected.contains(&key);
     if joined {
         for &(key, u) in &velocity {
@@ -348,6 +367,9 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
             for j in 0..3 {
                 r[j] += tail[j];
             }
+        }
+        if let Some(plan) = &plan {
+            plan.assemble(&frame, &velocity, x, r);
         }
         for (&key, &value) in &p {
             r[3] += (value * Pair::rot(phase(frame.wave(key)))).0;
