@@ -26,23 +26,26 @@ pub fn slope(n: usize, x: &[f64], i: usize, axis: usize) -> f64 {
     (x[shifted(n, i, axis, true)] - x[i]) * n as f64
 }
 
-fn divergence(n: usize, u: &[Vector], i: usize) -> f64 {
+fn divergence(n: usize, u: &[Vector], i: usize, lengths: Vector) -> f64 {
     (0..3)
-        .map(|a| u[i][a] - u[shifted(n, i, a, false)][a])
+        .map(|a| (u[i][a] - u[shifted(n, i, a, false)][a]) / lengths[a])
         .sum::<f64>()
         * n as f64
 }
 
 pub fn max_div(n: usize, u: &[Vector]) -> f64 {
+    max_div_on(n, u, [1.; 3])
+}
+pub fn max_div_on(n: usize, u: &[Vector], lengths: Vector) -> f64 {
     (0..u.len())
-        .map(|i| divergence(n, u, i).abs())
+        .map(|i| divergence(n, u, i, lengths).abs())
         .fold(0., f64::max)
 }
 
-fn rate(n: usize, u: &[Vector], i: usize, a: usize) -> f64 {
-    let h_inv = n as f64;
+fn rate(n: usize, u: &[Vector], i: usize, a: usize, lengths: Vector) -> f64 {
     let mut total = 0.;
-    for b in 0..3 {
+    for (b, length) in lengths.into_iter().enumerate() {
+        let h_inv = n as f64 / length;
         let prev = shifted(n, i, b, false);
         let next = shifted(n, i, b, true);
         let transport = if a == b {
@@ -88,9 +91,9 @@ fn channels(n: usize, mut data: Vec<[f64; 2]>, inverse: bool) -> Vec<[f64; 2]> {
     data
 }
 
-fn balance(n: usize, raw: &[Vector]) -> Vec<f64> {
+fn balance(n: usize, raw: &[Vector], lengths: Vector) -> Vec<f64> {
     let rhs = (0..raw.len())
-        .map(|i| [divergence(n, raw, i), 0.])
+        .map(|i| [divergence(n, raw, i, lengths), 0.])
         .collect();
     let mut waves = channels(n, rhs, false);
     let loss: Vec<_> = (0..n)
@@ -98,7 +101,9 @@ fn balance(n: usize, raw: &[Vector]) -> Vec<f64> {
         .collect();
     waves[0] = [0.; 2];
     for (i, z) in waves.iter_mut().enumerate().skip(1) {
-        let factor = -(loss[i % n] + loss[i / n % n] + loss[i / (n * n)]);
+        let factor = -(loss[i % n] / lengths[0].powi(2)
+            + loss[i / n % n] / lengths[1].powi(2)
+            + loss[i / (n * n)] / lengths[2].powi(2));
         z[0] /= factor;
         z[1] /= factor;
     }
@@ -112,19 +117,23 @@ fn balance(n: usize, raw: &[Vector]) -> Vec<f64> {
 }
 
 pub fn step(n: usize, u: &[Vector], body: &[Vector]) -> State {
+    step_on(n, u, body, [1.; 3])
+}
+pub fn step_on(n: usize, u: &[Vector], body: &[Vector], lengths: Vector) -> State {
+    assert!(lengths.into_iter().all(|v| v.is_finite() && v > 0.));
     assert_eq!(u.len(), n.pow(3));
     assert_eq!(body.len(), u.len());
     assert!(u.iter().chain(body).flatten().all(|x| x.is_finite()));
     let raw: Vec<_> = body
         .iter()
         .enumerate()
-        .map(|(i, f)| std::array::from_fn(|a| rate(n, u, i, a) + f[a]))
+        .map(|(i, f)| std::array::from_fn(|a| rate(n, u, i, a, lengths) + f[a]))
         .collect();
-    let pressure = balance(n, &raw);
+    let pressure = balance(n, &raw, lengths);
     let acceleration: Vec<Vector> = raw
         .iter()
         .enumerate()
-        .map(|(i, v)| std::array::from_fn(|a| v[a] - slope(n, &pressure, i, a)))
+        .map(|(i, v)| std::array::from_fn(|a| v[a] - slope(n, &pressure, i, a) / lengths[a]))
         .collect();
     let velocity = u
         .iter()
@@ -170,10 +179,10 @@ mod tests {
         let n = 4;
         let mut u = vec![[0.; 3]; 64];
         u[63] = [1., 2., 3.];
-        assert_eq!(divergence(n, &u, 63), 24.);
-        assert_eq!(divergence(n, &u, 60), -4.);
-        assert_eq!(divergence(n, &u, 51), -8.);
-        assert_eq!(divergence(n, &u, 15), -12.);
+        assert_eq!(divergence(n, &u, 63, [1.; 3]), 24.);
+        assert_eq!(divergence(n, &u, 60, [1.; 3]), -4.);
+        assert_eq!(divergence(n, &u, 51, [1.; 3]), -8.);
+        assert_eq!(divergence(n, &u, 15, [1.; 3]), -12.);
     }
     #[test]
     #[should_panic]

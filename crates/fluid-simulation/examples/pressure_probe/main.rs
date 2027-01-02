@@ -1,5 +1,6 @@
-//! Run from the repository root with `pressure_probe low` or `pressure_probe high`.
+//! Run from the repository root with `pressure_probe low` or `pressure_probe high`. Use cube or stretch for geometry contrasts.
 mod dynamics;
+mod geometry;
 use dynamics::{State, Vector, max_div, slope, step};
 use std::f64::consts::TAU;
 const EPS: f64 = 1e-10;
@@ -149,10 +150,14 @@ fn run(c: Case) -> ([f64; 2], bool) {
     (errors, ok)
 }
 fn main() {
+    let arg = std::env::args().nth(1);
+    if matches!(arg.as_deref(), Some("cube" | "stretch")) {
+        return geometry::experiment(arg.as_deref() == Some("stretch"));
+    }
     let (m, phase) = match std::env::args().nth(1).as_deref() {
         Some("low") => (1., [0.; 3]),
         Some("high") => (2., [0.31, -0.47, 0.19]),
-        _ => panic!("low or high"),
+        _ => panic!("low, high, cube or stretch"),
     };
     let mut pass = true;
     let mut last: Option<[f64; 2]> = None;
