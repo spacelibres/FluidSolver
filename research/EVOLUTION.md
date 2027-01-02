@@ -220,3 +220,7 @@ SIM-H06 的八点失效推动了[全场对照](PRESSURE_PROBE.md)。新问题是
 ## SIM-H09 · 事前登记
 
 [预测协议](PRESSURE_FORECAST.md)从 SIM-H08 的事后解释导出三种可被新工况否定的诊断规则。冻结[24 行预测](manifests/PRESSURE_FORECAST.csv)，LF 摘要 `7e8ba7242d75aeb37e65f9750b3cb8a6931f5a59d957a6bf1e99cd954ba40575`。两次生成一致。此处不登记物理检验成绩。
+
+## SIM-H09 · 前瞻结果
+
+[031 至 034](../reports/PRESSURE_OBSERVATIONS.md)以冻结提交 `a164f94` 为基点。Z、I、C 依次通过 6、18、24 项。I 在同频偏移组的六个配对均失效。保留原规则、错误和相位修订。后续遇到相位不明、格点混叠或采样不完整，不能直接使用正交合成。预报只覆盖本组单步势力残余，不计为 P4 候选成绩或独立裁判验证。
