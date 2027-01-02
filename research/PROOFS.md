@@ -480,3 +480,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ### P5-P16 补充 · 原尺度的表示条件
 
 [PhysicalRounding](../proofs/FluidMath/PhysicalRounding.lean) 的 shift 分解两端合并低位和单位缩放的误差。lower 使用 Precision.gap，在目标被相邻格点夹住、输出差不落入开区间的条件下给出平方和下界。excluded 说明当下界达到目标能量的万分之一时严格 1% 门槛不可满足。[公理核查](../proofs/FluidMath/PhysicalRoundingChecks.lean)仅见 propext、Classical.choice、Quot.sound。[已见场应用](../reports/PHYSICAL_ROUNDING.md)依赖实测间距，未对浮点舍入作区间认证。
+
+## P5-P17 · 由相消条件构造缺项
+
+[Chain](../proofs/FluidMath/Chain.lean) 中 hidden 给出两个相邻谐波系数同时相消的代数条件，present 验证非零剪切和幅度时两项本身均非零，separated 给出小于半峰时无法入选的条件。[公理核查](../proofs/FluidMath/ChainChecks.lean)仅见 propext、Classical.choice、Quot.sound。与[轨迹](../reports/CHAIN.md)分开核验，未形式化三角展开或证明求解过程收敛。

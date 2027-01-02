@@ -20,19 +20,25 @@ fn value(s: &str) -> f64 {
     v
 }
 fn main() {
-    let csv = fs::read_to_string("research/manifests/ADMISSION.csv").unwrap();
+    let chain = std::env::args().nth(1).as_deref() == Some("chain");
+    let name = if chain { "CHAIN" } else { "ADMISSION" };
+    let csv = fs::read_to_string(format!("research/manifests/{name}.csv")).unwrap();
     let mut table = BTreeMap::new();
     for line in csv.lines().skip(1) {
         let r = line.split(',').collect::<Vec<_>>();
         assert_eq!(r.len(), 34);
         assert!(table.insert((r[1], r[2], r[3]), r).is_none());
     }
-    assert_eq!(table.len(), 1344);
+    assert_eq!(table.len(), if chain { 240 } else { 1344 });
     println!(
-        "case,n,method,status,pass_1,rel_u,rel_p,physics,steps,initial,final,limit,max_active,expansions,last_width,proposal,decisions,inside,missing,wall_s"
+        "case,n,method,status,pass_1,rel_u,rel_p,physics,steps,initial,final,limit,max_active,expansions,last_width,proposal,decisions,inside,missing,wall_s{}",
+        if chain { ",added" } else { "" }
     );
     for (&(id, n, name), r) in &table {
-        let adaptive = matches!(name, "admit" | "instant" | "defer" | "flood");
+        let adaptive = matches!(
+            name,
+            "single-admit" | "admit" | "instant" | "defer" | "flood"
+        );
         if !adaptive && !matches!(name, "once" | "four" | "repair" | "locked" | "phase") {
             continue;
         }
@@ -93,7 +99,8 @@ fn main() {
                     assert_eq!(allowed, record[2].parse::<usize>().unwrap());
                     proposal = record[3].parse::<usize>().unwrap();
                     assert!(proposal >= allowed && proposal.is_multiple_of(2));
-                    let grow = missing > tol
+                    let grow = !(name == "single-admit" && !decisions.is_empty())
+                        && missing > tol
                         && match name {
                             "instant" => true,
                             "defer" => inside <= tol,
@@ -140,8 +147,46 @@ fn main() {
                 steps[0][3], steps[stop][3], steps[0][6]
             );
         }
+        let suffix = if chain {
+            let mut keys = std::collections::BTreeSet::new();
+            let mut entries = vec![];
+            let mut step = 0;
+            let mut needed = 0;
+            for line in log.lines() {
+                if let Some(row) = line.strip_prefix("repair,") {
+                    step = row.split(',').next().unwrap().parse::<usize>().unwrap();
+                }
+                if let Some(row) = line.strip_prefix("screen,") {
+                    let widths = row
+                        .split(',')
+                        .skip(2)
+                        .map(|x| x.parse::<usize>().unwrap())
+                        .collect::<Vec<_>>();
+                    if widths[1] <= 96 {
+                        needed += widths[1] - widths[0];
+                    }
+                }
+                if let Some(row) = line.strip_prefix("added,") {
+                    let v: [i32; 3] = row
+                        .split(',')
+                        .map(|x| x.parse().unwrap())
+                        .collect::<Vec<_>>()
+                        .try_into()
+                        .unwrap();
+                    assert!(keys.insert((step, v)));
+                    entries.push(format!("{step}:{}", row.replace(',', "/")));
+                }
+            }
+            assert_eq!(keys.len(), needed);
+            for &(i, k) in &keys {
+                assert!(keys.contains(&(i, k.map(|x| -x))));
+            }
+            format!(",{}", entries.join("|"))
+        } else {
+            String::new()
+        };
         println!(
-            "{id},{n},{name},{},{},{},{},{},{details},{}",
+            "{id},{n},{name},{},{},{},{},{},{details},{}{suffix}",
             r[10], r[33], r[18], r[21], r[17], r[7]
         );
     }

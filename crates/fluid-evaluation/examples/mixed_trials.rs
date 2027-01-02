@@ -203,6 +203,26 @@ fn build(row: &[&str], n: usize) -> Case {
                 imposed = 0.05 * w * w * field[axis] + a * c * w * y.cos() * x.cos();
                 check = 0.05 * w.powi(2) * field[axis] + u[0] * c * w * x.cos();
             }
+            if matches!(row[1], "chain-check" | "single-check") && j == 2 {
+                assert!(b == 0. && 6. * k < n as f64);
+                // Shear advection shifts the transverse index by one.
+                let s = a / (0.05 * w);
+                let chain = row[1] == "chain-check";
+                let e = -s * c / if chain { 2. + s * s / 20. } else { 2. };
+                let d = if chain { s * e / 10. } else { 0. };
+                let base = c * x.sin();
+                let first = e * x.cos() * y.cos();
+                let second = d * x.sin() * (2. * y).cos();
+                field[axis] = base + first + second;
+                let dx = c * x.cos() - e * x.sin() * y.cos() + d * x.cos() * (2. * y).cos();
+                check = 0.05 * w * w * (base + 2. * first + 5. * second) + a * w * y.cos() * dx;
+                let tail = if chain {
+                    d * x.cos() * (3. * y).cos()
+                } else {
+                    -e * x.sin() * (2. * y).cos()
+                };
+                imposed = 0.05 * w * w * base + 0.5 * a * w * (tail - e * x.sin());
+            }
             if row[1] == "cancel-check" && j == 2 {
                 assert!(4. * k < n as f64);
                 let e = -a * c / (0.1 * w);
@@ -502,6 +522,7 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
 }
 fn main() {
     let args = env::args().skip(1).collect::<Vec<_>>();
+    let chain = args.get(2).is_some_and(|s| s == "chain");
     let limits = args.get(2).is_some_and(|s| s == "limits");
     let physical_batch = args.get(2).is_some_and(|s| s == "physical");
     let sideband = args.get(2).is_some_and(|s| s == "sideband");
@@ -509,9 +530,10 @@ fn main() {
         [id, out, _] if sideband && id.starts_with(['R', 'S', 'T']) => (id, out, false),
         [id, out, _] if physical_batch && id.starts_with('U') => (id, out, false),
         [id, out, _] if limits && id.starts_with('V') => (id, out, false),
-        [id, out] if !id.starts_with(['S', 'T', 'U', 'V']) => (id, out, false),
+        [id, out, _] if chain && id.starts_with('W') => (id, out, false),
+        [id, out] if !id.starts_with(['S', 'T', 'U', 'V', 'W']) => (id, out, false),
         [id, out, mode] if mode == "multi" && id.starts_with(['R', 'S']) => (id, out, true),
-        _ => panic!("id folder [multi|sideband|physical|limits]"),
+        _ => panic!("id folder [multi|sideband|physical|limits|chain]"),
     };
     let more = include_str!("../../../research/manifests/RESPONSE_DESIGN.csv");
     let task = include_str!("../../../research/manifests/REUSE_DESIGN.csv")
@@ -605,6 +627,11 @@ fn main() {
                 .skip(1),
         )
         .chain(
+            include_str!("../../../research/manifests/CHAIN_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
+        .chain(
             include_str!("../../../research/manifests/WEAK_LIMITS_DESIGN.csv")
                 .lines()
                 .skip(1),
@@ -625,6 +652,8 @@ fn main() {
                         | "twist-check"
                         | "second-check"
                         | "both-check"
+                        | "chain-check"
+                        | "single-check"
                 )
         })
         .expect("restricted partition");
@@ -659,8 +688,21 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        if physical_batch || limits {
-            let methods: &[&str] = if limits {
+        if physical_batch || limits || chain {
+            let methods: &[&str] = if chain {
+                &[
+                    "b2-512",
+                    "b3",
+                    "phase",
+                    "locked",
+                    "repair",
+                    "single-admit",
+                    "admit",
+                    "defer",
+                    "instant",
+                    "flood",
+                ]
+            } else if limits {
                 &[
                     "b2-512",
                     "b3",

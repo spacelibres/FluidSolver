@@ -3,7 +3,7 @@ use super::{BTreeMap, Frame, Key, Pair, Trial, Triple, convection, norm2, peak, 
 
 use std::collections::BTreeSet;
 fn selective(m: &str) -> bool {
-    matches!(m, "admit" | "defer" | "instant" | "flood")
+    matches!(m, "admit" | "defer" | "instant" | "flood" | "single-admit")
 }
 
 pub(super) fn accepts(mode: &str) -> bool {
@@ -104,6 +104,7 @@ fn screen(
     }
     let open = missing > tol
         && match mode {
+            "sealed" => false,
             "instant" => true,
             "defer" => inside <= tol,
             _ => missing > inside,
@@ -126,6 +127,9 @@ fn screen(
     if width > 96 {
         return Err("rank");
     }
+    for [x, y, z] in &additions {
+        eprintln!("added,{x},{y},{z}");
+    }
     allowed.extend(additions);
     next.retain(|k, _| allowed.contains(k));
     Ok(())
@@ -145,6 +149,7 @@ pub(super) fn refine(
     if selective(mode) && allowed.len() > 96 {
         return Err("rank");
     }
+    let original_width = allowed.len();
     let limit = match mode {
         "once" => 1,
         "twice" => 2,
@@ -184,7 +189,12 @@ pub(super) fn refine(
             return Ok(());
         }
         if selective(mode) {
-            screen(mode, &mut allowed, &gaps, &mut next, tol)?;
+            let rule = if mode == "single-admit" && allowed.len() > original_width {
+                "sealed"
+            } else {
+                mode
+            };
+            screen(rule, &mut allowed, &gaps, &mut next, tol)?;
         }
         if next.len() > 96 {
             return Err("rank");
