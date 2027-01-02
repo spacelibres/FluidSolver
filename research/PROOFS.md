@@ -384,3 +384,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P4-P05 · 混合读数与继续探测的条件
 
 [ProbeOrder](../proofs/FluidMath/ProbeOrder.lean)以 mix 表示在交叉项为零时的混合读数，ambiguity 给出等权中点，single_left 给出孤立项读数。keep_searching 由 ResponseSelection.missing 推出遗漏可见分量时残差非零。even_only 仅证明正反奇部相消。[依赖核对](../proofs/FluidMath/ProbeOrderChecks.lean)只见 propext、Classical.choice、Quot.sound。未证明投影的完整性、排序最优、浮点停止与弱场交付的充分性。见[次序核查](../reports/PROBE_ORDER.md)。
+
+## P5-P01 · 变换与同观测反例
+
+[Transport](../proofs/FluidMath/Transport.lean)中 inverse、aligned、error、observed 给出索引双射下的逆映射、邻接相容前提和误差搬移。even_transport 复用 ProbeOrder.even_only。alias_obstruction 不依赖公理，说明同一输入的确定性输出不能等于两个不同目标。[依赖核对](../proofs/FluidMath/TransportChecks.lean)其余只见 propext、Classical.choice、Quot.sound。未证明连续方程唯一性或离散读数完备性。见[容差球反例](../reports/TRANSPORT.md)。

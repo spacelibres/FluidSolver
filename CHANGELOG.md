@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.96 — 2027-01-02
+
+### P5 周期变换复用
+
+- 增加 [R4 协议](benchmarks/TRANSPORT.md)、[六项证明](proofs/FluidMath/Transport.lean)、[变换报告](reports/TRANSPORT.md)与[对应核查](research/manifests/TRANSPORT_AUDIT.csv)。
+- 相关两包 43 项 Rust 测试、严格 Clippy、Lean 依赖核对、80 个回归位置及本批 272 条场级记录通过复核。R4 在六份已知变换上全部通过 1% 联合门槛，全组 6/16。
+- 逐点匹配无法排除 G7 的带外相消。G5 有物理遗漏，G6 触发直接求解残差拒绝。仅为同几何挑战。
+
+
 ## 0.0.95 — 2027-01-02
 
 ### P4 阶段复核

@@ -10,6 +10,12 @@ use std::{
     process::{Command, Stdio},
 };
 
+#[path = "mixed_trials/transport.rs"]
+mod transport;
+const TRANSFER: &[&str] = &[
+    "b1-128", "b1-256", "b2-128", "b2-256", "b2-512", "b3", "r3-split", "learn", "fixed", "select",
+    "reuse", "plane",
+];
 const DESIGN: &str = include_str!("../../../research/manifests/MIXED_DESIGN.csv");
 const METHODS: &[&str] = &[
     "b1-128", "b1-256", "b2-128", "b2-256", "b2-512", "b3", "r3-split", "pivot", "guard", "pair",
@@ -196,6 +202,8 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
         fs::canonicalize("tmp/controls90/fluid-baseline.exe").unwrap()
     } else if method == "r3-split" {
         base.join("probe90.exe")
+    } else if matches!(method, "reuse" | "plane") {
+        base.join("reuse.exe")
     } else {
         base.join("mixed.exe")
     };
@@ -253,7 +261,14 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
         assert!(
             matches!(
                 why,
-                "Domain" | "incompatible" | "range" | "weak" | "residual" | "rank"
+                "Domain"
+                    | "incompatible"
+                    | "range"
+                    | "weak"
+                    | "residual"
+                    | "rank"
+                    | "unseen"
+                    | "ambiguous"
             ),
             "{log}"
         );
@@ -291,6 +306,12 @@ fn main() {
         panic!("id folder")
     };
     let more = include_str!("../../../research/manifests/RESPONSE_DESIGN.csv");
+    let task = include_str!("../../../research/manifests/REUSE_DESIGN.csv")
+        .lines()
+        .skip(1)
+        .map(|l| l.split(',').collect::<Vec<_>>())
+        .find(|v| v[0] == id);
+    let parent = task.as_ref().map_or(id.as_str(), |v| v[1]);
     let row = DESIGN
         .lines()
         .skip(1)
@@ -301,7 +322,7 @@ fn main() {
                 .skip(1),
         )
         .map(|x| x.split(',').collect::<Vec<_>>())
-        .find(|x| x[0] == id && matches!(x[1], "discovery" | "check"))
+        .find(|x| x[0] == parent && matches!(x[1], "discovery" | "check"))
         .expect("restricted partition");
     let out = fs::canonicalize(out).unwrap();
     println!(
@@ -311,14 +332,18 @@ fn main() {
         let dir = out.join(size);
         fs::create_dir(&dir).unwrap();
         fs::create_dir(dir.join("blank")).unwrap();
-        let case = build(&row, size.parse().unwrap());
+        let mut case = build(&row, size.parse().unwrap());
+        if let Some(spec) = &task {
+            assert_eq!(row[10], spec[8]);
+            case = transport::transform(case, spec);
+        }
         fs::write(dir.join("force.csv"), &case.input).unwrap();
         fs::write(
             dir.join("reference.csv"),
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        for m in METHODS {
+        for m in if task.is_some() { TRANSFER } else { METHODS } {
             invoke(&dir, id, &case, m);
         }
         assert!(fs::read_dir(dir.join("blank")).unwrap().next().is_none());

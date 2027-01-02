@@ -163,32 +163,49 @@ fn main() {
             );
         }
     }
+    let transport = match std::env::args().nth(1).as_deref() {
+        None => false,
+        Some("transport") => true,
+        _ => panic!("unknown audit"),
+    };
+    let phase = if transport { "P5" } else { "P4" };
+    if transport {
+        for l in read("research/manifests/REUSE_DESIGN.csv").lines().skip(1) {
+            let d = l.split(',').collect::<Vec<_>>();
+            assert!(scales.insert(d[0].to_owned(), scales[d[1]]).is_none());
+        }
+    }
     let mut ledger = BTreeMap::new();
     for line in read("research/EXPERIMENTS.jsonl")
         .lines()
-        .filter(|l| l.contains("\"P4-SIM-"))
+        .filter(|l| l.contains(&format!("\"{phase}-SIM-")))
     {
         let r: Value = serde_json::from_str(line).unwrap();
         let run = r["id"].as_str().unwrap();
+        if !run.starts_with(&format!("{phase}-SIM-")) || (transport && r["version"] != "0.0.96") {
+            continue;
+        }
         assert_eq!(read(&format!("results/{run}/run.json")).trim(), line);
         assert!(ledger.insert(run.to_string(), r).is_none());
     }
-    assert_eq!(ledger.len(), 51);
+    assert_eq!(ledger.len(), if transport { 10 } else { 51 });
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    for (i, file) in [
-        "CROSSED_DISCOVERY",
-        "PRESSURE_SCALES",
-        "MIXED_DISCOVERY",
-        "SCALE_RECOVERY",
-        "RESPONSE_SELECTION",
-        "PROBE_ORDER",
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let freeze =
-            read(&format!("research/manifests/P4_SIM_{:02}.json", i + 1)).replace("\r\n", "\n");
+    let batches: &[&str] = if transport {
+        &["TRANSPORT"]
+    } else {
+        &[
+            "CROSSED_DISCOVERY",
+            "PRESSURE_SCALES",
+            "MIXED_DISCOVERY",
+            "SCALE_RECOVERY",
+            "RESPONSE_SELECTION",
+            "PROBE_ORDER",
+        ]
+    };
+    for (i, file) in batches.iter().enumerate() {
+        let freeze = read(&format!("research/manifests/{phase}_SIM_{:02}.json", i + 1))
+            .replace("\r\n", "\n");
         let pin = digest(&freeze);
         let csv = read(&format!("research/manifests/{file}.csv"));
         let mut lines = csv.lines();
@@ -211,7 +228,7 @@ fn main() {
                 .or_insert_with(Vec::new)
                 .push(line.split_once(',').unwrap().1);
             assert_eq!(ledger[run]["case"], source);
-            let counts = check(&row, i < 2, scales[source]);
+            let counts = check(&row, !transport && i < 2, scales[source]);
             let totals = table.entry((source, n)).or_insert([0; 6]);
             totals[0] += 1;
             for (x, y) in totals[1..].iter_mut().zip(counts) {
@@ -230,10 +247,17 @@ fn main() {
             assert_eq!(raw.lines().skip(1).collect::<Vec<_>>(), body);
         }
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
-            assert_eq!(count, [9, 11, 9, 11, 15, 20][i]);
+            let expected = if !transport {
+                [9, 11, 9, 11, 15, 20][i]
+            } else if source.starts_with('G') {
+                12
+            } else {
+                20
+            };
+            assert_eq!(count, expected);
             println!("{file},{source},{n},{count},{refused},{unfinished},{ten},{five},{one}");
         }
     }
     assert!(ledger.is_empty());
-    assert_eq!(seen.len(), 1363);
+    assert_eq!(seen.len(), if transport { 272 } else { 1363 });
 }

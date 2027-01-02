@@ -1,0 +1,108 @@
+{
+  "id": "P5-SIM-01",
+  "version": "0.0.96",
+  "base": "cddfe395f61aeaad229dda066902e1bbafe3d9c1",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/TRANSPORT.md",
+      "sha256_lf": "9f41b3b4ac4f1ae1490464028be8f09642d88b3ae2f69a10e0c9c59a5f532051"
+    },
+    {
+      "path": "research/manifests/P4_SIM_06.json",
+      "sha256_lf": "a2be4adb962d238f8439a3c49505b320fac4bc1997f2bdd0ac433daf628e3276"
+    },
+    {
+      "path": "research/manifests/PROBE_ORDER.csv",
+      "sha256_lf": "65a88836ad2d26c47acb1dec56912952c5e44735258ba4041a07cb048fd990ac"
+    },
+    {
+      "path": "research/manifests/PROBE_MEMORY.csv",
+      "sha256_lf": "a6bd4dc1b96ec7224b8bf1f47840f412796bb48778b0f907a936b8e5807942ad"
+    },
+    {
+      "path": "research/manifests/ORDER_DESIGN.csv",
+      "sha256_lf": "918fb902fbba14319138620ccadccac52a85e8614306e221b912dbcbef70bafc"
+    },
+    {
+      "path": "research/manifests/REUSE_DESIGN.csv",
+      "sha256_lf": "444d6368189c8207161bf09ec395cdfb9f8598e66cbd0767afe02f48f97293f2"
+    },
+    {
+      "path": "proofs/FluidMath/Transport.lean",
+      "sha256_lf": "e672eade2faa1ac26d3d7b2d370f39797f096c8ad806ad91e39c9f837d9daae6"
+    },
+    {
+      "path": "proofs/FluidMath/TransportChecks.lean",
+      "sha256_lf": "7a5d67ca8b2f83f0011a342f9d4012350833750d1b0deba75d6f21b1ae60a7c4"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "c2c37f7faa4975c895988b70d2aa62a3fbc75b7284b1dc4a04f1611dd5e7b14d"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "8cbdf6831ef6c407bace516fd8f985c84b23ddccce4cc60fc3f418d32e59a61e"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "108103d51b718c6716ccbddb639961d39d74507b77ebd42cf4518b47777fef2a"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials.rs",
+      "sha256_lf": "14cf4da91c7b95a565ca1ad5130ac4f5e77d039bf3d90162a108a3b07698621c"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/response.rs",
+      "sha256_lf": "09511a5ab123ef21c6664abb545119d93cbc576aa63629f3b728447dcafbb843"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/policy.rs",
+      "sha256_lf": "bb24fbb6f1a47cb298385d65f59849c0d98044c2d9ea9e3c9de7d5c737f7d73e"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse.rs",
+      "sha256_lf": "f86d32cf93927721bdbadf2a5586455282f1fca7332ba26bcb568c644b0f5dbe"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials/transport.rs",
+      "sha256_lf": "5dcfc3c165587d1df9db74a5ca2561c69827cad00ab8393aeffd2ac3a1fdfab8"
+    }
+  ],
+  "worker_sha256": "da1c6f4ba3270d5681bb8ccd09ace5d02c5067fad96d9d675eff0da7f1cdcd65",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "probe90_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "driver_sha256": "f58c888c4353b5f39b2f026960ba08a2587fb81b48d539568c73968f31347c86",
+  "reuse_sha256": "7450922bfadc8f1d151b578e8b39e8086f13467f5ff88b0c9e95d7c2c737bb8f",
+  "memory": [
+    {
+      "run": "P4-SIM-044",
+      "n": 8,
+      "slot": 0,
+      "input_sha256": "8003c343c07583d5b356261784d92cd476a42eaa77298c523dec2d72b00a2997",
+      "field_sha256": "1ee21c9a41edef5661e487ee6bee5f5a34f3c1d5861607b6e071ce3151415c1d"
+    },
+    {
+      "run": "P4-SIM-048",
+      "n": 8,
+      "slot": 1,
+      "input_sha256": "62b34ec2150d228e311063dfff7be6ce0739948488b9071180e8bde25e3093e5",
+      "field_sha256": "f907acd98779d81da9911502a52aa62cd80f1450e6760bc21d37c8c0cc5af256"
+    },
+    {
+      "run": "P4-SIM-044",
+      "n": 16,
+      "slot": 0,
+      "input_sha256": "74b7911eb4eabb922826ab4d1b90ba6084f328df876227f80cb8e9666c14c859",
+      "field_sha256": "d1fe717f7aaaa4e998f8e84e243de570d00c32c78759c1d19373f02081560cd1"
+    },
+    {
+      "run": "P4-SIM-048",
+      "n": 16,
+      "slot": 1,
+      "input_sha256": "1594b5ab0c593fef5bc72fffed1a8d57bcb1205a0667d58332867ea73d901e71",
+      "field_sha256": "f4df0cd874409f3ef8daa4ce2ca2acb38f35275cc34e205b5bb455e3e51d7c0a"
+    }
+  ]
+}
