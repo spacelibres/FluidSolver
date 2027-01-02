@@ -1,0 +1,7 @@
+"key","url","utc","http","bytes","exit","sha256"
+"nyu.html","https://cims.nyu.edu/gcl/fluids/","2027-01-02T01:30:59.8250812Z","200","2508","0","7e7e7fa9207c18777f0153e181ec5af3d540cf2658c9840336ac24a7ddbb8022"
+"alt.html","https://courant.nyu.edu/gcl/fluids/","2027-01-02T01:31:02.9679189Z","200","2508","0","7e7e7fa9207c18777f0153e181ec5af3d540cf2658c9840336ac24a7ddbb8022"
+"vis.html","https://cims.nyu.edu/gcl/fluids/vis.html","2027-01-02T01:31:12.5948419Z","200","13769","0","d6fa12ec666b9506dfb4a8889bc130106e2076ad31359f5710e0d5c7c7d137b9"
+"plot.html","https://cims.nyu.edu/gcl/fluids/plot.html","2027-01-02T01:31:13.8453444Z","200","16281","0","28a3fcbfd0f579dd3ae344a4d912132e114067d622d117d26502468483054741"
+"data_3d.js","https://cims.nyu.edu/gcl/fluids/data_3d.js","2027-01-02T01:31:29.1649676Z","200","1339997","0","acfa6e5fd31cab3b260bb58ef09191f6dc285a8658c08409882a343dd808f177"
+"alt3d.js","https://courant.nyu.edu/gcl/fluids/data_3d.js","2027-01-02T01:31:41.8429468Z","200","1339997","0","acfa6e5fd31cab3b260bb58ef09191f6dc285a8658c08409882a343dd808f177"
