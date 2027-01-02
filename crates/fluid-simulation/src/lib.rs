@@ -203,6 +203,13 @@ impl ScaledBox {
     }
 }
 
+/// Reassign only the periodic forcing, keeping the state and the clock.
+impl BoxFlow {
+    pub fn retarget(&mut self, amplitude: f64) {
+        self.drive = Self::new(self.n, self.dt, amplitude).drive;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

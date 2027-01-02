@@ -320,3 +320,9 @@ scale_gap 对任意 a>1、t>0 取 e=ta，证明归一化误差通过时原尺度
 对任意非负整数因子、余量、当前块和有限后续块列表，Future 要求每个后续块满足 (b+1)y ≤ bx+余量。budget 对列表归纳消去中间块，得后续总和 ≤ b×当前块+剩余块数×余量。displacement 证明任意整数路径两端的双向差受各步界之和控制。certified 同时使用前两条，在覆盖关系与额度成立时得到双向限值。physical 对线性有序域复用 SIM-P02 的 sufficient 将归一化的充分界还原至原尺度。measured_rebound 复用 budget，证明第 9 例的前提不能延续至后 59 块。非负整数模型不直接证明浮点量化正确，也未证明未来满足条件。
 
 按 SIM-P02 的独立编译路径，在 Similarity 模块之后编译 TailBudget 与 TailBudgetChecks。五条声明均通过，只依赖 propext、Classical.choice、Quot.sound。
+
+## SIM-P04 · 二倍网格合并中的内部面
+
+2027-01-02 · 0.0.71 · M2 · [定理](../proofs/FluidMath/SpatialAudit.lean) · [公理](../proofs/FluidMath/SpatialAuditChecks.lean) · [实测](../reports/SPATIAL_AUDIT.md)
+
+在任意线性有序域上，每个轴取四列、每列两个细格。lo、mid、hi 分别是列的两端面和共享内面。取 n 为细格间距的倒数。cancel 证明沿一个轴八个细格差商的平均值等于两端各自四面均值之差乘 n/2。commute 对三轴分别复用 cancel，得散度与合并交换。hidden 对任意非零 a 构造四个交替取 a 与 −a 的信号，均值为零但首项非零。证明只涉及等体积、等面积、方向一致的局部代数结构，浮点实现和数组映射另验。沿用 SIM-P01 的独立编译方式，目标改为 SpatialAudit 和 SpatialAuditChecks，均通过且只依赖 propext、Classical.choice、Quot.sound。

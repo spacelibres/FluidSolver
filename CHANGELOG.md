@@ -1,5 +1,13 @@
 # FluidSolver 变更日志
 
+## 0.0.71 — 2027-01-02
+
+### P2-SIM 三档网格与两种初态
+
+- [14 条轨迹](reports/SPATIAL_AUDIT.md)分离两种初态、时间步和网格变化。弱驱动压力差出现反例。保留精度限制，不主张连续误差界。
+- [三个 Lean 命题](proofs/FluidMath/SpatialAudit.lean)验证面合并和信息损失。仿真包 14 项常规测试、专项终点场复算和 Clippy 通过。复现新增 spatial_audit 及需对应本地结果的 spatial_replay。
+
+
 ## 0.0.70 — 2027-01-02
 
 ### P2-SIM 压力变化界反证
