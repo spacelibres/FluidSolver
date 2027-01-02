@@ -2,9 +2,9 @@
 
 | 文件控制项 | 内容 |
 |---|---|
-| 项目版本 | `0.0.80` |
-| 当前阶段 | P2，仅仿真。已完成周期单步校准和前瞻开发检验，[长期对照](../reports/STEADY_REFERENCE.md)发现速度均值超限，[共享通量配对](../reports/SHARED_FLUX.md)已复核改动。正式测试未启动。 |
-| 执行入口 | [仿真协议](../research/SIMULATION_ONLY.md) · [实验报告](../reports/SIMULATION_CLOCK.md) · [下一步](../research/NEXT.md) |
+| 项目版本 | `0.0.81` |
+| 当前阶段 | P3，仅仿真。已完成 [P2 输入与阶段复核](../reports/P2_SIMULATION_REVIEW.md)。评价待冻结，尚未开始候选筛选或正式测试。 |
+| 执行入口 | [开发输入](../research/manifests/STEADY_INPUTS.csv) · [长期参考](../reports/SHARED_FLUX.md) · [下一步](../research/NEXT.md) |
 
 ## 当前执行范围
 
