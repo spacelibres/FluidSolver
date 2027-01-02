@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.85 — 2027-01-02
+
+### P3 开发对照计时
+
+- 增加独立计时进程、离线记录和统计核查。归档[计时报告](reports/BASELINE_TIMING.md)、[1,224 行原始值](research/manifests/BASELINE_TIMING.csv)、[分项统计](research/manifests/BASELINE_TIMING_STATS.csv)、[切换记录](research/manifests/BASELINE_CHANGES.csv)与[选择表](research/manifests/BASELINE_CHOICES.csv)。
+- 两包共 22 项测试，严格 Clippy、格式、配置轮换、逐字节结果、准入与汇总重建检查通过。预检 162 个进程另存，计时 666 个进程。保留空计时异常值。
+- 当前单频族九组选择均为 B3，仍缺 B2 同预算实测、跨几何和正式评价。没有候选加速结论。
+
+
 ## 0.0.84 — 2027-01-02
 
 ### P3 对照场与稳态证据
