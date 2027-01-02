@@ -372,3 +372,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P4-P02 · 非零行列式作反证
 
 [ScaleWitness](../proofs/FluidMath/ScaleWitness.lean)中的 consistent、incompatible 和 no_scalar 支撑两位置判断。overlap 把重叠信号的行列式分解为倍率差与形状行列式之积，mixed_refusal 据此拒绝共同倍率。仅为域上精确算术结论。[依赖检查](../proofs/FluidMath/ScaleWitnessChecks.lean)只见 propext、Classical.choice、Quot.sound。数值判据与适用域见[混频报告](../reports/MIXED_WITNESS.md)。
+
+## P4-P03 · 两位置反证用于恢复
+
+[ScaleRecovery](../proofs/FluidMath/ScaleRecovery.lean)的 next_bend 与 invert 给出递推和反求公式。recover 调用 ScaleWitness.overlap，在两个倍率不同且形状行列式非零时恢复和与积。separate 分离分量，third_mode 证明对给定两真倍率的非零第三项留下残差，own_once 给出剩余量相消恒等式。[依赖检查](../proofs/FluidMath/ScaleRecoveryChecks.lean)只见 propext、Classical.choice、Quot.sound。域上恒等式未覆盖浮点阈值、仿真器正确性或任意多频的可辨识性。见[核查报告](../reports/SCALE_RECOVERY.md)。

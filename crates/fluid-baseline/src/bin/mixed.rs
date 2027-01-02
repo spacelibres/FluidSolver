@@ -60,9 +60,106 @@ fn inspect(p: &[f64], n: usize) -> Trial<Witness> {
         delta,
     })
 }
+fn bounds(d: f64) -> Trial<f64> {
+    if !(d > 0. && d < 4.) {
+        return Err("range");
+    }
+    let q = (d.sqrt() / 2.).asin();
+    Ok(q.sin() / q)
+}
+fn subtract_line_mean(n: usize, j: usize, p: &[f64]) -> (Vec<f64>, Vec<f64>) {
+    let stride = [1, n, n * n][j];
+    let mut means = vec![0.; p.len()];
+    for start in (0..p.len()).filter(|i| (i / stride).is_multiple_of(n)) {
+        let mean = (0..n).map(|k| p[start + k * stride]).sum::<f64>() / n as f64;
+        for k in 0..n {
+            means[start + k * stride] = mean;
+        }
+    }
+    let part = p.iter().zip(&means).map(|(v, m)| v - m).collect();
+    (part, means)
+}
+fn scale_pair(p: &[f64], n: usize, w: &Witness) -> Trial<(f64, Option<f64>)> {
+    if w.delta <= 1e-8 {
+        bounds(w.a)?;
+        eprintln!("scales,{:e},,0", w.a);
+        return Ok((w.a, None));
+    }
+    let mut x = vec![];
+    let mut y = vec![];
+    let mut z = vec![];
+    for j in 0..3 {
+        let a = bend(p, n, j);
+        let b = bend(&a, n, j);
+        let c = bend(&b, n, j);
+        x.extend(a);
+        y.extend(b);
+        z.extend(c);
+    }
+    let (i, j) = (w.base, w.other);
+    let d = x[i] * y[j] - x[j] * y[i];
+    let strength = x[largest(&x)].abs() * y[largest(&y)].abs();
+    let scale = z[largest(&z)].abs();
+    if !d.is_finite() || !strength.is_finite() || z.iter().any(|v| !v.is_finite()) {
+        return Err("nonfinite");
+    }
+    if d.abs() <= 1e-10 * strength || scale <= 1e-14 {
+        return Err("rank");
+    }
+    let s = (x[i] * z[j] - x[j] * z[i]) / d;
+    let t = (y[i] * z[j] - y[j] * z[i]) / d;
+    let errors: Vec<_> = (0..x.len()).map(|k| z[k] - s * y[k] + t * x[k]).collect();
+    if errors.iter().any(|v| !v.is_finite()) {
+        return Err("nonfinite");
+    }
+    let mismatch = errors[largest(&errors)].abs() / scale;
+    eprintln!("recurrence,{s:e},{t:e},{mismatch:e}");
+    if mismatch > 1e-7 {
+        return Err("residual");
+    }
+    let disc = s * s - 4. * t;
+    if !disc.is_finite() || disc <= 1e-12 {
+        return Err("rank");
+    }
+    let a = (s - disc.sqrt()) * 0.5;
+    let b = (s + disc.sqrt()) * 0.5;
+    bounds(a)?;
+    bounds(b)?;
+    eprintln!("scales,{a:e},{b:e},{mismatch:e}");
+    Ok((a, Some(b)))
+}
+fn pair(n: usize, p: &[f64], w: &Witness, repeat: bool) -> Trial<Vec<f64>> {
+    let (a, second) = scale_pair(p, n, w)?;
+    let mut out = vec![0.; p.len()];
+    let mut rest = p.to_owned();
+    for j in 0..3 {
+        let (v, next) = subtract_line_mean(n, j, if repeat { p } else { &rest });
+        rest = next;
+        let fa = bounds(a)?;
+        if let Some(b) = second {
+            let fb = bounds(b)?;
+            let tv = bend(&v, n, j);
+            for i in 0..p.len() {
+                let first = (b * v[i] - tv[i]) / (b - a);
+                out[i] += fa * first + fb * (v[i] - first);
+            }
+        } else {
+            for (x, y) in out.iter_mut().zip(v) {
+                *x += fa * y;
+            }
+        }
+    }
+    if out.iter().any(|v| !v.is_finite()) {
+        return Err("nonfinite");
+    }
+    Ok(out)
+}
 fn recover(mode: &str, n: usize, p: &[f64]) -> Trial<Vec<f64>> {
     let w = inspect(p, n)?;
     eprintln!("witness,{},{},{:e},{:e}", w.base, w.other, w.a, w.delta);
+    if matches!(mode, "pair" | "repeat") {
+        return pair(n, p, &w, mode == "repeat");
+    }
     if mode == "guard" && w.delta > 1e-8 {
         return Err("incompatible");
     }
@@ -143,7 +240,7 @@ fn run() -> Trial<()> {
     let [mode] = options.as_slice() else {
         return Err("option");
     };
-    if !matches!(mode.as_str(), "pivot" | "guard") {
+    if !matches!(mode.as_str(), "pivot" | "guard" | "pair" | "repeat") {
         return Err("option");
     }
     let mut text = String::new();
@@ -208,6 +305,24 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn lines_rebuild_without_double_counting() {
+        let n = 4usize;
+        let p: Vec<_> = (0..64)
+            .map(|i| ((i % 4 + i / 4 % 4) % 4) as f64 - 1.5)
+            .collect();
+        let (v, x) = subtract_line_mean(n, 0, &p);
+        let (s, y) = subtract_line_mean(n, 1, &x);
+        assert_eq!(v, p);
+        assert_eq!(s, vec![0.; 64]);
+        assert_eq!(y, vec![0.; 64]);
+    }
+    #[test]
+    fn rejects_bad_rates() {
+        for x in [-0.1, 0., 4., f64::NAN] {
+            assert_eq!(bounds(x), Err("range"));
+        }
+    }
     #[test]
     fn refuses_constant_and_nonfinite() {
         assert!(inspect(&[1.; 64], 4).is_err());

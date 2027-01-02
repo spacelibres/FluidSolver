@@ -1,0 +1,57 @@
+{
+  "id": "P4-SIM-04",
+  "version": "0.0.92",
+  "base": "833bff12102731513f8c0df2acaff3faef4f79cc",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/SCALE_RECOVERY.md",
+      "sha256_lf": "44f1b926c7aebc5609ed80085ac56454d9038652dc312a7f4b9b15d53128f976"
+    },
+    {
+      "path": "research/manifests/P4_SIM_03.json",
+      "sha256_lf": "b54d50fe736938e061f1aa8374f9395ce074103ebccde71f921f09c258ef8d70"
+    },
+    {
+      "path": "research/manifests/MIXED_DISCOVERY.csv",
+      "sha256_lf": "99b3c030f2cbe20bdadd9eb7c1c3cb9be3ff93a898bd8fa27fc0a69ded3c1189"
+    },
+    {
+      "path": "research/manifests/MIXED_DESIGN.csv",
+      "sha256_lf": "7407fbc2dec8e56738edc6cc14c209b1f6531b3341c08cd6b1149481d8da7cb2"
+    },
+    {
+      "path": "research/manifests/P4_SIM_02.json",
+      "sha256_lf": "10072d6a0afe4919d61d81b24b19690e75afcb38155922335897b22a8b227ad9"
+    },
+    {
+      "path": "proofs/FluidMath/ScaleRecovery.lean",
+      "sha256_lf": "475259edcb14b57b9fbabba3dcd327ff7e17c75912841d5611b471348ee75c65"
+    },
+    {
+      "path": "proofs/FluidMath/ScaleRecoveryChecks.lean",
+      "sha256_lf": "f2f0c8378f420eb772b1b419fa92955f310fccefb027a770385ae38c6c146c2b"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "b32b4c1ee517d89bb3d2296294ebe241ba757cbabdddf438d266c4ec7d74f50a"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "160074047b52d0f50507ddfcb8ecafe4cdbfd0b5fe11c8de5438a4bd073bed32"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "be7334e1f273e794afdaffda989dd6a1fc38682bed1e8e1fd76051fde2f97b58"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials.rs",
+      "sha256_lf": "54c245e8dce72f94840aeadfb55297c4f276705cd845a65dc7f4ede74c1303bc"
+    }
+  ],
+  "worker_sha256": "b32f54f8a5de801a635565caf4159fa0a8d2ea258fefcc35246d6cd4a4c0e798",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "probe90_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "driver_sha256": "a3feb9b226ab00d2fffc51e2ad42f5bcea04b9a97a14ffdcc71365b23c13e0f6"
+}

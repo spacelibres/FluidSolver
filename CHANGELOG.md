@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.92 — 2027-01-02
+
+### P4 双尺度恢复与方向消融
+
+- 新增[恢复协议](benchmarks/SCALE_RECOVERY.md)、[六项证明](proofs/FluidMath/ScaleRecovery.lean)、[核查报告](reports/SCALE_RECOVERY.md)与[逐输入消融](research/manifests/SCALE_ABLATION.csv)。
+- 37 项 Rust 测试、严格 Clippy、Lean 依赖检查、108 个回归位置和 264 条运行记录复核通过。D 组 1% 联合通过数由单倍率的 4/12 增至 10/12。三频 D5 两份拒绝计入分母。
+- 只覆盖规定的周期仿真族。D 组已用，未做正式测试。10% 门槛下 pair 比 r3-split 少交付一份 D 组输入。
+
+
 ## 0.0.91 — 2027-01-02
 
 ### P4 两位置反证

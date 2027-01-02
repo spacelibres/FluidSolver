@@ -12,7 +12,8 @@ use std::{
 
 const DESIGN: &str = include_str!("../../../research/manifests/MIXED_DESIGN.csv");
 const METHODS: &[&str] = &[
-    "b1-128", "b1-256", "b2-128", "b2-256", "b2-512", "b3", "r3-split", "pivot", "guard",
+    "b1-128", "b1-256", "b2-128", "b2-256", "b2-512", "b3", "r3-split", "pivot", "guard", "pair",
+    "repeat",
 ];
 fn digest(x: &[u8]) -> String {
     format!("{:x}", Sha256::digest(x))
@@ -250,7 +251,10 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
             .or_else(|| reason("failed,"))
             .expect("failure");
         assert!(
-            matches!(why, "Domain" | "incompatible" | "range" | "weak"),
+            matches!(
+                why,
+                "Domain" | "incompatible" | "range" | "weak" | "residual" | "rank"
+            ),
             "{log}"
         );
         values.push(format!("refused-{why}"));
@@ -290,7 +294,7 @@ fn main() {
         .lines()
         .skip(1)
         .map(|x| x.split(',').collect::<Vec<_>>())
-        .find(|x| x[0] == id && x[1] == "discovery")
+        .find(|x| x[0] == id && matches!(x[1], "discovery" | "check"))
         .expect("restricted partition");
     let out = fs::canonicalize(out).unwrap();
     println!(
