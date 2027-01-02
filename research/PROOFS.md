@@ -476,3 +476,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P16 · 多峰误差判据
 
 [WeakLimits](../proofs/FluidMath/WeakLimits.lean) 的 hidden 与 local_failure 给出正弱项的反例。在正交且强项无误差、强项平方大于弱项平方三倍时，弱项相对误差 2% 仍可使整体相对误差小于 1%。sum_bound 给出两项平方误差界相加的充分条件。quarter 表明非零幅度降至四分之一且绝对误差不变时，相对误差扩大四倍。[公理核查](../proofs/FluidMath/WeakLimitsChecks.lean)与[应用](../reports/WEAK_LIMITS.md)分别记录命题和开发观测。实数恒等式不能证明浮点执行中绝对误差恒定，也不保证任意非正交场的结论。
+
+### P5-P16 补充 · 原尺度的表示条件
+
+[PhysicalRounding](../proofs/FluidMath/PhysicalRounding.lean) 的 shift 分解两端合并低位和单位缩放的误差。lower 使用 Precision.gap，在目标被相邻格点夹住、输出差不落入开区间的条件下给出平方和下界。excluded 说明当下界达到目标能量的万分之一时严格 1% 门槛不可满足。[公理核查](../proofs/FluidMath/PhysicalRoundingChecks.lean)仅见 propext、Classical.choice、Quot.sound。[已见场应用](../reports/PHYSICAL_ROUNDING.md)依赖实测间距，未对浮点舍入作区间认证。

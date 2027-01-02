@@ -26,11 +26,17 @@ struct Output {
     pass: bool,
 }
 
-fn run(r: &[&str], grid: &Grid, scale: f64, z: usize) -> Vec<Output> {
+fn run(r: &[&str], grid: &Grid, scale: f64, z: usize, physical: Option<f64>) -> Vec<Output> {
+    let v = physical.unwrap_or(1.);
+    let parent_mode = if physical.is_some() {
+        "carry"
+    } else {
+        "return-loop"
+    };
     let dir = format!("results/{}/{}", r[0], grid.n);
     let input = read(&format!("{dir}/force.csv"));
-    let parent = read(&format!("{dir}/return-loop.csv"));
-    let previous = read(&format!("{dir}/return-loop.log"));
+    let parent = read(&format!("{dir}/{parent_mode}.csv"));
+    let previous = read(&format!("{dir}/{parent_mode}.log"));
     for (s, h) in [(&input, r[4]), (&parent, r[5]), (&previous, r[6])] {
         assert_eq!(digest(s), h);
     }
@@ -46,10 +52,16 @@ fn run(r: &[&str], grid: &Grid, scale: f64, z: usize) -> Vec<Output> {
         .unwrap()
         .join("mixed.exe");
     let mut results = vec![];
-    for method in MODES {
+    let modes: &[&str] = if physical.is_some() {
+        &["carry-physical"]
+    } else {
+        &MODES
+    };
+    for &method in modes {
         let mut child = Command::new(fs::canonicalize("tmp/limit.exe").unwrap())
             .arg(&exe)
             .arg(method)
+            .args(physical.map(|u| u.to_string()))
             .current_dir(format!("{dir}/blank"))
             .env_clear()
             .env("SystemRoot", env::var_os("SystemRoot").unwrap())
@@ -78,6 +90,14 @@ fn run(r: &[&str], grid: &Grid, scale: f64, z: usize) -> Vec<Output> {
                 .eq(previous.lines().filter(stable))
         );
         assert!(log.lines().any(|s| s.starts_with("repair,0,")));
+        if physical.is_some() {
+            let stable = |s: &&str| !s.starts_with("wall=");
+            assert!(
+                log.lines()
+                    .filter(stable)
+                    .eq(previous.lines().filter(stable))
+            );
+        }
         let mut coeff = BTreeMap::new();
         for line in log.lines().filter(|s| s.starts_with("strong,")) {
             let t: Vec<_> = line.split(',').collect();
@@ -98,12 +118,22 @@ fn run(r: &[&str], grid: &Grid, scale: f64, z: usize) -> Vec<Output> {
         for (a, b) in field.iter().zip(&old) {
             for j in 0..4 {
                 if j != z {
-                    assert_eq!(a[j].to_bits(), b[j].to_bits());
+                    let unit = if j == 3 { v * v } else { v };
+                    assert_eq!(a[j].to_bits(), (b[j] * unit).to_bits());
                 }
             }
         }
-        let b = balance(grid, &f, &field).unwrap();
-        let c = compare(grid, &field, &reference, scale).unwrap();
+        if v == 0.5 {
+            for (x, y) in field.iter().zip(&old) {
+                assert_eq!(x[z].to_bits(), (y[z] * v).to_bits());
+            }
+        }
+        let unit_field: Field = field
+            .iter()
+            .map(|p| [p[0] / v, p[1] / v, p[2] / v, p[3] / (v * v)])
+            .collect();
+        let b = balance(grid, &f, &unit_field).unwrap();
+        let c = compare(grid, &unit_field, &reference, scale).unwrap();
         let pass = b.divergence.peak <= 1e-10
             && b.velocity_mean.iter().all(|x| x.abs() <= 1e-10)
             && b.momentum.rms <= 1.1 * baseline.momentum.rms + 1e-8
@@ -123,6 +153,9 @@ fn run(r: &[&str], grid: &Grid, scale: f64, z: usize) -> Vec<Output> {
             coeff,
             pass,
         });
+    }
+    if physical.is_some() {
+        return results;
     }
     assert_eq!(results[0].coeff, results[3].coeff);
     assert_eq!(results[2].coeff, results[4].coeff);
@@ -165,6 +198,20 @@ pub(super) struct Replay {
     cache: BTreeMap<(String, usize), Vec<Output>>,
 }
 impl Replay {
+    pub(super) fn scaled(
+        &mut self,
+        row: &[&str],
+        grid: &Grid,
+        scale: f64,
+        z: usize,
+        unit: f64,
+    ) -> (Field, String, bool) {
+        let out = &self
+            .cache
+            .entry((row[1].to_string(), grid.n))
+            .or_insert_with(|| run(row, grid, scale, z, Some(unit)))[0];
+        (out.field.clone(), out.hash.clone(), out.pass)
+    }
     pub(super) fn header() {
         println!("{HEADER}");
     }
@@ -184,7 +231,7 @@ impl Replay {
         for row in rows {
             self.cache
                 .entry((row[1].to_owned(), n))
-                .or_insert_with(|| run(row, grid, num(r[3]), z));
+                .or_insert_with(|| run(row, grid, num(r[3]), z, None));
         }
         let [a, b] = [base, id].map(|key| &self.cache[&(key.to_owned(), n)]);
         for ((x, y), method) in a.iter().zip(b).zip(MODES) {

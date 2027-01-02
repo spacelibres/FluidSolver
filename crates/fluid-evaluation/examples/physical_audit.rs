@@ -313,11 +313,12 @@ fn force_projection(
 mod remainder;
 fn main() {
     let mut replay = remainder::Replay::default();
-    let limits = std::env::args().nth(1).as_deref() == Some("limits");
+    let scaling = std::env::args().nth(1).as_deref() == Some("scaling");
+    let limits = scaling || std::env::args().nth(1).as_deref() == Some("limits");
     let diagnose = std::env::args().nth(1).as_deref() == Some("remainder");
     let precision = match std::env::args().nth(1).as_deref() {
         None | Some("remainder" | "limits") => false,
-        Some("precision") => true,
+        Some("precision" | "scaling") => true,
         _ => panic!("audit mode"),
     };
 
@@ -343,6 +344,10 @@ fn main() {
     assert_eq!(rows.len(), if limits { 560 } else { 720 });
     if diagnose {
         remainder::Replay::header();
+    } else if scaling {
+        println!(
+            "family,environment,base,case,offset,n,saved_u,roundtrip_delta,solver_delta,roundtrip_u,output_u,output_lattice,reference_lattice,output_worst,strict,scaled_lattice,scaled_p,scaled_u,scaled_worst,fields,scaled_pass,base_sha256,field_sha256"
+        );
     } else if precision {
         println!(
             "family,environment,base,case,offset,n,saved_u,roundtrip_delta,solver_delta,roundtrip_u,output_u,output_lattice,reference_lattice,output_worst,strict,force_peak,scaled_force_peak"
@@ -413,7 +418,7 @@ fn main() {
                 ]
             };
             for &method in methods {
-                if precision && method != "return-loop" {
+                if precision && method != if scaling { "carry" } else { "return-loop" } {
                     continue;
                 }
                 let [l, h] = [base, id].map(|name| &rows[&(name, size, method)]);
@@ -443,6 +448,24 @@ fn main() {
                         let [save, shift, solver, back, total, floor, ref_floor] =
                             decomposition([&a, &b], [&x, &y], &physical, v);
                         assert_eq!(total, pu);
+                        if scaling {
+                            let [(left, lh, lp), (right, rh, rp)] = [l, h].map(|row| {
+                                replay.scaled(row, &grid, num(r[3]), unit.harmonics[0].z, v)
+                            });
+                            let [sp, su, sw] = errors(&left, &right, &physical, n, 1.);
+                            let [_, _, _, _, check, bound, _] =
+                                decomposition([&a, &b], [&left, &right], &physical, 1.);
+                            assert_eq!(check, su);
+                            assert_eq!(sp, pp);
+                            let eligible = lp && rp;
+                            let pass = eligible && sp < 0.01 && su < 0.01 && sw < 0.01;
+                            println!(
+                                "{},{},{base},{id},{offset},{size},{save:e},{shift:e},{solver:e},{back:e},{total:e},{floor:e},{ref_floor:e},{pw:e},{pp_pass},{bound:e},{sp:e},{su:e},{sw:e},{eligible},{pass},{lh},{rh}",
+                                r[16], r[15]
+                            );
+                            count += 1;
+                            continue;
+                        }
                         let probe = if matches!(offset, 3 | 5) {
                             let [d, s] = force_projection(&a, &b, &physical, n, length, nu, v);
                             format!("{d:e},{s:e}")
@@ -471,7 +494,9 @@ fn main() {
     }
     assert_eq!(
         count,
-        if precision {
+        if scaling {
+            72
+        } else if precision {
             100
         } else if limits {
             504

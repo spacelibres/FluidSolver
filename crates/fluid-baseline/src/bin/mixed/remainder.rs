@@ -136,6 +136,7 @@ impl Plan {
         u: &[(Key, Triple)],
         x: Vector,
         out: &mut [f64; 4],
+        unit: f64,
     ) {
         if !self.write {
             return;
@@ -152,6 +153,14 @@ impl Plan {
                 acc.product(-r.1, l.1);
             }
         }
+        if unit != 1. {
+            for (j, value) in out[..3].iter_mut().enumerate() {
+                if j != self.axis {
+                    *value *= unit;
+                }
+            }
+            acc = acc.scale(unit);
+        }
         out[self.axis] = acc.parts().0;
     }
 }
@@ -159,6 +168,15 @@ impl Plan {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn scaling_can_expose_the_low_part() {
+        let mut s = Sum::default();
+        s.add(1.);
+        s.add(f64::EPSILON / 2.);
+        assert_eq!(s.parts().0 * 0.75, 0.75);
+        assert_eq!(s.scale(0.75).parts().0, 0.75_f64.next_up());
+        assert_eq!(s.scale(0.5).parts().0, 0.5);
+    }
     #[test]
     fn cancelled_high_leaves_low() {
         let mut s = Sum::default();

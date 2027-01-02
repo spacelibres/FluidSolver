@@ -174,6 +174,14 @@ fn convection(frame: &Frame, active: &[(Key, Triple)]) -> BTreeMap<Key, Triple> 
 }
 
 pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
+    solve_in_units(n, f, mode, 1.)
+}
+
+// Scale velocity during reconstruction. Pressure is scaled after centering.
+pub(super) fn solve_in_units(n: usize, f: &[Vector], mode: &str, unit: f64) -> Trial<Vec<State>> {
+    if unit != 1. && (mode != "carry" || unit <= 0. || !(unit * unit).is_normal()) {
+        return Err("unit");
+    }
     let fine = remainder::accepts(mode).then_some(mode);
     let mode = if fine.is_some() { "return-loop" } else { mode };
     let joined = mode == "joined" || (identify::multi(mode) && mode != "apart");
@@ -369,7 +377,7 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
             }
         }
         if let Some(plan) = &plan {
-            plan.assemble(&frame, &velocity, x, r);
+            plan.assemble(&frame, &velocity, x, r, unit);
         }
         for (&key, &value) in &p {
             r[3] += (value * Pair::rot(phase(frame.wave(key)))).0;

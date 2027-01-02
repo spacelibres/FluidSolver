@@ -248,14 +248,26 @@ fn original(n: usize, force: &[Vector], sign: f64) -> Trial<Vec<State>> {
 }
 fn run() -> Trial<()> {
     let options: Vec<_> = env::args().skip(1).collect();
-    let [mode] = options.as_slice() else {
-        return Err("option");
+    let (mode, unit): (&str, f64) = match options.as_slice() {
+        [mode] => (mode, 1.0),
+        [mode, value] if mode == "carry-physical" => {
+            let v = value.parse::<f64>().map_err(|_| "unit")?;
+            if v <= 0. || !(v * v).is_normal() {
+                return Err("unit");
+            }
+            ("carry", v)
+        }
+        _ => return Err("option"),
     };
+    run_mode(mode, unit)
+}
+
+fn run_mode(mode: &str, unit: f64) -> Trial<()> {
     if !phase::accepts(mode)
         && !axis::accepts(mode)
         && !policy::accepts(mode)
         && !response::accepts(mode)
-        && !matches!(mode.as_str(), "pivot" | "guard" | "pair" | "repeat")
+        && !matches!(mode, "pivot" | "guard" | "pair" | "repeat")
     {
         return Err("option");
     }
@@ -269,7 +281,11 @@ fn run() -> Trial<()> {
     }
     let (n, f) = read_force(&text).map_err(|_| "input")?;
     let pos = if phase::accepts(mode) {
-        phase::solve(n, &f, mode)?
+        if unit == 1. {
+            phase::solve(n, &f, mode)?
+        } else {
+            phase::solve_in_units(n, &f, mode, unit)?
+        }
     } else {
         let split = if axis::accepts(mode) {
             Some(axis::split(n, &f, mode)?)
@@ -315,13 +331,17 @@ fn run() -> Trial<()> {
     }
     let mut output = String::from("n,i,j,k,u,v,w,p\n");
     for (i, [u, v, w, h]) in pos.iter().enumerate() {
+        let pressure = (h - mean) * (unit * unit);
+        if !pressure.is_finite() {
+            return Err("nonfinite");
+        }
         writeln!(
             output,
             "{n},{},{},{},{u:e},{v:e},{w:e},{:e}",
             i % n,
             i / n % n,
             i / n / n,
-            h - mean
+            pressure
         )
         .unwrap();
     }
