@@ -6,6 +6,7 @@
 |---|---:|---|
 | [启发式学习协议](HEURISTIC_LEARNING.md) | 选择与生成启发式、反例驱动修订、等预算比较 | 如何从已有结论选择下一轮检验，如何检验学习方法本身 |
 | [检索记录](literature/SEARCH_LOG.md) · [候选题录 CSV](literature/SEARCH_2027-01-01.csv) | 20 组查询，858 次命中，851 条唯一标识记录 | 搜过哪里，有哪些遗漏和误命中 |
+| [检索复查](literature/SOURCE_RECHECK.md) | 56 对目录标识 | 加入三维限定语会不会漏掉已知的三维数据 |
 | [三维稳态体场](literature/STEADY_VOLUMES.md) · [目录快照](literature/SANDSTONE_2027-01-02.csv) | D27–D29 | 数量差、转置与切块、热耦合和仅有模长如何影响收录 |
 | [D04 纽约大学三维基准](literature/NYU_BENCHMARK.md) · [自建解析输入](ETHIER_INPUTS.md) | 730 个网格名、4,015 条记录 | 方法覆盖是否完整，同名能否认定相同离散规模 |
 | [方腔软件与证明附件](literature/CAVITY_ATTACHMENTS.md) | 三档正则化顶盖剖面、四条外部 Lean 定理 | 相同 Re 能否对照，舍入后的网距能否支持给定步长上界 |
