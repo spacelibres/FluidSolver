@@ -464,3 +464,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P15 · 物性和空间换算
 
 [PhysicalScale](../proofs/FluidMath/PhysicalScale.lean)的 viscosity、force 在给定坐标变换因子下核对黏性及各项配平。ratio、similarity 区分物理比值变化和等价缩放，response 给出横向速度幅度的变换。[公理核查](../proofs/FluidMath/PhysicalScaleChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明场的正则性、稳态分支、有限精度或候选收敛。见[应用边界](../reports/PHYSICAL.md)。
+
+### P5-P15 补充 · 配对变化的表示误差
+
+[Precision](../proofs/FluidMath/Precision.lean)中 lattice 核对两个整数倍之差，gap 给出相邻格点间的条件距离界。partition、interference、budget 分别核对分解、交叉项与三角不等式。[公理核查](../proofs/FluidMath/PrecisionChecks.lean)仅见 propext、Classical.choice、Quot.sound。未形式化 f64 运算、端点间距计算或连续参考的不确定度。见[精度复核](../reports/PRECISION.md)。

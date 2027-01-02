@@ -213,7 +213,109 @@ fn errors(a: &Field, b: &Field, t: &Truth, n: usize, v: f64) -> [f64; 3] {
     [p, u, worst]
 }
 
+// Conditional on both physical endpoints being multiples of this spacing.
+// At powers of two use the spacing on the side of larger magnitude.
+fn nearest(x: f64, y: f64, want: f64) -> f64 {
+    let spacing = |q: f64| q.abs().next_up() - q.abs();
+    let h = spacing(x).min(spacing(y));
+    assert!(h.is_normal() && (want / h).abs() < 2_f64.powi(52));
+    assert_eq!((x / h).fract(), 0.);
+    assert_eq!((y / h).fract(), 0.);
+    let best = ((want / h).round() * h - want).abs();
+    assert!(best <= ((y - x) - want).abs());
+    best
+}
+
+fn decomposition(pair: [&Sample; 2], result: [&Field; 2], t: &Truth, v: f64) -> [f64; 7] {
+    let [a, b] = pair;
+    let [x, y] = result;
+    let mut squares = [0.; 7];
+    let mut cross = 0.;
+    for i in 0..t.values.len() {
+        for j in 0..3 {
+            let l = a.target[i][j];
+            let r = b.target[i][j];
+            let want = t.values[i][j];
+            let saved = r - l;
+            let recovered = (r / v) * v - (l / v) * v;
+            let (u, w) = (x[i][j] * v, y[i][j] * v);
+            let output = w - u;
+            let (d, e, f) = (saved - want, recovered - saved, output - recovered);
+            let errors = [
+                d,
+                e,
+                f,
+                recovered - want,
+                output - want,
+                nearest(u, w, want),
+                nearest(l, r, want),
+            ];
+            for (s, value) in squares.iter_mut().zip(errors) {
+                *s += value * value;
+            }
+            cross += 2. * (d * e + e * f + f * d);
+        }
+    }
+    let energy = squares[0] + squares[1] + squares[2];
+    assert!((squares[4] - energy - cross).abs() <= 1e-11 * (energy + squares[4]));
+    squares.map(|s| (2. * s / (t.velocity * t.values.len() as f64)).sqrt())
+}
+
+#[test]
+fn a_single_spacing_prevents_fractional_steps() {
+    let h = f64::EPSILON;
+    assert_eq!(nearest(1., 1. + h, 0.75 * h), 0.25 * h);
+    assert_eq!(nearest(-1., -1., -0.5 * h), 0.5 * h);
+    assert_eq!(nearest(1., 1. - 0.5 * h, -0.5 * h), 0.);
+}
+
+// Diagnostic only. For a single normal harmonic, planar transport contributes
+// at other positions. Project the difference *before* running any solver.
+fn force_projection(
+    a: &Sample,
+    b: &Sample,
+    t: &Truth,
+    n: usize,
+    l: f64,
+    nu: f64,
+    v: f64,
+) -> [f64; 2] {
+    let [s] = t.harmonics.as_slice() else {
+        panic!("single harmonic")
+    };
+    assert!(s.side && !s.pressure);
+    let k2 =
+        s.d.iter()
+            .map(|&i| (TAU * f64::from(i) / l).powi(2))
+            .sum::<f64>();
+    [false, true].map(|scaled| {
+        let delta: Vec<_> = a
+            .force
+            .iter()
+            .zip(&b.force)
+            .map(|(x, y)| {
+                let mut row = [0.; 3];
+                let (x, y) = (x[s.z], y[s.z]);
+                let df = if scaled {
+                    (y * l / (v * v) - x * l / (v * v)) * (v * v) / l
+                } else {
+                    y - x
+                };
+                row[s.z] = df / (nu * k2);
+                row
+            })
+            .collect();
+        component(s, n, &delta)
+    })
+}
+
 fn main() {
+    let precision = match std::env::args().nth(1).as_deref() {
+        None => false,
+        Some("precision") => true,
+        _ => panic!("audit mode"),
+    };
+
     let design = read("research/manifests/PHYSICAL_DESIGN.csv");
     let cases: Vec<Vec<_>> = design
         .lines()
@@ -229,9 +331,15 @@ fn main() {
         assert!(rows.insert((r[1], r[2], r[3]), r).is_none());
     }
     assert_eq!(rows.len(), 720);
-    println!(
-        "family,environment,base,case,offset,n,method,length,nu,speed,ratio,v,delivered,fields,unit_p,unit_u,unit_worst,physical_p,physical_u,physical_worst,unit_pass,physical_pass,base_force,base_reference,force,reference"
-    );
+    if precision {
+        println!(
+            "family,environment,base,case,offset,n,saved_u,roundtrip_delta,solver_delta,roundtrip_u,output_u,output_lattice,reference_lattice,output_worst,strict,force_peak,scaled_force_peak"
+        );
+    } else {
+        println!(
+            "family,environment,base,case,offset,n,method,length,nu,speed,ratio,v,delivered,fields,unit_p,unit_u,unit_worst,physical_p,physical_u,physical_worst,unit_pass,physical_pass,base_force,base_reference,force,reference"
+        );
+    }
     let mut count = 0;
     for (index, r) in cases.iter().enumerate() {
         assert_eq!(r[0], format!("U{index}"));
@@ -268,6 +376,9 @@ fn main() {
                 "return-once",
                 "return-loop",
             ] {
+                if precision && method != "return-loop" {
+                    continue;
+                }
                 let [l, h] = [base, id].map(|name| &rows[&(name, size, method)]);
                 for row in [l, h] {
                     assert_eq!(row[4], rows[&(row[1], size, "coupled")][4]);
@@ -291,8 +402,26 @@ fn main() {
                     let [pp, pu, pw] = errors(&x, &y, &physical, n, v);
                     let pass = fields && p < 0.01 && u < 0.01 && w < 0.01;
                     let pp_pass = fields && pp < 0.01 && pu < 0.01 && pw < 0.01;
+                    if precision {
+                        let [save, shift, solver, back, total, floor, ref_floor] =
+                            decomposition([&a, &b], [&x, &y], &physical, v);
+                        assert_eq!(total, pu);
+                        let probe = if matches!(offset, 3 | 5) {
+                            let [d, s] = force_projection(&a, &b, &physical, n, length, nu, v);
+                            format!("{d:e},{s:e}")
+                        } else {
+                            ",".to_owned()
+                        };
+                        println!(
+                            "{},{},{base},{id},{offset},{size},{save:e},{shift:e},{solver:e},{back:e},{total:e},{floor:e},{ref_floor:e},{pw:e},{pp_pass},{probe}",
+                            r[16], r[15]
+                        );
+                        count += 1;
+                        continue;
+                    }
                     format!("{p:e},{u:e},{w:e},{pp:e},{pu:e},{pw:e},{pass},{pp_pass}")
                 } else {
+                    assert!(!precision);
                     ",,,,,,false,false".to_owned()
                 };
                 println!(
@@ -303,7 +432,7 @@ fn main() {
             }
         }
     }
-    assert_eq!(count, 600);
+    assert_eq!(count, if precision { 100 } else { 600 });
 }
 
 #[test]
