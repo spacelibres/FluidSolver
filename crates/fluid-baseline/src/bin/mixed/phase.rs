@@ -6,8 +6,30 @@ use std::{
 };
 #[path = "repair.rs"]
 mod repair;
+fn longitudinal(m: &str) -> bool {
+    matches!(m, "sift" | "strict" | "open-weak" | "strip" | "project")
+}
+fn keep_pressure(
+    mode: &str,
+    small: bool,
+    parallel: f64,
+    level: f64,
+    transverse: f64,
+    scale: f64,
+) -> bool {
+    let unit = f64::EPSILON * scale;
+    if !small {
+        return match mode {
+            "open-weak" => true,
+            "strip" => parallel > 1e-12 * scale,
+            _ => parallel > 4. * unit,
+        };
+    }
+    let cutoff = if mode == "strict" { 8. } else { 2. };
+    parallel > cutoff * unit && (mode == "project" || transverse <= 0.01 * level)
+}
 fn weak(m: &str) -> bool {
-    matches!(m, "old-cut" | "loose-cut" | "free-cut" | "faint")
+    longitudinal(m) || matches!(m, "old-cut" | "loose-cut" | "free-cut" | "faint")
 }
 pub(super) fn accepts(m: &str) -> bool {
     weak(m)
@@ -162,7 +184,8 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
     let mut velocity = vec![];
     let mut removed = 0_f64;
     let mut leakage = 0_f64;
-    let extra = matches!(mode, "faint" | "free-cut").then(|| frame.analyze(f, true, true));
+    let extra = (longitudinal(mode) || matches!(mode, "faint" | "free-cut"))
+        .then(|| frame.analyze(f, true, true));
     let mut trace = String::new();
     for (i, row) in frame
         .analyze(f, mode != "no-offset", false)
@@ -171,6 +194,7 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
     {
         let key = frame.key(i);
         let small = peak(row) <= 1e-12 * scale;
+        let mut store_strong = true;
         if weak(mode) && key != [0; 3] && frame.supported(key) {
             use std::fmt::Write;
             let k = frame.wave(key);
@@ -182,10 +206,16 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
             let (rest, estimate) = split(k, source);
             let level = peak(source);
             let transverse = peak(rest);
-            let take = !small
-                || (mode != "old-cut"
-                    && level > 8. * f64::EPSILON * scale
-                    && (mode == "free-cut" || transverse <= 0.01 * level));
+            let parallel = estimate.norm() * k.into_iter().map(f64::abs).fold(0., f64::max);
+            let take = if longitudinal(mode) {
+                keep_pressure(mode, small, parallel, level, transverse, scale)
+            } else {
+                !small
+                    || (mode != "old-cut"
+                        && level > 8. * f64::EPSILON * scale
+                        && (mode == "free-cut" || transverse <= 0.01 * level))
+            };
+            store_strong = take;
             if take && small {
                 p.insert(key, estimate);
             }
@@ -206,7 +236,9 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
         }
         let k = frame.wave(key);
         let (drive, pressure) = split(k, row);
-        p.insert(key, pressure);
+        if store_strong {
+            p.insert(key, pressure);
+        }
         if peak(drive) > 1e-12 * scale {
             let u = drive.map(|v| v * (1. / (0.05 * norm2(k))));
             leakage = leakage.max(dot(k, u).norm());
@@ -285,6 +317,16 @@ pub(super) fn solve(n: usize, f: &[Vector], mode: &str) -> Trial<Vec<State>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parallel_threshold_and_mixed_signal() {
+        let e = f64::EPSILON;
+        assert!(!keep_pressure("sift", false, 4. * e, 1., 1., 1.));
+        assert!(keep_pressure("sift", false, 5. * e, 1., 1., 1.));
+        assert!(!keep_pressure("strip", false, 5. * e, 1., 1., 1.));
+        assert!(!keep_pressure("project", true, 0., 8. * e, 8. * e, 1.));
+        assert!(!keep_pressure("sift", true, 5. * e, 5. * e, 5. * e, 1.));
+        assert!(keep_pressure("project", true, 5. * e, 5. * e, 5. * e, 1.));
+    }
     #[test]
     fn paired_even_and_odd_modes_cancel_constant_background() {
         let n = 8;

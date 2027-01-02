@@ -1,0 +1,196 @@
+{
+  "id": "P5-SIM-11",
+  "version": "0.0.107",
+  "base": "90caf28fde59a637b1a67b175b45be7d30cb879e",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/LONGITUDINAL.md",
+      "sha256_lf": "b601265e4c1786294a4a27056cf1c27196b0a837320f19cb045ae59b349eb61a"
+    },
+    {
+      "path": "research/manifests/P5_SIM_10.json",
+      "sha256_lf": "d86e150c328f6befd5360ab506c21735c865e0b96a2ec508c78bc356d0924121"
+    },
+    {
+      "path": "research/manifests/WEAK.csv",
+      "sha256_lf": "038c36d6a72f66a2bca3d2aaed3abc92a8b6ddba343d32195b92b65ff0518e29"
+    },
+    {
+      "path": "research/manifests/WEAK_PARTS.csv",
+      "sha256_lf": "97e5f206d0bfaed4548b43c0f34cb7eb9ff7d2dffbb8bc90f52240f0dabfe624"
+    },
+    {
+      "path": "research/manifests/LONGITUDINAL_DESIGN.csv",
+      "sha256_lf": "a902d6bb70006a1a9620e5d0378f354857e4089a08a4fd42e8d60b55bc238be5"
+    },
+    {
+      "path": "proofs/FluidMath/Attribution.lean",
+      "sha256_lf": "a395fbe1a881dca60aa9823c8ba9bfa93e471f817af912b5ece719bcb4c99450"
+    },
+    {
+      "path": "research/manifests/WEAK_DESIGN.csv",
+      "sha256_lf": "17665d60359884839b89e996a4d3aeacfc29abedb8ea31280d381382b4d21710"
+    },
+    {
+      "path": "research/manifests/ADMISSION_DESIGN.csv",
+      "sha256_lf": "2ba3e6d18e2ad4735faf44073c537a2b01717a0ac0879c56231fff2c9cb16b35"
+    },
+    {
+      "path": "research/manifests/REPAIR_DESIGN.csv",
+      "sha256_lf": "cde30a24d00ec2ab96c545d97bbc23625b5dc376908483a826b31154ae1ec595"
+    },
+    {
+      "path": "research/manifests/PHASE_DESIGN.csv",
+      "sha256_lf": "635af2102a07ad1777a0c6f2d1d76be45818b022840b6b2db42723ea9c4e069b"
+    },
+    {
+      "path": "research/manifests/AXIS_DESIGN.csv",
+      "sha256_lf": "17a756b61cd398c4a93ee082c71baa524bd063894c34f39cffebefa12d9d82ac"
+    },
+    {
+      "path": "research/manifests/ROUTING_DESIGN.csv",
+      "sha256_lf": "fcf69f54955fcc4c3ba99b5c9f486607e0463b1afe0317aeae5cf2bb4c64bb40"
+    },
+    {
+      "path": "research/manifests/DRIVE_DESIGN.csv",
+      "sha256_lf": "a302c8e605b7562b0147503efd7d99b959d2763f21c4f76f419518fe77c03dc5"
+    },
+    {
+      "path": "research/manifests/MIXED_DESIGN.csv",
+      "sha256_lf": "7407fbc2dec8e56738edc6cc14c209b1f6531b3341c08cd6b1149481d8da7cb2"
+    },
+    {
+      "path": "research/manifests/RESPONSE_DESIGN.csv",
+      "sha256_lf": "78d7ff0640a7880566406053a7266848df716629f68bffbf604445cff8271cc3"
+    },
+    {
+      "path": "research/manifests/RESOLUTION_DESIGN.csv",
+      "sha256_lf": "670bbc8086e61a4d92e0cb39284abd56914a465c42da779adc248612dbcab6b0"
+    },
+    {
+      "path": "research/manifests/CONSENSUS_DESIGN.csv",
+      "sha256_lf": "9ec5318d3ea0ed67f2262142f73502271d673a51b34db3a59ebe644839467c52"
+    },
+    {
+      "path": "research/manifests/INCREMENT_DESIGN.csv",
+      "sha256_lf": "796fc56d16ae5e03022beac836207a94aeecf34365ad0d031835ce86c17fcc49"
+    },
+    {
+      "path": "research/manifests/PROBE_ORDER.csv",
+      "sha256_lf": "65a88836ad2d26c47acb1dec56912952c5e44735258ba4041a07cb048fd990ac"
+    },
+    {
+      "path": "research/manifests/PROBE_MEMORY.csv",
+      "sha256_lf": "a6bd4dc1b96ec7224b8bf1f47840f412796bb48778b0f907a936b8e5807942ad"
+    },
+    {
+      "path": "research/manifests/ORDER_DESIGN.csv",
+      "sha256_lf": "918fb902fbba14319138620ccadccac52a85e8614306e221b912dbcbef70bafc"
+    },
+    {
+      "path": "research/manifests/REUSE_DESIGN.csv",
+      "sha256_lf": "444d6368189c8207161bf09ec395cdfb9f8598e66cbd0767afe02f48f97293f2"
+    },
+    {
+      "path": "proofs/FluidMath/Longitudinal.lean",
+      "sha256_lf": "951c0c1a55a1447d22ef1b164fd1d1081a835a00c6d2268293922ffc94102896"
+    },
+    {
+      "path": "proofs/FluidMath/LongitudinalChecks.lean",
+      "sha256_lf": "8ea3aab55d33db3fa074ebf7f96f4199aa492444e6c16cd09eed35f41abfa056"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "64163422f5a95ce9aa3052801ec5a4a569f7ea5c9d2745a5029db131c0273391"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "bafc6e95e46c4a5f8f47f5772915e6eaab8c34714d7725c4993751237ef13551"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "e0fdbf2d1a25653525d675ae52615b94580e3a48a2fa7f85d3ede4ca9ed95c72"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials.rs",
+      "sha256_lf": "45b89865efb02c6f98f969294d41b994525824248fb627932472f81711e6526a"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/response.rs",
+      "sha256_lf": "09511a5ab123ef21c6664abb545119d93cbc576aa63629f3b728447dcafbb843"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/policy.rs",
+      "sha256_lf": "bb24fbb6f1a47cb298385d65f59849c0d98044c2d9ea9e3c9de7d5c737f7d73e"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse.rs",
+      "sha256_lf": "707f812bd87fb7a71fc3dffb9b4b18a046752cad388874988cdbd6ba1d6a9278"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials/transport.rs",
+      "sha256_lf": "50a1f4bae0d19660adb4a1a71f812e539f5ecd860daa07259a33ac08f52b3560"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse/increment.rs",
+      "sha256_lf": "f30ac4c5820597883f7b668807b1e66e820addd52bd39faabf145d249934170a"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse/consensus.rs",
+      "sha256_lf": "82ad48d9fcf2fec91525f67b773afaef27c71a0fda1f7da266b10d947697acb3"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse/routing.rs",
+      "sha256_lf": "e235e85b8df7281162152f6d9c5e4e0d467b41d875f0ce64ba8180780ea66a91"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/axis.rs",
+      "sha256_lf": "9fbb978c7b6ff62f02f642d213a291e93a4564bbf5a769dc1c4b7be999746fe8"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/phase.rs",
+      "sha256_lf": "ff1dcb4f1029c99512dc85d0b543fac6cf048cfd3b569d033231952692b9a9d4"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/repair.rs",
+      "sha256_lf": "8b8f55c985f2a61caf45b6cd7bbf1bb014fba8ecdc36bfe99060224400174aa4"
+    }
+  ],
+  "worker_sha256": "f7581a74f7bb1d0dcb9e1f090115be029c9b95a720a565cf3d44d4211be6f275",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "probe90_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "driver_sha256": "44cdb4df75c36c3bf520566112e7ee749ab60736446b072ca2e94e2095501b9f",
+  "reuse_sha256": "faf83a763b0b0ac7f26c0d8076f4d7eff279c2bff1c74bab789edca989d98a4a",
+  "memory": [
+    {
+      "run": "P4-SIM-044",
+      "n": 8,
+      "slot": 0,
+      "input_sha256": "8003c343c07583d5b356261784d92cd476a42eaa77298c523dec2d72b00a2997",
+      "field_sha256": "1ee21c9a41edef5661e487ee6bee5f5a34f3c1d5861607b6e071ce3151415c1d"
+    },
+    {
+      "run": "P4-SIM-048",
+      "n": 8,
+      "slot": 1,
+      "input_sha256": "62b34ec2150d228e311063dfff7be6ce0739948488b9071180e8bde25e3093e5",
+      "field_sha256": "f907acd98779d81da9911502a52aa62cd80f1450e6760bc21d37c8c0cc5af256"
+    },
+    {
+      "run": "P4-SIM-044",
+      "n": 16,
+      "slot": 0,
+      "input_sha256": "74b7911eb4eabb922826ab4d1b90ba6084f328df876227f80cb8e9666c14c859",
+      "field_sha256": "d1fe717f7aaaa4e998f8e84e243de570d00c32c78759c1d19373f02081560cd1"
+    },
+    {
+      "run": "P4-SIM-048",
+      "n": 16,
+      "slot": 1,
+      "input_sha256": "1594b5ab0c593fef5bc72fffed1a8d57bcb1205a0667d58332867ea73d901e71",
+      "field_sha256": "f4df0cd874409f3ef8daa4ce2ca2acb38f35275cc34e205b5bb455e3e51d7c0a"
+    }
+  ]
+}

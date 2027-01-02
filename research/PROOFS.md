@@ -428,3 +428,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P10 补充 · 误差归因
 
 [Attribution](../proofs/FluidMath/Attribution.lean)中 corrected 在满足三角不等式的度量函数下给出精确消去直接项后的上界，floor 和 unavoidable 再要求取负不改变大小，推出旧路径变化过大时仅改新增项仍失败的条件。[公理核查](../proofs/FluidMath/AttributionChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明实际求解器能满足消项前提，见[分项重放](../reports/PRESSURE_PARTS.md)。
+
+## P5-P11 · 平行力阈值与观测重合
+
+[Longitudinal](../proofs/FluidMath/Longitudinal.lean)中 silent 给出归零条件，preserved 用 Attribution.floor 推导带噪保留的充分条件，overlap 证明小信号可能和误差相消，coexist 展示较大横向分量与正平行量可以同时出现。[公理核查](../proofs/FluidMath/LongitudinalChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明经验阈值或求解器误差界，见[实测限制](../reports/LONGITUDINAL.md)。

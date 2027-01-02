@@ -115,7 +115,8 @@ fn build(row: &[&str], n: usize) -> Case {
             a * b * w * x.sin() * y.cos(),
             0.,
         ];
-        let cell = row[1] == "cell-check";
+        let side = matches!(row[1], "cell-side" | "cell-blend");
+        let cell = row[1] == "cell-check" || side;
         if cell {
             assert_eq!(a, b);
             assert!(4. * k < n as f64);
@@ -138,7 +139,7 @@ fn build(row: &[&str], n: usize) -> Case {
                 + c * b * y.sin() * x.cos());
             test = 0.5 * (a * a + b * b + c * c - rotated.iter().map(|v| v * v).sum::<f64>());
         }
-        for q in &waves {
+        for q in waves.iter().filter(|_| row[1] != "cell-side") {
             p += q.height * q.phase(r).sin();
             let s = q.phase(r) - q.angle;
             test += q.height * (s.sin() * q.angle.cos() + s.cos() * q.angle.sin());
@@ -266,7 +267,30 @@ fn build(row: &[&str], n: usize) -> Case {
                 check =
                     0.05 * w.powi(2) * (y1 + 4. * y2 + 2. * m1 + 5. * m2) + u[0] * dx + u[1] * dy;
             }
-            for q in waves.iter().filter(|q| q.direction[j] != 0) {
+            if side && j == 2 {
+                assert_eq!(waves.len(), 1);
+                let q = &waves[0];
+                assert_eq!(q.direction[2], 0);
+                let [kx, ky, _] = q.direction.map(|d| q.wave * f64::from(d));
+                let m = kx.hypot(ky);
+                let h = q.height / (0.05 * m);
+                let phase = q.phase(face);
+                let ux = a * x.sin() * y.cos();
+                let uy = -a * x.cos() * y.sin();
+                let dw = h * phase.sin();
+                let df = q.height * m * phase.sin() + h * (ux * kx + uy * ky) * phase.cos();
+                let cross = 0.05 * (kx * kx + ky * ky) * dw
+                    + ux * (h * kx * phase.cos())
+                    + uy * (h * ky * phase.cos());
+                assert!((df - cross).abs() < 1e-13 * q.height.abs() * m);
+                field[axis] += dw;
+                imposed += df;
+                check += cross;
+            }
+            for q in waves
+                .iter()
+                .filter(|q| row[1] != "cell-side" && q.direction[j] != 0)
+            {
                 let rate = q.wave * f64::from(q.direction[j]);
                 imposed += q.height * rate * q.phase(face).cos();
                 check += q.height * rate * (q.phase(r) + rate / (2. * n as f64)).cos();
@@ -545,6 +569,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/LONGITUDINAL_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| {
             x[0] == parent
@@ -553,6 +582,8 @@ fn main() {
                     "discovery"
                         | "check"
                         | "cell-check"
+                        | "cell-side"
+                        | "cell-blend"
                         | "cycle-check"
                         | "carry-check"
                         | "cancel-check"
@@ -589,59 +620,64 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        for m in if task.is_some() || id.starts_with(['K', 'L', 'M', 'N', 'O', 'P']) {
+        for m in if task.is_some() || id.starts_with(['K', 'L', 'M', 'N', 'O', 'P', 'Q']) {
             TRANSFER
         } else {
             METHODS
         } {
             invoke(&dir, id, &case, m);
         }
-        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'])
+        if id.starts_with(['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q'])
             || matches!(id.as_str(), "G4" | "G5" | "G6")
         {
             for mode in ["increment", "raw-step", "ignore"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'])
+        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q'])
             || matches!(id.as_str(), "G4" | "G5" | "G6" | "H0" | "H3" | "H5" | "H6")
         {
             for mode in ["first", "support", "unanimous", "consensus"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O', 'P']) {
+        if id.starts_with(['I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q']) {
             for mode in ["resolution", "wide", "single"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['J', 'K', 'L', 'M', 'N', 'O', 'P']) {
+        if id.starts_with(['J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q']) {
             for mode in ["route", "retry", "limited"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['K', 'L', 'M', 'N', 'O', 'P']) {
+        if id.starts_with(['K', 'L', 'M', 'N', 'O', 'P', 'Q']) {
             for mode in ["axis", "uniform", "keep-drive", "omit-p"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['L', 'M', 'N', 'O', 'P']) {
+        if id.starts_with(['L', 'M', 'N', 'O', 'P', 'Q']) {
             for mode in ["phase", "no-offset", "no-even", "no-guard"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['L', 'M', 'N', 'O', 'P']) {
+        if id.starts_with(['L', 'M', 'N', 'O', 'P', 'Q']) {
             for mode in ["once", "twice", "four", "locked", "repair"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['L', 'M', 'N', 'O', 'P']) {
+        if id.starts_with(['L', 'M', 'N', 'O', 'P', 'Q']) {
             for mode in ["admit", "defer", "instant", "flood"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['L', 'M', 'P']) {
+        if id.starts_with(['L', 'M', 'P', 'Q']) {
             for mode in ["old-cut", "loose-cut", "free-cut", "faint"] {
+                invoke(&dir, id, &case, mode);
+            }
+        }
+        if id.starts_with(['P', 'Q']) {
+            for mode in ["sift", "strict", "open-weak", "strip", "project"] {
                 invoke(&dir, id, &case, mode);
             }
         }
@@ -678,5 +714,30 @@ fn signed_direction_uses_face_derivatives() {
         p[j] -= 2. * h;
         let lo = q.height * q.phase(p).sin();
         assert!(((hi - lo) / (2. * h) - slope).abs() < 1e-9);
+    }
+}
+#[test]
+fn transverse_drive_has_no_pressure_and_combines_with_potential() {
+    let raw = include_str!("../../../research/manifests/LONGITUDINAL_DESIGN.csv");
+    let rows: Vec<_> = raw
+        .lines()
+        .skip(1)
+        .map(|l| l.split(',').collect::<Vec<_>>())
+        .collect();
+    for group in rows.chunks_exact(7) {
+        for n in [8, 16] {
+            let base = build(&group[0], n);
+            let side = build(&group[5], n);
+            let blend = build(&group[6], n);
+            let pure = build(&group[1], n);
+            assert_ne!(base.input, side.input);
+            assert_ne!(blend.input, side.input);
+            assert_ne!(base.target, side.target);
+            for i in 0..n.pow(3) {
+                assert_eq!(base.target[i][3], side.target[i][3]);
+                assert_eq!(pure.target[i][3], blend.target[i][3]);
+                assert_eq!(side.target[i][..3], blend.target[i][..3]);
+            }
+        }
     }
 }

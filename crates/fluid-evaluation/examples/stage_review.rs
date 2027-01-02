@@ -161,6 +161,7 @@ fn main() {
         "REPAIR",
         "ADMISSION",
         "WEAK",
+        "LONGITUDINAL",
     ] {
         for l in read(&format!("research/manifests/{file}_DESIGN.csv"))
             .lines()
@@ -186,6 +187,7 @@ fn main() {
         Some("repair") => 8,
         Some("admission") => 9,
         Some("weak") => 10,
+        Some("longitudinal") => 11,
         _ => panic!("unknown audit"),
     };
     let transport = batch != 0;
@@ -245,7 +247,7 @@ fn main() {
                 && r["version"]
                     != [
                         "", "0.0.96", "0.0.97", "0.0.98", "0.0.99", "0.0.100", "0.0.101",
-                        "0.0.102", "0.0.103", "0.0.104", "0.0.105",
+                        "0.0.102", "0.0.103", "0.0.104", "0.0.105", "0.0.107",
                     ][batch])
         {
             continue;
@@ -255,11 +257,13 @@ fn main() {
     }
     assert_eq!(
         ledger.len(),
-        [51, 10, 14, 18, 14, 16, 16, 16, 16, 16, 16][batch]
+        [51, 10, 14, 18, 14, 16, 16, 16, 16, 16, 16, 22][batch]
     );
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    let batches: &[&str] = if batch == 10 {
+    let batches: &[&str] = if batch == 11 {
+        &["LONGITUDINAL"]
+    } else if batch == 10 {
         &["WEAK"]
     } else if batch == 9 {
         &["ADMISSION"]
@@ -338,6 +342,8 @@ fn main() {
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
             let expected = if !transport {
                 [9, 11, 9, 11, 15, 20][i]
+            } else if batch == 11 {
+                51
             } else if batch == 10 {
                 46
             } else if batch == 9 {
@@ -368,6 +374,8 @@ fn main() {
     assert!(ledger.is_empty());
     assert_eq!(
         seen.len(),
-        [1363, 272, 420, 684, 616, 800, 928, 1056, 1216, 1344, 1472][batch]
+        [
+            1363, 272, 420, 684, 616, 800, 928, 1056, 1216, 1344, 1472, 2244
+        ][batch]
     );
 }
