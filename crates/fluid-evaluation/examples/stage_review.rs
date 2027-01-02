@@ -150,7 +150,7 @@ fn check(v: &BTreeMap<&str, &str>, cross: bool, amp: f64) -> [usize; 5] {
 
 fn main() {
     let mut scales = BTreeMap::new();
-    for file in ["CROSSED", "MIXED", "RESPONSE", "ORDER"] {
+    for file in ["CROSSED", "MIXED", "RESPONSE", "ORDER", "DRIVE"] {
         for l in read(&format!("research/manifests/{file}_DESIGN.csv"))
             .lines()
             .skip(1)
@@ -169,13 +169,23 @@ fn main() {
         Some("increment") => 2,
         Some("consensus") => 3,
         Some("resolution") => 4,
+        Some("routing") => 5,
         _ => panic!("unknown audit"),
     };
     let transport = batch != 0;
     let phase = if transport { "P5" } else { "P4" };
     if transport {
         let mut designs = read("research/manifests/REUSE_DESIGN.csv");
-        if batch == 4 {
+        if batch == 5 {
+            for row in read("research/manifests/ROUTING_DESIGN.csv")
+                .lines()
+                .skip(1)
+            {
+                designs.push_str(row);
+                designs.push('\n');
+            }
+        }
+        if batch >= 4 {
             for row in read("research/manifests/RESOLUTION_DESIGN.csv")
                 .lines()
                 .skip(1)
@@ -215,17 +225,20 @@ fn main() {
         let r: Value = serde_json::from_str(line).unwrap();
         let run = r["id"].as_str().unwrap();
         if !run.starts_with(&format!("{phase}-SIM-"))
-            || (transport && r["version"] != ["", "0.0.96", "0.0.97", "0.0.98", "0.0.99"][batch])
+            || (transport
+                && r["version"] != ["", "0.0.96", "0.0.97", "0.0.98", "0.0.99", "0.0.100"][batch])
         {
             continue;
         }
         assert_eq!(read(&format!("results/{run}/run.json")).trim(), line);
         assert!(ledger.insert(run.to_string(), r).is_none());
     }
-    assert_eq!(ledger.len(), [51, 10, 14, 18, 14][batch]);
+    assert_eq!(ledger.len(), [51, 10, 14, 18, 14, 16][batch]);
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    let batches: &[&str] = if batch == 4 {
+    let batches: &[&str] = if batch == 5 {
+        &["ROUTING"]
+    } else if batch == 4 {
         &["RESOLUTION"]
     } else if batch == 3 {
         &["CONSENSUS"]
@@ -292,6 +305,8 @@ fn main() {
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
             let expected = if !transport {
                 [9, 11, 9, 11, 15, 20][i]
+            } else if batch == 5 {
+                25
             } else if batch == 4 {
                 22
             } else if batch == 3 {
@@ -308,5 +323,5 @@ fn main() {
         }
     }
     assert!(ledger.is_empty());
-    assert_eq!(seen.len(), [1363, 272, 420, 684, 616][batch]);
+    assert_eq!(seen.len(), [1363, 272, 420, 684, 616, 800][batch]);
 }

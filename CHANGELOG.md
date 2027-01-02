@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.100 — 2027-01-02
+
+### P5 记忆覆盖与求解分支
+
+- 新增[第十轮协议](benchmarks/ROUTING.md)、[极值命题](proofs/FluidMath/Routing.lean)、[驱动挑战报告](reports/ROUTING.md)和[分支审计](research/manifests/ROUTING_AUDIT.csv)。
+- 两包 53 项 Rust 测试、严格 Clippy、四项 Lean 命题、176 个旧位置回归、800 条评价和 224 条分支对照复核通过。
+- 组合方法在新组整场通过 18/24，与直接求解持平，保住极弱增量。跨轴次数不同的六份交付均未达标。没有提速结论，未冻结候选。
+
+
 ## 0.0.99 — 2027-01-02
 
 ### P5 配对分辨率与极弱信号

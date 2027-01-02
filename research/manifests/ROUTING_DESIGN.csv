@@ -1,0 +1,7 @@
+id,parent,turn,dx,dy,dz,addition,height,grids
+K0,F6,2,1,6,2,none,0,8|16
+K1,F6,2,1,6,2,xyz2,-7e-16,8|16
+K2,F6,2,1,6,2,shear,0.08,8|16
+K3,F6,2,1,6,2,mixed,-0.00027,8|16
+K4,F2,0,3,6,5,x1,0.00023,8|16
+K5,F2,0,3,6,5,shear,0.04,8|16

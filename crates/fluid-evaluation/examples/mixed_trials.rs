@@ -35,7 +35,7 @@ struct Case {
     scale: f64,
 }
 struct Wave {
-    along: [bool; 3],
+    direction: [i32; 3],
     wave: f64,
     height: f64,
     angle: f64,
@@ -46,13 +46,26 @@ impl Wave {
         let [axes, m, h, p] = fields.as_slice() else {
             panic!("wave")
         };
-        assert!(
-            axes.len() == 3 && axes.bytes().all(|v| v == b'0' || v == b'1') && axes.contains('1')
-        );
+        let direction: [i32; 3] = if axes.contains('/') {
+            axes.split('/')
+                .map(|s| s.parse::<i32>().unwrap())
+                .collect::<Vec<_>>()
+                .try_into()
+                .unwrap()
+        } else {
+            assert!(axes.len() == 3 && axes.bytes().all(|v| v == b'0' || v == b'1'));
+            std::array::from_fn(|a| i32::from(axes.as_bytes()[a] == b'1'))
+        };
         let k = m.parse::<usize>().unwrap();
-        assert!(k > 0 && 2 * k < n);
+        assert!(
+            direction != [0; 3]
+                && k > 0
+                && direction
+                    .iter()
+                    .all(|v| 2 * k * (v.unsigned_abs() as usize) < n)
+        );
         Self {
-            along: std::array::from_fn(|a| axes.as_bytes()[a] == b'1'),
+            direction,
             wave: TAU * k as f64,
             height: num(h),
             angle: num(p),
@@ -62,8 +75,8 @@ impl Wave {
         self.angle
             + self.wave
                 * (0..3)
-                    .filter(|&i| self.along[i])
-                    .map(|i| point[i])
+                    .filter(|&i| self.direction[i] != 0)
+                    .map(|i| point[i] * f64::from(self.direction[i]))
                     .sum::<f64>()
     }
 }
@@ -115,9 +128,10 @@ fn build(row: &[&str], n: usize) -> Case {
             face[j] += 0.5 / n as f64;
             let mut imposed = 0.05 * w * w * u[j];
             let mut check = 0.05 * w.powi(2) * u[j] + adv[j] + press[j];
-            for q in waves.iter().filter(|q| q.along[j]) {
-                imposed += q.height * q.wave * q.phase(face).cos();
-                check += q.height * q.wave * (q.phase(r) + q.wave / (2. * n as f64)).cos();
+            for q in waves.iter().filter(|q| q.direction[j] != 0) {
+                let rate = q.wave * f64::from(q.direction[j]);
+                imposed += q.height * rate * q.phase(face).cos();
+                check += q.height * rate * (q.phase(r) + rate / (2. * n as f64)).cos();
             }
             assert!((imposed - check).abs() < 1e-12);
             f[axis] = imposed;
@@ -216,6 +230,9 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
             | "resolution"
             | "wide"
             | "single"
+            | "route"
+            | "retry"
+            | "limited"
     ) {
         base.join("reuse.exe")
     } else {
@@ -343,6 +360,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/ROUTING_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|l| l.split(',').collect::<Vec<_>>())
         .find(|v| v[0] == id);
     let parent = task.as_ref().map_or(id.as_str(), |v| v[1]);
@@ -352,6 +374,11 @@ fn main() {
         .chain(more.lines().skip(1))
         .chain(
             include_str!("../../../research/manifests/ORDER_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
+        .chain(
+            include_str!("../../../research/manifests/DRIVE_DESIGN.csv")
                 .lines()
                 .skip(1),
         )
@@ -385,23 +412,32 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        for m in if task.is_some() { TRANSFER } else { METHODS } {
+        for m in if task.is_some() || id.starts_with('K') {
+            TRANSFER
+        } else {
+            METHODS
+        } {
             invoke(&dir, id, &case, m);
         }
-        if id.starts_with(['H', 'I', 'J']) || matches!(id.as_str(), "G4" | "G5" | "G6") {
+        if id.starts_with(['H', 'I', 'J', 'K']) || matches!(id.as_str(), "G4" | "G5" | "G6") {
             for mode in ["increment", "raw-step", "ignore"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J'])
+        if id.starts_with(['I', 'J', 'K'])
             || matches!(id.as_str(), "G4" | "G5" | "G6" | "H0" | "H3" | "H5" | "H6")
         {
             for mode in ["first", "support", "unanimous", "consensus"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J']) {
+        if id.starts_with(['I', 'J', 'K']) {
             for mode in ["resolution", "wide", "single"] {
+                invoke(&dir, id, &case, mode);
+            }
+        }
+        if id.starts_with(['J', 'K']) {
+            for mode in ["route", "retry", "limited"] {
                 invoke(&dir, id, &case, mode);
             }
         }
@@ -422,5 +458,21 @@ fn potential_changes_force_and_pressure_only() {
     assert_ne!(a.target, b.target);
     for (u, v) in a.target.iter().zip(&b.target) {
         assert_eq!(u[..3], v[..3]);
+    }
+}
+#[test]
+fn signed_direction_uses_face_derivatives() {
+    let q = Wave::parse("1/-2/0:1:0.01:0.25", 8);
+    assert_eq!(q.direction, [1, -2, 0]);
+    assert!((q.phase([0.5, 0.25, 0.68]) - 0.25).abs() < 1e-15);
+    for j in 0..3 {
+        let mut p = [0.21, 0.32, 0.24];
+        let h = 1e-6;
+        let slope = q.height * q.wave * f64::from(q.direction[j]) * q.phase(p).cos();
+        p[j] += h;
+        let hi = q.height * q.phase(p).sin();
+        p[j] -= 2. * h;
+        let lo = q.height * q.phase(p).sin();
+        assert!(((hi - lo) / (2. * h) - slope).abs() < 1e-9);
     }
 }

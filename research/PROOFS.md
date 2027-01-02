@@ -400,3 +400,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P04 · 周期平移极差与残差界
 
 [Resolution](../proofs/FluidMath/Resolution.lean)中 retain 复用 Consensus.same_query，span 给出同区间两读数差界，translated 将两者合并。separated 用 Consensus.prediction_gap 推出超过两倍标量容差的互斥条件。[依赖检查](../proofs/FluidMath/ResolutionChecks.lean)只见 propext、Classical.choice、Quot.sound。未证明浮点实现或分歧门槛可靠，见[实验反例](../reports/RESOLUTION.md)。
+
+## P5-P05 · 极值筛查的必要条件
+
+[Routing](../proofs/FluidMath/Routing.lean)中 upper、lower 使用达到极值的见证点，excluded 排除任意置换下的严格匹配，bounded 复用 Resolution.retain 给出留有余量时的逐项界。[依赖检查](../proofs/FluidMath/RoutingChecks.lean)仅见 propext、Classical.choice、Quot.sound。不包含浮点实现或极值判断的充分性，见[分支实验](../reports/ROUTING.md)。

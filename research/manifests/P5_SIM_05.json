@@ -1,0 +1,152 @@
+{
+  "id": "P5-SIM-05",
+  "version": "0.0.100",
+  "base": "6d12d9788a1f48c3f5588f4a21268c07589e7f8b",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/ROUTING.md",
+      "sha256_lf": "04714253a048fa06da338c44d49b2f0556b9d059e51ad76c421e0a0b3107cb1f"
+    },
+    {
+      "path": "research/manifests/P5_SIM_04.json",
+      "sha256_lf": "4d0dcc56afa54c4113243cb383f86e096c2bf43a7f678776f51a40a5d524fa8f"
+    },
+    {
+      "path": "research/manifests/RESOLUTION.csv",
+      "sha256_lf": "0022ef1345b0eb584f63eb1128d58863ccd0b1b7c6eeb282e665c8177e8c4968"
+    },
+    {
+      "path": "research/manifests/ROUTING_DESIGN.csv",
+      "sha256_lf": "fcf69f54955fcc4c3ba99b5c9f486607e0463b1afe0317aeae5cf2bb4c64bb40"
+    },
+    {
+      "path": "research/manifests/DRIVE_DESIGN.csv",
+      "sha256_lf": "a302c8e605b7562b0147503efd7d99b959d2763f21c4f76f419518fe77c03dc5"
+    },
+    {
+      "path": "research/manifests/MIXED_DESIGN.csv",
+      "sha256_lf": "7407fbc2dec8e56738edc6cc14c209b1f6531b3341c08cd6b1149481d8da7cb2"
+    },
+    {
+      "path": "research/manifests/RESPONSE_DESIGN.csv",
+      "sha256_lf": "78d7ff0640a7880566406053a7266848df716629f68bffbf604445cff8271cc3"
+    },
+    {
+      "path": "research/manifests/RESOLUTION_DESIGN.csv",
+      "sha256_lf": "670bbc8086e61a4d92e0cb39284abd56914a465c42da779adc248612dbcab6b0"
+    },
+    {
+      "path": "research/manifests/CONSENSUS_DESIGN.csv",
+      "sha256_lf": "9ec5318d3ea0ed67f2262142f73502271d673a51b34db3a59ebe644839467c52"
+    },
+    {
+      "path": "research/manifests/INCREMENT_DESIGN.csv",
+      "sha256_lf": "796fc56d16ae5e03022beac836207a94aeecf34365ad0d031835ce86c17fcc49"
+    },
+    {
+      "path": "research/manifests/PROBE_ORDER.csv",
+      "sha256_lf": "65a88836ad2d26c47acb1dec56912952c5e44735258ba4041a07cb048fd990ac"
+    },
+    {
+      "path": "research/manifests/PROBE_MEMORY.csv",
+      "sha256_lf": "a6bd4dc1b96ec7224b8bf1f47840f412796bb48778b0f907a936b8e5807942ad"
+    },
+    {
+      "path": "research/manifests/ORDER_DESIGN.csv",
+      "sha256_lf": "918fb902fbba14319138620ccadccac52a85e8614306e221b912dbcbef70bafc"
+    },
+    {
+      "path": "research/manifests/REUSE_DESIGN.csv",
+      "sha256_lf": "444d6368189c8207161bf09ec395cdfb9f8598e66cbd0767afe02f48f97293f2"
+    },
+    {
+      "path": "proofs/FluidMath/Routing.lean",
+      "sha256_lf": "6519f877bdb4fe0275edba0f58167bdb9dce13a31b6d9a3e24a6d177356f0fd4"
+    },
+    {
+      "path": "proofs/FluidMath/RoutingChecks.lean",
+      "sha256_lf": "33947a6789ba52bdfa55ae207796be127d1b9bdb49dbcbbf32d544f2c2777577"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "82a380360337ed847e7daea839af15ce805e0b22cd38311f2f7d053806f33670"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "4fc35189895c5ff1b3f5e72009a3e589d4d613398bae0aa43595a14aded0e7de"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "108103d51b718c6716ccbddb639961d39d74507b77ebd42cf4518b47777fef2a"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials.rs",
+      "sha256_lf": "8eea674202687157e20e0f1e959f198a91d617b5dcdb14b8b5b576f0e3658690"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/response.rs",
+      "sha256_lf": "09511a5ab123ef21c6664abb545119d93cbc576aa63629f3b728447dcafbb843"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed/policy.rs",
+      "sha256_lf": "bb24fbb6f1a47cb298385d65f59849c0d98044c2d9ea9e3c9de7d5c737f7d73e"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse.rs",
+      "sha256_lf": "707f812bd87fb7a71fc3dffb9b4b18a046752cad388874988cdbd6ba1d6a9278"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials/transport.rs",
+      "sha256_lf": "50a1f4bae0d19660adb4a1a71f812e539f5ecd860daa07259a33ac08f52b3560"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse/increment.rs",
+      "sha256_lf": "f30ac4c5820597883f7b668807b1e66e820addd52bd39faabf145d249934170a"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse/consensus.rs",
+      "sha256_lf": "82ad48d9fcf2fec91525f67b773afaef27c71a0fda1f7da266b10d947697acb3"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/reuse/routing.rs",
+      "sha256_lf": "e235e85b8df7281162152f6d9c5e4e0d467b41d875f0ce64ba8180780ea66a91"
+    }
+  ],
+  "worker_sha256": "107af13308d68a0991d042c6cb31d8b131b6788931cd133188dc84f20d50b06e",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "probe90_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "driver_sha256": "ce1f78714acf0b5e872c9565d81870644fd6527cac824558286d5482d3df79e3",
+  "reuse_sha256": "21b054eb288a58d797ad1bdeea45994d77321dca06d61885a39363acf2f1dfd7",
+  "memory": [
+    {
+      "run": "P4-SIM-044",
+      "n": 8,
+      "slot": 0,
+      "input_sha256": "8003c343c07583d5b356261784d92cd476a42eaa77298c523dec2d72b00a2997",
+      "field_sha256": "1ee21c9a41edef5661e487ee6bee5f5a34f3c1d5861607b6e071ce3151415c1d"
+    },
+    {
+      "run": "P4-SIM-048",
+      "n": 8,
+      "slot": 1,
+      "input_sha256": "62b34ec2150d228e311063dfff7be6ce0739948488b9071180e8bde25e3093e5",
+      "field_sha256": "f907acd98779d81da9911502a52aa62cd80f1450e6760bc21d37c8c0cc5af256"
+    },
+    {
+      "run": "P4-SIM-044",
+      "n": 16,
+      "slot": 0,
+      "input_sha256": "74b7911eb4eabb922826ab4d1b90ba6084f328df876227f80cb8e9666c14c859",
+      "field_sha256": "d1fe717f7aaaa4e998f8e84e243de570d00c32c78759c1d19373f02081560cd1"
+    },
+    {
+      "run": "P4-SIM-048",
+      "n": 16,
+      "slot": 1,
+      "input_sha256": "1594b5ab0c593fef5bc72fffed1a8d57bcb1205a0667d58332867ea73d901e71",
+      "field_sha256": "f4df0cd874409f3ef8daa4ce2ca2acb38f35275cc34e205b5bb455e3e51d7c0a"
+    }
+  ]
+}
