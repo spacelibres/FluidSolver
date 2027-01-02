@@ -2,6 +2,8 @@
 use fluid_data::{D16, SteadyRe, cavity_grid::Grid};
 use std::{fs, io, path::Path};
 
+#[path = "native_cavity/convection.rs"]
+mod convection;
 #[path = "native_cavity/restart.rs"]
 mod restart;
 
@@ -383,6 +385,23 @@ impl State {
         min
     }
     fn compare_d16(&self) -> Result<()> {
+        let Reference { u, p, w } = Reference::read()?;
+        let (a, mp) = centered(&self.p, &w)?;
+        let (b, md) = centered(&p, &w)?;
+        let du = diff(&self.u, &u, &w)?.0;
+        let dp = diff(a.as_chunks::<1>().0, b.as_chunks::<1>().0, &w)?.0;
+        eprintln!("n,u_rms,p_rms,foam_mean,d16_mean\n48,{du},{dp},{mp},{md}");
+        Ok(())
+    }
+}
+
+struct Reference {
+    u: Vec<[f64; 3]>,
+    p: Vec<f64>,
+    w: Vec<f64>,
+}
+impl Reference {
+    fn read() -> Result<Self> {
         let case = D16::open()?.read_case(SteadyRe::new(100).ok_or_else(bad)?)?;
         let grid = Grid::new(&case)?;
         let mut u = Vec::new();
@@ -395,12 +414,7 @@ impl State {
             p.push(case.pressure[j]);
             w.push(case.cell_volumes[j]);
         }
-        let (a, mp) = centered(&self.p, &w)?;
-        let (b, md) = centered(&p, &w)?;
-        let du = diff(&self.u, &u, &w)?.0;
-        let dp = diff(a.as_chunks::<1>().0, b.as_chunks::<1>().0, &w)?.0;
-        eprintln!("n,u_rms,p_rms,foam_mean,d16_mean\n48,{du},{dp},{mp},{md}");
-        Ok(())
+        Ok(Self { u, p, w })
     }
 }
 
@@ -473,17 +487,38 @@ fn history(log: &str, start: usize, steps: usize, window: usize) -> Result<[f64;
     Ok(peak)
 }
 
-fn audit(root: &Path, n: usize, restart: bool) -> Result<()> {
+struct Run {
+    previous: State,
+    final_state: State,
+    peak: [f64; 4],
+    drift: (f64, f64),
+    pass: bool,
+    last: usize,
+}
+
+#[derive(Clone, Copy)]
+enum Schedule {
+    FromRest,
+    Resume,
+    Convection,
+}
+
+fn read_run(root: &Path, n: usize, schedule: Schedule) -> Result<Run> {
     require(
         fs::read_to_string(root.join("checkMesh.log"))?
             .lines()
             .any(|l| l.trim() == "Mesh OK."),
     )?;
-    let (start, count) = if restart {
-        require(n == 48)?;
-        (1200, 200)
-    } else {
-        (0, 1200)
+    let (start, count) = match schedule {
+        Schedule::FromRest => (0, 1200),
+        Schedule::Resume => {
+            require(n == 48)?;
+            (1200, 200)
+        }
+        Schedule::Convection => {
+            require(n == 48)?;
+            (1200, 1200)
+        }
     };
     let last = start + count;
     let peak = history(
@@ -502,6 +537,25 @@ fn audit(root: &Path, n: usize, restart: bool) -> Result<()> {
         && dp <= 1e-6
         && a.balance.passes()
         && b.balance.passes();
+    Ok(Run {
+        previous: a,
+        final_state: b,
+        peak,
+        drift: (du, dp),
+        pass,
+        last,
+    })
+}
+
+fn audit(root: &Path, n: usize, schedule: Schedule) -> Result<()> {
+    let Run {
+        previous: a,
+        final_state: b,
+        peak,
+        drift: (du, dp),
+        pass,
+        last,
+    } = read_run(root, n, schedule)?;
     for (t, state) in [(last - 100, &a), (last, &b)] {
         let Balance {
             rms,
@@ -528,23 +582,34 @@ fn audit(root: &Path, n: usize, restart: bool) -> Result<()> {
 
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let (n, path, restart) = match args.as_slice() {
+    let (n, path, schedule) = match args.as_slice() {
+        [cmd, source, l, u, c] if cmd == "--sensitivity" => {
+            return convection::study(source.as_ref(), [l.as_ref(), u.as_ref(), c.as_ref()]);
+        }
+        [cmd, path] if cmd == "--continued" => (48, path, Schedule::Convection),
+        [cmd, src, out, kind] if cmd == "--scheme" => {
+            return convection::prepare(src.as_ref(), out.as_ref(), kind.to_str().ok_or_else(bad)?);
+        }
         [cmd, src, out, kind] if cmd == "--prepare" && (kind == "original" || kind == "flat") => {
             return restart::prepare(src.as_ref(), out.as_ref(), kind == "flat");
         }
         [cmd, a, b] if cmd == "--compare" => return restart::compare(a.as_ref(), b.as_ref()),
-        [cmd, path] if cmd == "--restart" => (48, path, true),
-        [n, path] => (label(n.to_str().ok_or_else(bad)?)?, path, false),
+        [cmd, path] if cmd == "--restart" => (48, path, Schedule::Resume),
+        [n, path] => (
+            label(n.to_str().ok_or_else(bad)?)?,
+            path,
+            Schedule::FromRest,
+        ),
         _ => {
             return Err(io::Error::other(
-                "参数为网格边数和实验目录，或使用 --prepare、--compare、--restart",
+                "参数为网格边数和实验目录，或使用 --prepare、--compare、--restart、--scheme、--continued、--sensitivity",
             ));
         }
     };
     println!(
         "n,step,max_ux,max_uy,max_uz,max_p,drift_u,drift_p,rms_div,max_div,nonzero_wall,max_wall,net_wall,min_u,min_v,gap_u,gap_v,pass"
     );
-    audit(Path::new(path), n, restart)
+    audit(Path::new(path), n, schedule)
 }
 
 #[cfg(test)]
@@ -634,6 +699,12 @@ mod tests {
         log.push_str("End\n");
         assert_eq!(history(&log, 0, 2, 1).unwrap(), [0.01; 4]);
         assert_eq!(history(&log, 0, 2, 2).unwrap(), [0.1; 4]);
+        let shifted = log
+            .replace("Time = 1", "Time = 1201")
+            .replace("Time = 2", "Time = 1202");
+        assert_eq!(history(&shifted, 1200, 2, 1).unwrap(), [0.01; 4]);
+        assert!(history(&shifted, 1201, 2, 1).is_err());
+        assert!(history(&shifted, 1200, 3, 1).is_err());
         for (k, v) in [
             ("Uy", "Ux"),
             ("Time = 2", "Time = 1"),

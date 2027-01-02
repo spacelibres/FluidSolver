@@ -322,4 +322,43 @@ theorem planar_lid_flux {α : Type*} [CommRing α] (h z w v u speed : α) :
   rw [quad_area_x]
   simp
 
+/-- e 为参考减基线，d 为变体减基线。向量场将单元与分量合成同一索引。
+    t=1 评价实际变化，任意 t 只诊断方向。 -/
+def responseLoss {α ι : Type*} [CommRing α] (xs : List ι)
+    (w e d : ι → α) (t : α) : α :=
+  (xs.map fun i => w i * (e i - t * d i)^2).sum
+
+theorem response_quadratic {α ι : Type*} [CommRing α] (xs : List ι)
+    (w e d : ι → α) (t : α) :
+    responseLoss xs w e d t =
+      (xs.map fun i => w i * (e i)^2).sum +
+      t^2 * (xs.map fun i => w i * (d i)^2).sum -
+      2*t * (xs.map fun i => w i * e i * d i).sum := by
+  unfold responseLoss
+  induction xs with
+  | nil => simp
+  | cons i ys ih =>
+    simp only [List.map_cons, List.sum_cons]
+    rw [ih]
+    grind
+
+/-- 给定正规方程 s D = B，把任意系数相对 s 的额外平方损失写成平方项。 -/
+theorem response_fit_excess {α ι : Type*} [CommRing α] (xs : List ι)
+    (w e d : ι → α) (s t : α)
+    (normal : s * (xs.map fun i => w i * (d i)^2).sum =
+      (xs.map fun i => w i * e i * d i).sum) :
+    responseLoss xs w e d t - responseLoss xs w e d s =
+      (xs.map fun i => w i * (d i)^2).sum * (t-s)^2 := by
+  rw [response_quadratic, response_quadratic, ← normal]
+  grind
+
+theorem response_fit_min {α ι : Type*} [Field α] [LinearOrder α] [IsStrictOrderedRing α]
+    (xs : List ι) (w e d : ι → α) (t : α)
+    (positive : 0 < (xs.map fun i => w i * (d i)^2).sum) :
+    responseLoss xs w e d
+      ((xs.map fun i => w i * e i * d i).sum / (xs.map fun i => w i * (d i)^2).sum)
+      ≤ responseLoss xs w e d t := by
+  rw [← sub_nonneg, response_fit_excess xs w e d _ t (div_mul_cancel₀ _ positive.ne')]
+  exact mul_nonneg positive.le (sq_nonneg _)
+
 end FluidMath

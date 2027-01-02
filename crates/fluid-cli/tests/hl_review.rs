@@ -102,7 +102,13 @@ fn d16_native_recalculation_does_not_certify_upstream_convergence() {
     let out = invoke(&["D16"]);
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
-    assert!(text.contains("HL-040") && !text.contains("HL-039") && !text.contains("HL-009"));
+    assert!(
+        text.contains("HL-041")
+            && !text.contains("HL-040")
+            && !text.contains("HL-039")
+            && !text.contains("HL-009")
+    );
+    assert!(text.contains("P2-D16-032") && text.contains("0.977529") && text.contains("1.050645"));
     assert!(text.contains("P2-D16-024") && text.contains("1.933e-7") && text.contains("506"));
     assert!(text.contains("P2-D16-020") && text.contains("1.835e-6"));
     assert!(text.contains("待查"));

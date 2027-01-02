@@ -232,3 +232,9 @@
 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `quad_area_x` 在交换环上证明，按边顺序的 yz 鞋带和等于两条对角线在该平面上的行列式。复用该式证明 `planar_lid_flux`，当四个 y 坐标相等，沿 x 的常速乘以两倍有向投影面积为零。实数中可除以二得到对应的零通量结论。不承诺外部求解器具体采用这一公式，不断言逆命题或浮点求值无误。见[顶盖点表配对](CAVITY_RESTART.md)。
 
 2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/FieldScaleChecks.lean`，[公理检查](../proofs/FluidMath/FieldScaleChecks.lean)只列 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 0.0.55 · 格式变化与最小平方差
+
+[FieldScale](../proofs/FluidMath/FieldScale.lean) 的 `response_quadratic` 在交换环上展开有限加权和，得到 F(t)=E+t²D−2tB。复用该等式两次，在 sD=B 下证明 `response_fit_excess` 给出的 F(t)−F(s)=D(t−s)²。再在有序域和 D>0 下，令 s=B/D，推出 `response_fit_min`。将单元与分量合成同一索引可用于向量。实际对流变体取 t=1。最优系数只给一维方向的诊断下界，不能把缩放后的场当成求解器输出。零分母单列。见[方腔格式对照](CAVITY_CONVECTION.md)。
+
+2027-01-02 通过 `lake --wfail build` 和 `lake env lean FluidMath/FieldScaleChecks.lean`。[公理检查](../proofs/FluidMath/FieldScaleChecks.lean)仅列 propext、Classical.choice、Quot.sound。等级 M2，未证明浮点实现及求解器正确性。

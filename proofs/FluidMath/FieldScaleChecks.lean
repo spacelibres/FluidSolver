@@ -22,3 +22,6 @@ import FluidMath
 #print axioms FluidMath.mask_interval_iff
 #print axioms FluidMath.quad_area_x
 #print axioms FluidMath.planar_lid_flux
+#print axioms FluidMath.response_quadratic
+#print axioms FluidMath.response_fit_excess
+#print axioms FluidMath.response_fit_min

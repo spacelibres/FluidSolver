@@ -5,7 +5,7 @@ use std::io::Write;
 const N: usize = 48;
 const POINTS: &str = "constant/polyMesh/points";
 const CONTROL: &str = "system/controlDict";
-const COPY: [&str; 15] = [
+pub(super) const COPY: [&str; 15] = [
     "constant/transportProperties",
     "constant/turbulenceProperties",
     "constant/polyMesh/boundary",
@@ -23,7 +23,7 @@ const COPY: [&str; 15] = [
     "1200/uniform/functionObjects/functionObjectProperties",
 ];
 
-fn planar(raw: &str, n: usize) -> Result<(String, usize, f64)> {
+pub(super) fn planar(raw: &str, n: usize) -> Result<(String, usize, f64)> {
     let mut out = String::with_capacity(raw.len());
     let (mut i, mut changes, mut peak) = (0, 0, 0.0_f64);
     for line in raw.split_inclusive('\n') {
@@ -68,7 +68,7 @@ fn control(mut raw: String) -> Result<String> {
     Ok(raw)
 }
 
-fn save(root: &Path, path: &str, bytes: &[u8]) -> Result<()> {
+pub(super) fn save(root: &Path, path: &str, bytes: &[u8]) -> Result<()> {
     let file = root.join(path);
     fs::create_dir_all(file.parent().ok_or_else(bad)?)?;
     let mut out = fs::File::create_new(file)?;
