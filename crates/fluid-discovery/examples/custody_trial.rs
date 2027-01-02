@@ -81,6 +81,97 @@ mod experiment {
         fs::write(path, data)
     }
 
+    fn origin_trial(root: &Path, bin: &Path, solver: &str) -> io::Result<()> {
+        let prepare = root.join("regenerate");
+        fs::create_dir(&prepare)?;
+        for file in ["field-custody.exe", "fluid-reference.exe"] {
+            fs::copy(bin.join(file), prepare.join(file))?;
+        }
+        denied(call(&prepare, &["reproduce", FIELD])?);
+        let archive = prepare.join("reproduction");
+        assert!(!archive.exists());
+        let regenerated = call(&prepare, &["reproduce", solver])?;
+        assert!(
+            regenerated.status.success(),
+            "reproduce failed {:?}",
+            regenerated.stderr
+        );
+        let record = fs::read(archive.join("origin"))?;
+        let pin = hash(&record);
+        assert_eq!(regenerated.stdout, format!("{pin}\n").as_bytes());
+        assert!(!prepare.join("solve-stage").exists());
+        denied(call(&prepare, &["reproduce", solver])?);
+
+        // The submitted artifact predates the independent recomputation.
+        let proposal = fs::read("results/P2-MAC-011/tight.bin")?;
+        assert_eq!(hash(&proposal), FIELD);
+        assert_eq!(fs::read(archive.join("field.bin"))?, proposal);
+        let reference = label()?;
+        let d = root.join("custodian");
+        place(bin, &d)?;
+        fs::write(d.join("proposal.bin"), &proposal)?;
+        fs::write(d.join("reference.bin"), &reference)?;
+        fs::write(d.join("origin"), &record)?;
+        denied(call(&d, &["bind", FIELD])?);
+        corrupt(d.join("origin"))?;
+        denied(call(&d, &["bind", &pin])?);
+        fs::write(d.join("origin"), &record)?;
+        corrupt(d.join("proposal.bin"))?;
+        denied(call(&d, &["bind", &pin])?);
+        assert!(!d.join("freeze").exists() && !d.join("first").exists());
+        fs::write(d.join("proposal.bin"), &proposal)?;
+        let bound = call(&d, &["bind", &pin])?;
+        let freeze = hash(&fs::read(d.join("freeze"))?);
+        assert!(bound.status.success() && bound.stdout == format!("{freeze}\n").as_bytes());
+        let judged = call(&d, &["score", &freeze])?;
+        assert!(judged.status.success() && judged.stdout.is_empty());
+        denied(call(&d, &["score", &freeze])?);
+        let evidence = d.join("first");
+        let receipt = hash(&fs::read(evidence.join("receipt"))?);
+        assert_eq!(hash(&fs::read(evidence.join("out.bin"))?), SCORE);
+        let reviewer = root.join("review");
+        fs::create_dir(&reviewer)?;
+        for file in ["field-custody.exe", "freeze", "origin"] {
+            fs::copy(d.join(file), reviewer.join(file))?;
+        }
+        let audit = reviewer.join("first");
+        fs::create_dir(&audit)?;
+        for item in fs::read_dir(&evidence)? {
+            let item = item?;
+            fs::copy(item.path(), audit.join(item.file_name()))?;
+        }
+        let verify = || call(&reviewer, &["verify-bound", &freeze, &receipt, &pin]);
+        assert!(verify()?.status.success());
+        denied(call(&reviewer, &["verify", &freeze, &receipt])?);
+        denied(call(
+            &reviewer,
+            &["verify-bound", &freeze, &receipt, FIELD],
+        )?);
+        corrupt(reviewer.join("origin"))?;
+        denied(verify()?);
+        fs::write(reviewer.join("origin"), &record)?;
+        assert!(verify()?.status.success());
+
+        // Bare assertions of the same candidate and field must not pass the bound path.
+        let bare = root.join("legacy");
+        place(bin, &bare)?;
+        fs::write(bare.join("reference.bin"), &reference)?;
+        fs::write(bare.join("proposal.bin"), &proposal)?;
+        fs::write(bare.join("origin"), &record)?;
+        assert!(call(&bare, &["freeze", solver, FIELD])?.status.success());
+        let old = hash(&fs::read(bare.join("freeze"))?);
+        assert_ne!(old, freeze);
+        assert!(call(&bare, &["score", &old])?.status.success());
+        let seal = hash(&fs::read(bare.join("first/receipt"))?);
+        assert!(call(&bare, &["verify", &old, &seal])?.status.success());
+        denied(call(&bare, &["verify-bound", &old, &seal, &pin])?);
+        println!("Re=100 n=48 origin={pin} solver={solver} field={FIELD} score={SCORE}");
+        println!(
+            "match=exact wrong_solver=denied substitution=denied repeat=denied offline=verified unbound=denied"
+        );
+        Ok(())
+    }
+
     pub fn trial() -> io::Result<()> {
         let id = std::env::args()
             .nth(1)
@@ -100,6 +191,9 @@ mod experiment {
             .join(id)
             .join("custody");
         fs::create_dir(&root)?;
+        if let Some(solver) = std::env::args().nth(2) {
+            return origin_trial(&root, &bin, &solver);
+        }
         let reference = label()?;
         let data = fs::read("results/P2-MAC-011/tight.bin")?;
         assert_eq!(hash(&data), FIELD);

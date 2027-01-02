@@ -1,6 +1,7 @@
 module
 
 public import FluidMath.Lineage
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 namespace FluidMath.FirstScore
@@ -72,5 +73,27 @@ theorem at_most_once {s : Phase} {n : Nat} (t : Trace s n) : n ≤ 1 := by
 
 theorem accepted_once {n : Nat} (t : Trace (.terminal true) n) : n = 1 :=
   launch_count t
+
+/-- All non-designated directories must remain unused, even if their inputs
+    and their predictions would be identical to those at the designated site. -/
+theorem one_designated_site {ι : Type*} (sites : Finset ι) (designated : ι)
+    (state : ι → Phase) (starts : ι → Nat)
+    (recorded : ∀ i ∈ sites, Trace (state i) (starts i))
+    (chosen : designated ∈ sites)
+    (exclusive : ∀ i ∈ sites, i ≠ designated → state i = .available) :
+    (∑ i ∈ sites, starts i) ≤ 1 := by
+  rw [Finset.sum_eq_single_of_mem designated chosen]
+  · exact at_most_once (recorded _ chosen)
+  · intro i hi ne
+    have h := launch_count (recorded i hi)
+    rw [exclusive i hi ne] at h
+    exact h
+
+/-- Separate local histories permit two successes on the same input. -/
+theorem independent_slots :
+    ∃ n m, Trace (.terminal true) n ∧ Trace (.terminal true) m ∧ 1 < n + m := by
+  have run : Trace (.terminal true) 1 :=
+    .append (.append (.append .init .reserve) .launch) (.finish true)
+  exact ⟨1, 1, run, run, by decide⟩
 
 end FluidMath.FirstScore

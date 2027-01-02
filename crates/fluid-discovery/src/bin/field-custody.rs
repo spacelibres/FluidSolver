@@ -1,5 +1,5 @@
 //! Custodian-side, one-attempt calibration. The working directory and freeze pins
-//! must be controlled independently of any submitter. No candidate code is loaded.
+//! must be controlled independently of any submitter. Only reproduce executes an operator-pinned local solver in a separate identity.
 #[cfg(windows)]
 #[path = "guarded/windows.rs"]
 mod windows;
@@ -87,13 +87,99 @@ mod custody {
         check(v.len() == LABEL && v.starts_with(b"FSD16R01"))?;
         Ok(v)
     }
-    fn freeze(candidate: &str, field: &str) -> io::Result<()> {
+    const SETUP: &str = "calibration-v1/Re100/cube48/lid+y:Ux=1/nu=0.01/rest/--stream-48/FSMAC001";
+    fn reproduce(expected: &str) -> io::Result<()> {
+        pin(expected)?;
+        let host = digest(&read(std::env::current_exe()?, 32 << 20)?);
+        let source = std::env::current_exe()?.with_file_name("fluid-reference.exe");
+        let solver = read(source, 32 << 20)?;
+        check(digest(&solver) == expected)?;
+        let cwd = std::env::current_dir()?;
+        for p in ["proposal.bin", "reference.bin", "freeze", "first"] {
+            check(!cwd.join(p).try_exists()?)?;
+        }
+        let archive = cwd.join("reproduction");
+        directory(&archive, &[], false)?;
+        let mut role = Identity::create(&format!(
+            "FluidSolver.Origin.{}.{}",
+            std::process::id(),
+            now()?
+        ))?;
+        let stage = cwd.join("solve-stage");
+        directory(&stage, &[&role], true)?;
+        let worker = stage.join("mac.exe");
+        let input = archive.join("empty");
+        save(&input, &[])?;
+        save(&worker, &solver)?;
+        check(read(&worker, 32 << 20)? == solver)?;
+        let reply = run(
+            &role,
+            &stage,
+            "mac.exe",
+            "--stream-48",
+            File::open(input)?,
+            90000,
+        )?;
+        save(
+            archive.join("child"),
+            format!(
+                "exit={} timeout={} peak={} cpu_100ns={}\n",
+                reply.code, reply.timed_out, reply.peak, reply.cpu_100ns
+            )
+            .as_bytes(),
+        )?;
+        save(archive.join("err.bin"), &reply.error)?;
+        save(archive.join("field.bin"), &reply.bytes)?;
+        check(read(&worker, 32 << 20)? == solver)?;
+        fs::remove_file(worker)?;
+        fs::remove_dir(stage)?;
+        role.cleanup()?;
+        check(
+            !reply.timed_out
+                && reply.code == 0
+                && reply.error.is_empty()
+                && reply.bytes.len() == FIELD
+                && reply.bytes.starts_with(b"FSMAC001")
+                && reply.bytes[8..12] == 48u32.to_le_bytes()
+                && read(archive.join("field.bin"), FIELD)? == reply.bytes,
+        )?;
+        let field = digest(&reply.bytes);
+        let record = format!("{SETUP}\n{expected}\n{field}\n{host}\n");
+        save(archive.join("origin"), record.as_bytes())?;
+        println!("{}", digest(record.as_bytes()));
+        Ok(())
+    }
+    fn origin(expected: &str) -> io::Result<[String; 2]> {
+        pin(expected)?;
+        let bytes = read("origin", 512)?;
+        check(digest(&bytes) == expected)?;
+        let data = String::from_utf8(bytes).map_err(io::Error::other)?;
+        let lines: Vec<_> = data.split('\n').collect();
+        check(lines.len() == 5 && lines[0] == SETUP && lines[4].is_empty())?;
+        for hash in &lines[1..4] {
+            pin(hash)?;
+        }
+        check(lines[3] == digest(&read(std::env::current_exe()?, 32 << 20)?))?;
+        Ok([lines[1].to_owned(), lines[2].to_owned()])
+    }
+    fn bind(expected: &str) -> io::Result<()> {
+        let [candidate, field] = origin(expected)?;
+        let proposal = read("proposal.bin", FIELD)?;
+        check(proposal.len() == FIELD && digest(&proposal) == field)?;
+        freeze(&candidate, &field, Some(expected))
+    }
+
+    fn freeze(candidate: &str, field: &str, origin_pin: Option<&str>) -> io::Result<()> {
         pin(candidate)?;
         pin(field)?;
         let host = digest(&read(std::env::current_exe()?, 32 << 20)?);
         let scorer = digest(&read(judge()?, 32 << 20)?);
         let reference = digest(&label()?);
-        let contract = format!("{SCHEMA}\n{candidate}\n{field}\n{host}\n{scorer}\n{reference}\n");
+        let mut contract =
+            format!("{SCHEMA}\n{candidate}\n{field}\n{host}\n{scorer}\n{reference}\n");
+        if let Some(pin) = origin_pin {
+            contract.push_str(&format!("{pin}\n"));
+        }
         save("freeze", contract.as_bytes())?;
         println!("{}", digest(contract.as_bytes()));
         Ok(())
@@ -104,7 +190,11 @@ mod custody {
         check(digest(&data) == expected)?;
         let data = String::from_utf8(data).map_err(io::Error::other)?;
         let lines: Vec<_> = data.split('\n').collect();
-        check(lines.len() == 7 && lines[0] == SCHEMA && lines[6].is_empty())?;
+        check(matches!(lines.len(), 7 | 8) && lines[0] == SCHEMA && lines.last() == Some(&""))?;
+        if lines.len() == 8 {
+            let [solver, output] = origin(lines[6])?;
+            check(solver == lines[1] && output == lines[2])?;
+        }
         for hash in &lines[1..6] {
             pin(hash)?;
         }
@@ -215,9 +305,10 @@ mod custody {
         save(root.join("receipt"), receipt(&root, frozen)?.as_bytes())?;
         check(matches!(result, Ok(true)))
     }
-    fn verify(frozen: &str, sealed: &str) -> io::Result<()> {
+    fn verify(frozen: &str, sealed: &str, origin_pin: Option<&str>) -> io::Result<()> {
         pin(sealed)?;
         let data = contract(frozen)?;
+        check(data.lines().nth(6) == origin_pin)?;
         let root = Path::new("first");
         let m = root.symlink_metadata()?;
         check(m.is_dir() && m.file_attributes() & 0x400 == 0)?;
@@ -249,9 +340,14 @@ mod custody {
     pub(super) fn dispatch() -> io::Result<()> {
         let args: Vec<_> = std::env::args().skip(1).collect();
         match args.as_slice() {
-            [mode, candidate, field] if mode == "freeze" => freeze(candidate, field),
+            [mode, candidate, field] if mode == "freeze" => freeze(candidate, field, None),
+            [mode, pin] if mode == "reproduce" => reproduce(pin),
+            [mode, pin] if mode == "bind" => bind(pin),
             [mode, frozen] if mode == "score" => score(frozen),
-            [mode, frozen, sealed] if mode == "verify" => verify(frozen, sealed),
+            [mode, frozen, sealed] if mode == "verify" => verify(frozen, sealed, None),
+            [mode, frozen, sealed, pin] if mode == "verify-bound" => {
+                verify(frozen, sealed, Some(pin))
+            }
             _ => check(false),
         }
     }

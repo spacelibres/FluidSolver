@@ -89,3 +89,32 @@ fn missing_submission_spends_only_attempt() -> io::Result<()> {
     assert!(!String::from_utf8_lossy(&altered.stderr).contains("verified unsuccessful attempt"));
     Ok(())
 }
+
+#[test]
+fn submitted_origin_cannot_change_setup_or_host() -> io::Result<()> {
+    let t = Trial::new()?;
+    let field = vec![0; 12 + 32 * 48usize.pow(3)];
+    let hash = format!("{:x}", Sha256::digest(&field));
+    fs::write(t.0.join("proposal.bin"), field)?;
+    let label = t.0.join("reference.bin");
+    let mut reference = vec![0; 8 + 40 * 48usize.pow(3)];
+    reference[..8].copy_from_slice(b"FSD16R01");
+    fs::write(label, reference)?;
+    let case = "calibration-v1/Re100/cube48/lid+y:Ux=1/nu=0.01/rest/--stream-48/FSMAC001";
+    let host = format!(
+        "{:x}",
+        Sha256::digest(fs::read(env!("CARGO_BIN_EXE_field-custody"))?)
+    );
+    let candidate = "c".repeat(64);
+    for row in [
+        format!("{case}\n{candidate}\n{hash}\n{candidate}\n"),
+        format!("changed\n{candidate}\n{hash}\n{host}\n"),
+        format!("{case}\n{candidate}\n{hash}\n{host}\nextra\n"),
+        format!("{case}\n{candidate}\n{candidate}\n{host}\n"),
+    ] {
+        fs::write(t.0.join("origin"), &row)?;
+        t.reject(&["bind", &format!("{:x}", Sha256::digest(row.as_bytes()))])?;
+        assert!(!t.0.join("freeze").exists() && !t.0.join("first").exists());
+    }
+    Ok(())
+}

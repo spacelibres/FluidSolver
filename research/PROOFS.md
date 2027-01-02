@@ -280,3 +280,9 @@
 [FirstScore](../proofs/FluidMath/FirstScore.lean) 把就绪、已占用、已启动和终态分开。复用 Lineage 的严格次序与无环定理，证明 no_reentry、no_retry、terminal_final。Trace 的计数只在进入运行态时增加，允许只读观察和不产生状态变化的拒绝。launch_count 按状态归纳，推出 at_most_once 及 accepted_once。单一目录未回退与排他占用是模型前提。模型不包含删除、复制、同权限篡改、操作系统或物理掉电语义。
 
 首次构建发现含变量的判定与构造子命名冲突，修订后通过 `lake --wfail build` 和 `lake env lean FluidMath/FirstScoreChecks.lean`。[六项公理检查](../proofs/FluidMath/FirstScoreChecks.lean)前三项仅 propext，后三项还依赖 Classical.choice 与 Quot.sound，等级 M2。与[实际并发和中断模拟](FIRST_SCORE.md)分开验收。
+
+## 0.0.65 · 单一受理点的充分条件与反例
+
+[FirstScore](../proofs/FluidMath/FirstScore.lean) 的 one_designated_site 在所列地点都遵循 Trace、且非指定地点全部保持初始状态时，用有限和只保留指定项，复用 at_most_once 推出总启动数至多一次。该排他前提是一个充分条件。independent_slots 构造两条各自合法的成功历史，证明仅有各地本地状态机仍可能启动两次。地点集合是否完整和外部身份真实性不在证明范围内。
+
+2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/FirstScoreChecks.lean`。[检查](../proofs/FluidMath/FirstScoreChecks.lean)分别使用 propext、Classical.choice、Quot.sound 和 propext、Classical.choice，等级 M2。对照[独立生成演练](FIELD_ORIGIN.md)。
