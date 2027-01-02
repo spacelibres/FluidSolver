@@ -348,3 +348,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## SIM-P09 · 从单一势到叠加势
 
 [三条代数命题](../proofs/FluidMath/PressureForecast.lean)及[依赖](../proofs/FluidMath/PressureForecastChecks.lean)对应[前瞻协议](PRESSURE_FORECAST.md)。cross_term 拆出交叉项。假设同频两项等强且归一化内积为 −1/2，overlap 给出合成系数。shared_spread 复用 SIM-P08 的 spread 与 overlap，将合成结果改写为成对差。依赖限 propext、Classical.choice、Quot.sound。三角函数的有限格点内积与物理响应仍需单独检验。
+
+## SIM-P10 · 离散平衡和时间响应
+
+[Lean 命题](../proofs/FluidMath/SteadyReference.lean)和[依赖核查](../proofs/FluidMath/SteadyReferenceChecks.lean)对应 [SIM-H10](../reports/STEADY_REFERENCE.md)。gauge 用三组三角平方关系将压力改写为交叉项。transport_pair 校验一个方向的抵消，另两轴按相同代数关系置换。invariant 给出非零空间频率下的幅度平衡。trajectory 对从零开始的一步标量递推作归纳。nonzero_bias 说明非单位缩放在非零点会留下偏差。五项至多依赖 propext、Classical.choice、Quot.sound。离散算子在该空间结构上是否闭合由物理推导和轨迹复算另检，未形式化微分、无限时间收敛或完整浮点程序。
