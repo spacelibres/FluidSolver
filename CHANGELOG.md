@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.90 — 2027-01-02
+
+### P4 静压尺度修订与留出核查
+
+- 先锁定[规则与消融](benchmarks/PRESSURE_SCALES.md)，再完成 121 个回归位置和 66 个留出开发位置，归档[报告](reports/PRESSURE_SCALES.md)、[逐场表](research/manifests/PRESSURE_SCALES.csv)及[消融核验](research/manifests/PRESSURE_ABLATION.csv)。
+- 旧 99 个位置复现。32 项 Rust 测试、严格 Clippy、格式与逐点归因核验通过。初次合并遗漏表头，修复后逐行对回原件。
+- R3 原版在 B 组 1% 档为 0/6，修订版为 6/6，方向相加为 3/6。一次实质修订，未证明一般混频、跨几何或正式性能。
+
+
 ## 0.0.89 — 2027-01-02
 
 ### P4 交叉流发现组

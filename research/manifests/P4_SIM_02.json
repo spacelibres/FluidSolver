@@ -1,0 +1,40 @@
+{
+  "id": "P4-SIM-02",
+  "version": "0.0.90",
+  "base": "fd0c5e0f703bb67e149d035af7f61d3d16ae83ea",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/PRESSURE_SCALES.md",
+      "sha256_lf": "0c4f54d43d060e386fee141346bc8707197947d1ac0b92721c4ee25a71b2d411"
+    },
+    {
+      "path": "research/manifests/P4_SIM_01.json",
+      "sha256_lf": "cf48bd2ea42b41154b0d650f05ba9241cf48466445d82d114c1bd28251184240"
+    },
+    {
+      "path": "research/manifests/CROSSED_DISCOVERY.csv",
+      "sha256_lf": "205247ec6739e7f3c83c0703d8c345f0a3c92a23b7abaac026c8b2a09bbc4c98"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "32a628d10355f2ecc270ec9536dc7e74427fa073b13a7f0f5921826d732a7794"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "99e80c8c364ac2f62e771ed6563dd65634d9838c99f23b03ba5ff79813210ddd"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/crossed.rs",
+      "sha256_lf": "a376d64c646dc5e0e6dcf90770389c63a358a47713419741b4bd90cc7262844d"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/probe.rs",
+      "sha256_lf": "a11efcf1c2ead985eb80021236becb0e11a77e95fc265d2234d1946798a674db"
+    }
+  ],
+  "worker_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "driver_sha256": "f75a8e9693e700eeb90b53d613d24e8557eedc3dbab7ef9f117ec90a95e609ec"
+}

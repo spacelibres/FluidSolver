@@ -115,7 +115,47 @@ fn frequency(n: usize, s: &[Vector]) -> Result<f64, Error> {
     }
     Ok(q)
 }
-fn reverse(n: usize, f: &[Vector]) -> Result<Vec<State>, Error> {
+#[derive(Clone, Copy)]
+enum Transfer {
+    Shared,
+    Directional,
+    Combined,
+}
+fn static_scale(n: usize, p: &[State], q: f64, policy: Transfer) -> Result<f64, Error> {
+    if matches!(policy, Transfer::Shared) {
+        return Ok(q);
+    }
+    let mean = p.iter().map(|x| x[3]).sum::<f64>() / p.len() as f64;
+    let size = p.iter().map(|x| (x[3] - mean).powi(2)).sum::<f64>();
+    if size <= 1e-24 {
+        return Ok(q);
+    }
+    let rates: [f64; 3] = std::array::from_fn(|a| {
+        p.iter()
+            .enumerate()
+            .map(|(i, x)| (x[3] - p[adjacent(n, i, a, 1)][3]).powi(2))
+            .sum::<f64>()
+            / size
+    });
+    let rate = match policy {
+        Transfer::Directional => rates.into_iter().fold(0., f64::max),
+        Transfer::Combined => rates.iter().sum(),
+        Transfer::Shared => unreachable!(),
+    };
+    eprintln!(
+        "rates,{:e},{:e},{:e},{rate:e}",
+        rates[0], rates[1], rates[2]
+    );
+    if !(rate > 0. && rate <= 4. + 1e-12) {
+        return Err(Error::Domain);
+    }
+    if (rate - 4.).abs() <= 1e-12 {
+        eprintln!("boundary,nyquist");
+        return Ok(TAU / 4.);
+    }
+    Ok((rate.sqrt() / 2.).asin())
+}
+fn reverse(n: usize, f: &[Vector], policy: Transfer) -> Result<Vec<State>, Error> {
     let g = BoxGrid::new(n)?;
     let p0 = g.prefix(f, 0)?;
     let first = g.prefix(f, 1)?;
@@ -125,6 +165,8 @@ fn reverse(n: usize, f: &[Vector]) -> Result<Vec<State>, Error> {
         .collect();
     let q = frequency(n, &s)?;
     let wave = 2. * n as f64 * q;
+    let pressure_q = static_scale(n, &p0, q, policy)?;
+    eprintln!("pressure_wave,{:e}", 2. * n as f64 * pressure_q / TAU);
     let u: Vec<_> = s
         .iter()
         .map(|v| v.map(|x| x / (0.05 * wave.powi(2))))
@@ -141,7 +183,8 @@ fn reverse(n: usize, f: &[Vector]) -> Result<Vec<State>, Error> {
     let mut out = Vec::with_capacity(u.len());
     for (i, &[x, y, z]) in u.iter().enumerate() {
         defect = defect.max((hi[i][3] - lo[i][3]).abs());
-        let pressure = (hi[i][3] + lo[i][3]) / (2. * q.cos().powi(2)) + p0[i][3] * q.sin() / q;
+        let pressure = (hi[i][3] + lo[i][3]) / (2. * q.cos().powi(2))
+            + p0[i][3] * pressure_q.sin() / pressure_q;
         out.push([x, y, z, pressure]);
     }
     eprintln!("diagnosis,{:e},{defect:e}", wave / TAU);
@@ -152,7 +195,9 @@ fn predict(name: &str, n: usize, f: &[Vector]) -> Result<Vec<State>, Error> {
     let mut out = match name {
         "r1" => temporal(n, f)?,
         "r2" => lines(n, f),
-        "r3" => reverse(n, f)?,
+        "r3" => reverse(n, f, Transfer::Shared)?,
+        "r3-split" => reverse(n, f, Transfer::Directional)?,
+        "r3-sum" => reverse(n, f, Transfer::Combined)?,
         _ => return Err(Error::Config),
     };
     let offset = out.iter().map(|v| v[3]).sum::<f64>() / out.len() as f64;
@@ -206,6 +251,29 @@ mod tests {
             .collect();
         assert!(frequency(4, &f).is_err());
         assert!(temporal(4, &[[0.; 3]; 64]).is_err());
+    }
+    #[test]
+    fn directional_scaling_uses_one_copy_of_a_diagonal_frequency() {
+        let n = 16usize;
+        let p: Vec<_> = (0..n.pow(3))
+            .map(|i| {
+                [
+                    0.,
+                    0.,
+                    0.,
+                    1.25 + (TAU * (i % n + i / n % n) as f64 / n as f64).sin(),
+                ]
+            })
+            .collect();
+        let q = TAU / (2. * n as f64);
+        let a = static_scale(n, &p, 0.7, Transfer::Directional).unwrap();
+        let b = static_scale(n, &p, 0.7, Transfer::Combined).unwrap();
+        assert!((a - q).abs() < 1e-12 && b > a);
+        assert_eq!(static_scale(n, &p, 0.7, Transfer::Shared), Ok(0.7));
+        assert_eq!(
+            static_scale(n, &[[0.; 4]; 64], 0.7, Transfer::Directional),
+            Ok(0.7)
+        );
     }
     #[test]
     fn periodic_links_preserve_each_axis() {

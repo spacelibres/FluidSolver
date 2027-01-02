@@ -1,6 +1,8 @@
 # 实施状态
 
-2027-01-02 · 0.0.89 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+2027-01-02 · 0.0.90 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+
+[分频核查与消融](../reports/PRESSURE_SCALES.md)完成一次实质修订。B 组三工况已见。保留 r3-split 的有限域假设。
 
 [A 组 99 个结果位置](../reports/CROSSED_DISCOVERY.md)已核对。R1 在 1% 档全部失败，R2 仅保留狭义结果，R3 待分频核查。
 

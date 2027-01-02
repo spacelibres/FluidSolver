@@ -11,8 +11,8 @@ use std::{
     process::{Command, Stdio},
 };
 const DESIGN: &str = include_str!("../../../research/manifests/CROSSED_DESIGN.csv");
-const METHODS: [&str; 9] = [
-    "b1-128", "b1-256", "b2-128", "b2-256", "b2-512", "b3", "r1", "r2", "r3",
+const METHODS: [&str; 11] = [
+    "b1-128", "b1-256", "b2-128", "b2-256", "b2-512", "b3", "r1", "r2", "r3", "r3-split", "r3-sum",
 ];
 fn hash(b: &[u8]) -> String {
     format!("{:x}", Sha256::digest(b))
@@ -258,14 +258,14 @@ fn run(dir: &Path, case: &Fixture, id: &str, method: &str) {
 fn main() {
     let args: Vec<_> = env::args().skip(1).collect();
     let [id, folder] = args.as_slice() else {
-        panic!("discovery id, new results folder")
+        panic!("case id, new results folder")
     };
     let spec = DESIGN
         .lines()
         .skip(1)
         .map(|l| l.split(',').collect::<Vec<_>>())
-        .find(|v| v[0] == id && v[1] == "discovery")
-        .expect("unregistered discovery case");
+        .find(|v| v[0] == id && matches!(v[1], "discovery" | "check"))
+        .expect("unregistered case");
     let folder = fs::canonicalize(folder).unwrap();
     println!(
         "source,n,method,input_sha256,field_sha256,wall_s,cpu_s,peak_bytes,status,rel_u,rel_p,grad_u,rot_u,grad_p,rot_p,div_peak,momentum_rms,reference_rms,momentum_peak,reference_peak,energy,reference_energy,error_minus_potential_peak,physics,pass_10,pass_5,pass_1,diagnostic,defect,assessment_sha256"
