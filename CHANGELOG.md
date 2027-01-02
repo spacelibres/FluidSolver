@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.88 — 2027-01-02
+
+### P4 启发式假设与新物理条件
+
+- 登记[五条路线](research/HL_ROUTES.md)，冻结[交叉流开发协议](benchmarks/CROSSED_FLOW.md)与[工况清单](research/manifests/CROSSED_DESIGN.csv)。发现 11 份、开发核查 6 份，分辨率与分组检查通过。
+- [六项代数命题](proofs/FluidMath/CrossedFlow.lean)与依赖检查通过。首次缺少公开 CharZero 导入，修正后重新验证。
+- 仅事前登记，未实测新输入。符号恒等式不证明稳态唯一性或候选精度。
+
+
 ## 0.0.87 — 2027-01-02
 
 ### P3 开发阶段复核和定标误差推导

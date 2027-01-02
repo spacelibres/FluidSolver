@@ -1,6 +1,8 @@
 # 实施状态
 
-2027-01-02 · 0.0.87 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+2027-01-02 · 0.0.88 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+
+[五条发现路线](HL_ROUTES.md)和[交叉流协议](../benchmarks/CROSSED_FLOW.md)已锁定，尚未观察新场。
 
 [剩余变化复查](../reports/TAIL_BUDGET.md)已否定仅凭三对衰减即可保证压力界。12 条开发轨迹中两条压力超出估计。
 

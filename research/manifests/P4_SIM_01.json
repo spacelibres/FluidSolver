@@ -1,0 +1,36 @@
+{
+  "id": "P4-SIM-01",
+  "version": "0.0.88",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "research/HL_ROUTES.md",
+      "sha256_lf": "cd16a62bd38b8222abfde5a9f8bd2f61d97e28ef220b118595769467cdd0bda6"
+    },
+    {
+      "path": "benchmarks/CROSSED_FLOW.md",
+      "sha256_lf": "41d860594fff34764c23decf82371398d968c52efa065851770f600fbc90b270"
+    },
+    {
+      "path": "research/manifests/CROSSED_DESIGN.csv",
+      "sha256_lf": "59df17030d7844531f830f9f5fe47a5764772516dfc5e3cf9072da0cf59434ce"
+    },
+    {
+      "path": "proofs/FluidMath/CrossedFlow.lean",
+      "sha256_lf": "bb20a462310b540f9cc2843f95a2de534e579293e94973ef0059da88983c2fee"
+    },
+    {
+      "path": "proofs/FluidMath/CrossedFlowChecks.lean",
+      "sha256_lf": "c5ff056406c7d525d7ce0fb793b73cb6146d9645f47b7363dcd938d381561ffa"
+    },
+    {
+      "path": "benchmarks/PROTOCOL.md",
+      "sha256_lf": "4b824ffb74120bcc46a371732aa9950791c42b67e6c22ba4ed5c6973b0ccf834"
+    },
+    {
+      "path": "research/manifests/BASELINE_FIELDS.csv",
+      "sha256_lf": "7fcf88dd87516e9b2adc6063a31c9a4c10b7cb11fe19924dbcb4b0387b8e91d3"
+    }
+  ]
+}

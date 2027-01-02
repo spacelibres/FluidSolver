@@ -364,3 +364,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P3-P02 · 定标后残差的常量偏置
 
 [GaugePenalty](../proofs/FluidMath/GaugePenalty.lean)复用 P3-P01 的 zero_sum，先得 error_zero，再以消去交叉项证明 gauge_penalty。权重和须非零。工程上另要求每个积分权有限且严格为正。[公理检查](../proofs/FluidMath/GaugePenaltyChecks.lean)只见 propext、Classical.choice、Quot.sound。[非均匀积分测试](../crates/fluid-evaluation/tests/weighted_grid.rs)在两种剖分验证平方偏置，并给出 f64 输入信息丢失的反例。适用界限与复现见[阶段复核](../reports/P3_SIMULATION_REVIEW.md)。
+
+## P4-P01 · 由假设推导反例和探测量
+
+[六项命题](../proofs/FluidMath/CrossedFlow.lean)与[依赖输出入口](../proofs/FluidMath/CrossedFlowChecks.lean)。cancellation 核对符号形式的交叉项相消。temporal_limit 推出 biased_limit，首步含有非单位乘性偏差且原量非零时，恢复时间极限仍有偏差。even_response 推出 recovered_pressure，非零因子、零特征域和正反对称的二次响应是必要前提。wrong_scale 在非零压力下检出两个不同标定因子。离线依赖与 P3-P02 相同。代数命题不证明所有流动满足前提。
