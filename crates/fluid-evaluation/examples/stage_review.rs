@@ -166,6 +166,7 @@ fn main() {
         "MULTIPEAK",
         "SIDEBAND",
         "PHYSICAL",
+        "WEAK_LIMITS",
     ] {
         for l in read(&format!("research/manifests/{file}_DESIGN.csv"))
             .lines()
@@ -196,6 +197,7 @@ fn main() {
         Some("multipeak") => 13,
         Some("sideband") => 14,
         Some("physical") => 15,
+        Some("limits") => 16,
         _ => panic!("unknown audit"),
     };
     let transport = batch != 0;
@@ -256,7 +258,7 @@ fn main() {
                     != [
                         "", "0.0.96", "0.0.97", "0.0.98", "0.0.99", "0.0.100", "0.0.101",
                         "0.0.102", "0.0.103", "0.0.104", "0.0.105", "0.0.107", "0.0.109",
-                        "0.0.111", "0.0.113", "0.0.115",
+                        "0.0.111", "0.0.113", "0.0.115", "0.0.118",
                     ][batch])
         {
             continue;
@@ -267,12 +269,14 @@ fn main() {
     assert_eq!(
         ledger.len(),
         [
-            51, 10, 14, 18, 14, 16, 16, 16, 16, 16, 16, 22, 30, 36, 58, 60
+            51, 10, 14, 18, 14, 16, 16, 16, 16, 16, 16, 22, 30, 36, 58, 60, 40
         ][batch]
     );
     let mut seen = BTreeSet::new();
     println!("batch,source,n,positions,refused,unconverged,pass_10,pass_5,pass_1");
-    let batches: &[&str] = if batch == 15 {
+    let batches: &[&str] = if batch == 16 {
+        &["WEAK_LIMITS"]
+    } else if batch == 15 {
         &["PHYSICAL"]
     } else if batch == 14 {
         &["SIDEBAND"]
@@ -361,6 +365,8 @@ fn main() {
         for ((source, n), [count, refused, unfinished, ten, five, one]) in table {
             let expected = if !transport {
                 [9, 11, 9, 11, 15, 20][i]
+            } else if batch == 16 {
+                7
             } else if batch == 15 {
                 6
             } else if batch == 14 {
@@ -402,7 +408,8 @@ fn main() {
     assert_eq!(
         seen.len(),
         [
-            1363, 272, 420, 684, 616, 800, 928, 1056, 1216, 1344, 1472, 2244, 3360, 864, 928, 720
+            1363, 272, 420, 684, 616, 800, 928, 1056, 1216, 1344, 1472, 2244, 3360, 864, 928, 720,
+            560
         ][batch]
     );
 }

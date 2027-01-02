@@ -502,14 +502,16 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
 }
 fn main() {
     let args = env::args().skip(1).collect::<Vec<_>>();
+    let limits = args.get(2).is_some_and(|s| s == "limits");
     let physical_batch = args.get(2).is_some_and(|s| s == "physical");
     let sideband = args.get(2).is_some_and(|s| s == "sideband");
     let (id, out, multi) = match args.as_slice() {
         [id, out, _] if sideband && id.starts_with(['R', 'S', 'T']) => (id, out, false),
         [id, out, _] if physical_batch && id.starts_with('U') => (id, out, false),
-        [id, out] if !id.starts_with(['S', 'T', 'U']) => (id, out, false),
+        [id, out, _] if limits && id.starts_with('V') => (id, out, false),
+        [id, out] if !id.starts_with(['S', 'T', 'U', 'V']) => (id, out, false),
         [id, out, mode] if mode == "multi" && id.starts_with(['R', 'S']) => (id, out, true),
-        _ => panic!("id folder [multi|sideband|physical]"),
+        _ => panic!("id folder [multi|sideband|physical|limits]"),
     };
     let more = include_str!("../../../research/manifests/RESPONSE_DESIGN.csv");
     let task = include_str!("../../../research/manifests/REUSE_DESIGN.csv")
@@ -602,6 +604,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/WEAK_LIMITS_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| {
             x[0] == parent
@@ -637,7 +644,7 @@ fn main() {
             coefficient = (num(row[5]) + num(spec[7])).to_string();
             parameters[5] = &coefficient;
         }
-        let mut case = if physical_batch {
+        let mut case = if physical_batch || limits {
             physical::sample(&parameters, size.parse().unwrap(), &dir)
         } else {
             build(&parameters, size.parse().unwrap())
@@ -652,15 +659,28 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        if physical_batch {
-            for mode in [
-                "b2-512",
-                "b3",
-                "coupled",
-                "always-both",
-                "return-once",
-                "return-loop",
-            ] {
+        if physical_batch || limits {
+            let methods: &[&str] = if limits {
+                &[
+                    "b2-512",
+                    "b3",
+                    "return-loop",
+                    "fine-read",
+                    "fine-write",
+                    "fine-both",
+                    "carry",
+                ]
+            } else {
+                &[
+                    "b2-512",
+                    "b3",
+                    "coupled",
+                    "always-both",
+                    "return-once",
+                    "return-loop",
+                ]
+            };
+            for &mode in methods {
                 invoke(&dir, id, &case, mode);
             }
             assert!(fs::read_dir(dir.join("blank")).unwrap().next().is_none());

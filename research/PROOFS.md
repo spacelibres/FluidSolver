@@ -472,3 +472,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ### P5-P15 补充 · 两步余量传播
 
 [Remainder](../proofs/FluidMath/Remainder.lean)中 split 和 transport 分解加法与乘法的残差，difference 和 identical_high 说明相同高位无法记录低位变化，stages 将读出与重建误差分开。[公理核查](../proofs/FluidMath/RemainderChecks.lean)仅见 propext、Classical.choice、Quot.sound。仅为实数恒等式，未证明任意浮点输入的低位计算精度，见[消融](../reports/REMAINDER.md)。
+
+## P5-P16 · 多峰误差判据
+
+[WeakLimits](../proofs/FluidMath/WeakLimits.lean) 的 hidden 与 local_failure 给出正弱项的反例。在正交且强项无误差、强项平方大于弱项平方三倍时，弱项相对误差 2% 仍可使整体相对误差小于 1%。sum_bound 给出两项平方误差界相加的充分条件。quarter 表明非零幅度降至四分之一且绝对误差不变时，相对误差扩大四倍。[公理核查](../proofs/FluidMath/WeakLimitsChecks.lean)与[应用](../reports/WEAK_LIMITS.md)分别记录命题和开发观测。实数恒等式不能证明浮点执行中绝对误差恒定，也不保证任意非正交场的结论。

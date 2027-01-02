@@ -313,28 +313,34 @@ fn force_projection(
 mod remainder;
 fn main() {
     let mut replay = remainder::Replay::default();
+    let limits = std::env::args().nth(1).as_deref() == Some("limits");
     let diagnose = std::env::args().nth(1).as_deref() == Some("remainder");
     let precision = match std::env::args().nth(1).as_deref() {
-        None | Some("remainder") => false,
+        None | Some("remainder" | "limits") => false,
         Some("precision") => true,
         _ => panic!("audit mode"),
     };
 
-    let design = read("research/manifests/PHYSICAL_DESIGN.csv");
+    let (file, groups, width) = if limits {
+        ("WEAK_LIMITS", 4, 10)
+    } else {
+        ("PHYSICAL", 10, 6)
+    };
+    let design = read(&format!("research/manifests/{file}_DESIGN.csv"));
     let cases: Vec<Vec<_>> = design
         .lines()
         .skip(1)
         .map(|l| l.split(',').collect())
         .collect();
-    assert_eq!(cases.len(), 60);
-    let csv = read("research/manifests/PHYSICAL.csv");
+    assert_eq!(cases.len(), groups * width);
+    let csv = read(&format!("research/manifests/{file}.csv"));
     let mut rows = BTreeMap::new();
     for l in csv.lines().skip(1) {
         let r: Vec<_> = l.split(',').collect();
         assert_eq!(r.len(), 34);
         assert!(rows.insert((r[1], r[2], r[3]), r).is_none());
     }
-    assert_eq!(rows.len(), 720);
+    assert_eq!(rows.len(), if limits { 560 } else { 720 });
     if diagnose {
         remainder::Replay::header();
     } else if precision {
@@ -348,8 +354,8 @@ fn main() {
     }
     let mut count = 0;
     for (index, r) in cases.iter().enumerate() {
-        assert_eq!(r[0], format!("U{index}"));
-        let offset = index % 6;
+        assert_eq!(r[0], format!("{}{index}", if limits { "V" } else { "U" }));
+        let offset = index % width;
         if offset == 0 {
             continue;
         }
@@ -369,8 +375,8 @@ fn main() {
         for size in ["8", "16"] {
             let n = size.parse::<usize>().unwrap();
             let grid = Grid::new(n).unwrap();
-            let [a, b] =
-                [base, id].map(|name| sample(&rows[&(name, size, "coupled")], &grid, length, v));
+            let [a, b] = [base, id]
+                .map(|name| sample(&rows[&(name, size, "return-loop")], &grid, length, v));
             let physical = expected(r, n, true);
             let unit = expected(r, n, false);
             check_change(&a, &b, r, &physical, n);
@@ -386,20 +392,33 @@ fn main() {
                 count += 6;
                 continue;
             }
-            for method in [
-                "b2-512",
-                "b3",
-                "coupled",
-                "always-both",
-                "return-once",
-                "return-loop",
-            ] {
+            let methods: &[&str] = if limits {
+                &[
+                    "b2-512",
+                    "b3",
+                    "return-loop",
+                    "fine-read",
+                    "fine-write",
+                    "fine-both",
+                    "carry",
+                ]
+            } else {
+                &[
+                    "b2-512",
+                    "b3",
+                    "coupled",
+                    "always-both",
+                    "return-once",
+                    "return-loop",
+                ]
+            };
+            for &method in methods {
                 if precision && method != "return-loop" {
                     continue;
                 }
                 let [l, h] = [base, id].map(|name| &rows[&(name, size, method)]);
                 for row in [l, h] {
-                    assert_eq!(row[4], rows[&(row[1], size, "coupled")][4]);
+                    assert_eq!(row[4], rows[&(row[1], size, "return-loop")][4]);
                     if r[15] == "similar" {
                         let original = &cases[row[1][1..].parse::<usize>().unwrap() - 6];
                         let twin = &rows[&(original[0], size, method)];
@@ -450,7 +469,16 @@ fn main() {
             }
         }
     }
-    assert_eq!(count, if precision { 100 } else { 600 });
+    assert_eq!(
+        count,
+        if precision {
+            100
+        } else if limits {
+            504
+        } else {
+            600
+        }
+    );
 }
 
 #[test]
