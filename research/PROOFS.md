@@ -460,3 +460,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ### P5-P14 补充 · 双向输运
 
 [Feedback](../proofs/FluidMath/Feedback.lean)的 initial、strong、update 推导两个标量观测下单向估计、强项修正与弱项更新的误差。decrease 给出严格收缩条件，indistinguishable 构造乘积等于一时的同读数族。[公理核查](../proofs/FluidMath/FeedbackChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明复向量、门槛切换或实际场的收敛，见[复核](../reports/FEEDBACK.md)。
+
+## P5-P15 · 物性和空间换算
+
+[PhysicalScale](../proofs/FluidMath/PhysicalScale.lean)的 viscosity、force 在给定坐标变换因子下核对黏性及各项配平。ratio、similarity 区分物理比值变化和等价缩放，response 给出横向速度幅度的变换。[公理核查](../proofs/FluidMath/PhysicalScaleChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明场的正则性、稳态分支、有限精度或候选收敛。见[应用边界](../reports/PHYSICAL.md)。

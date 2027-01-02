@@ -10,6 +10,8 @@ use std::{
     process::{Command, Stdio},
 };
 
+#[path = "mixed_trials/physical.rs"]
+mod physical;
 #[path = "mixed_trials/transport.rs"]
 mod transport;
 const TRANSFER: &[&str] = &[
@@ -500,12 +502,14 @@ fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
 }
 fn main() {
     let args = env::args().skip(1).collect::<Vec<_>>();
+    let physical_batch = args.get(2).is_some_and(|s| s == "physical");
     let sideband = args.get(2).is_some_and(|s| s == "sideband");
     let (id, out, multi) = match args.as_slice() {
         [id, out, _] if sideband && id.starts_with(['R', 'S', 'T']) => (id, out, false),
-        [id, out] if !id.starts_with(['S', 'T']) => (id, out, false),
+        [id, out, _] if physical_batch && id.starts_with('U') => (id, out, false),
+        [id, out] if !id.starts_with(['S', 'T', 'U']) => (id, out, false),
         [id, out, mode] if mode == "multi" && id.starts_with(['R', 'S']) => (id, out, true),
-        _ => panic!("id folder [multi|sideband]"),
+        _ => panic!("id folder [multi|sideband|physical]"),
     };
     let more = include_str!("../../../research/manifests/RESPONSE_DESIGN.csv");
     let task = include_str!("../../../research/manifests/REUSE_DESIGN.csv")
@@ -593,6 +597,11 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/PHYSICAL_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
         .find(|x| {
             x[0] == parent
@@ -628,7 +637,11 @@ fn main() {
             coefficient = (num(row[5]) + num(spec[7])).to_string();
             parameters[5] = &coefficient;
         }
-        let mut case = build(&parameters, size.parse().unwrap());
+        let mut case = if physical_batch {
+            physical::sample(&parameters, size.parse().unwrap(), &dir)
+        } else {
+            build(&parameters, size.parse().unwrap())
+        };
         if let Some(spec) = &task {
             assert_eq!(row[10], spec[8]);
             case = transport::transform(case, spec);
@@ -639,6 +652,20 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
+        if physical_batch {
+            for mode in [
+                "b2-512",
+                "b3",
+                "coupled",
+                "always-both",
+                "return-once",
+                "return-loop",
+            ] {
+                invoke(&dir, id, &case, mode);
+            }
+            assert!(fs::read_dir(dir.join("blank")).unwrap().next().is_none());
+            continue;
+        }
         if sideband {
             for mode in [
                 "b2-512",
