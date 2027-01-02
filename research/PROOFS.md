@@ -432,3 +432,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P11 · 平行力阈值与观测重合
 
 [Longitudinal](../proofs/FluidMath/Longitudinal.lean)中 silent 给出归零条件，preserved 用 Attribution.floor 推导带噪保留的充分条件，overlap 证明小信号可能和误差相消，coexist 展示较大横向分量与正平行量可以同时出现。[公理核查](../proofs/FluidMath/LongitudinalChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明经验阈值或求解器误差界，见[实测限制](../reports/LONGITUDINAL.md)。
+
+## P5-P11 补充 · 半周期相消与误删
+
+[EvenChannel](../proofs/FluidMath/EvenChannel.lean)中 isolate、lost、perturbed 核验相反背景下平均的效果和误差项，transfer 核验还原黏性因子，gap 复用 Attribution.floor 推出有界噪声下的间隔条件。[公理核查](../proofs/FluidMath/EvenChannelChecks.lean)只见 propext、Classical.choice、Quot.sound。未证明任意流场具有该对称性或实际噪声符合条件，见[诊断](../reports/EVEN_CHANNEL.md)。
