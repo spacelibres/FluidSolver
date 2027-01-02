@@ -4,6 +4,8 @@ use std::{fs, io, path::Path};
 
 #[path = "native_cavity/convection.rs"]
 mod convection;
+#[path = "native_cavity/grid_study.rs"]
+mod grid_study;
 #[path = "native_cavity/restart.rs"]
 mod restart;
 
@@ -512,7 +514,7 @@ fn read_run(root: &Path, n: usize, schedule: Schedule) -> Result<Run> {
     let (start, count) = match schedule {
         Schedule::FromRest => (0, 1200),
         Schedule::Resume => {
-            require(n == 48)?;
+            require(matches!(n, 12 | 24 | 48))?;
             (1200, 200)
         }
         Schedule::Convection => {
@@ -583,6 +585,7 @@ fn audit(root: &Path, n: usize, schedule: Schedule) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let (n, path, schedule) = match args.as_slice() {
+        [cmd] if cmd == "--grid-study" => return grid_study::study(),
         [cmd, source, l, u, c] if cmd == "--sensitivity" => {
             return convection::study(source.as_ref(), [l.as_ref(), u.as_ref(), c.as_ref()]);
         }
@@ -591,7 +594,18 @@ fn main() -> Result<()> {
             return convection::prepare(src.as_ref(), out.as_ref(), kind.to_str().ok_or_else(bad)?);
         }
         [cmd, src, out, kind] if cmd == "--prepare" && (kind == "original" || kind == "flat") => {
-            return restart::prepare(src.as_ref(), out.as_ref(), kind == "flat");
+            return restart::prepare(src.as_ref(), out.as_ref(), kind == "flat", 48);
+        }
+        [cmd, n, src, out] if cmd == "--planar" => {
+            return restart::prepare(
+                src.as_ref(),
+                out.as_ref(),
+                true,
+                label(n.to_str().ok_or_else(bad)?)?,
+            );
+        }
+        [cmd, n, path] if cmd == "--resume" => {
+            (label(n.to_str().ok_or_else(bad)?)?, path, Schedule::Resume)
         }
         [cmd, a, b] if cmd == "--compare" => return restart::compare(a.as_ref(), b.as_ref()),
         [cmd, path] if cmd == "--restart" => (48, path, Schedule::Resume),
@@ -602,7 +616,7 @@ fn main() -> Result<()> {
         ),
         _ => {
             return Err(io::Error::other(
-                "参数为网格边数和实验目录，或使用 --prepare、--compare、--restart、--scheme、--continued、--sensitivity",
+                "参数为网格边数和实验目录，或使用 --prepare、--planar、--resume、--compare、--restart、--scheme、--continued、--sensitivity、--grid-study",
             ));
         }
     };

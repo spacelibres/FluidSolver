@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use std::{io::Read, path::PathBuf};
 
 type Check<T> = Result<T, String>;
-const REVIEW: &str = "6c0a91e08a481e6ab4d3e0b7e6768abfb7f66448f8d64b03bd1dac375dc8e088";
+const REVIEW: &str = "1ce8d0fa5461fc798a2b378f5c8b9a723509cef355ae3c35d6942635541b9dce";
 const SPLIT: &str = "8ec1b90ce3d1371b5920f76542900ec618e6d47fcafcf5f51b5c850c6e138f13";
 const FOAM: &str = "OpenFOAM-v2412";
 fn pinned(name: &str, sha: &str) -> Check<String> {
@@ -385,12 +385,30 @@ mod tests {
         assert!(attempt(&log).unwrap_err().contains("父链"));
     }
     #[test]
+    fn grid_family_requires_each_parent_and_both_restart_origins() {
+        for id in [
+            "P2-FOAM-001",
+            "P2-FOAM-003",
+            "P2-FOAM-005",
+            "P2-FOAM-006",
+            "P2-FOAM-007",
+            "P2-FOAM-013",
+            "P2-FOAM-014",
+            "P2-FOAM-009",
+        ] {
+            let log = changed(id, "split", Value::from("blind"));
+            assert!(attempt(&log).unwrap_err().contains("父项资格"), "{id}");
+        }
+        let log = changed("P2-D16-035", "simulation", Value::from("P2-FOAM-009"));
+        assert!(attempt(&log).unwrap_err().contains("父链"));
+    }
+    #[test]
     fn mixed_results_never_become_local_rules() {
         let mut ledger = Ledger::replay(LOG, HISTORY).unwrap();
         let r = ledger
             .entries
             .iter_mut()
-            .find(|r| r.id == "HL-041")
+            .find(|r| r.id == "HL-042")
             .unwrap();
         r.decision = Decision::Local;
         assert!(

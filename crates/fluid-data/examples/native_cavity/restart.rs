@@ -1,4 +1,4 @@
-//! 已见 48³ 算例的配对重启。只在新目录内准备输入，程序不启动外部求解器。
+//! 已见 12³、24³、48³ 算例的配对重启。只在新目录内准备输入，程序不启动外部求解器。
 use super::{Mesh, Path, Result, State, bad, centered, diff, fs, require, vector, xyz};
 use std::io::Write;
 
@@ -76,13 +76,19 @@ pub(super) fn save(root: &Path, path: &str, bytes: &[u8]) -> Result<()> {
     out.sync_all()
 }
 
-pub(super) fn prepare(source: &Path, dest: &Path, flat: bool) -> Result<()> {
+pub(super) fn prepare(source: &Path, dest: &Path, flat: bool, n: usize) -> Result<()> {
+    require(matches!(n, 12 | 24 | 48))?;
+    require(
+        fs::read_to_string(source.join("case/system/blockMeshDict"))?
+            .lines()
+            .any(|line| line == format!("n {n};")),
+    )?;
     let d = source.join("case");
-    let mesh = Mesh::read(&d, N)?;
+    let mesh = Mesh::read(&d, n)?;
     State::read(&d.join("1200"), &mesh)?;
     let original = fs::read_to_string(d.join(POINTS))?;
-    let (points, count, peak) = planar(&original, N)?;
-    require(count > 0 && planar(&points, N)?.1 == 0)?;
+    let (points, count, peak) = planar(&original, n)?;
+    require(count > 0 && planar(&points, n)?.1 == 0)?;
     let cfg = control(fs::read_to_string(d.join(CONTROL))?)?;
     fs::create_dir(dest)?;
     let target = dest.join("case");
@@ -95,7 +101,7 @@ pub(super) fn prepare(source: &Path, dest: &Path, flat: bool) -> Result<()> {
         POINTS,
         if flat { &points } else { &original }.as_bytes(),
     )?;
-    Mesh::read(&target, N)?;
+    Mesh::read(&target, n)?;
     println!(
         "flat,changed,max_shift\n{flat},{},{}",
         if flat { count } else { 0 },

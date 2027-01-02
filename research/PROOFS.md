@@ -262,3 +262,9 @@
 [LatticeScale](../proofs/FluidMath/LatticeScale.lean)定义包含两端点的半末位误差界。matchesPrint_iff 展开乘积，sandstone_intervals 对所有自然数分母判定唯一相容值 127，sandstone_not_nodes 排除 128，sandstone_viscosity 检查 1/6 的显示精度。前提和缩放见[三维稳态体场](literature/STEADY_VOLUMES.md)。不推断压差实测精度或格子到 SI 的映射。
 
 2027-01-02 通过 `lake --wfail build` 与 `lake env lean FluidMath/LatticeScaleChecks.lean`。[公理检查](../proofs/FluidMath/LatticeScaleChecks.lean)首项仅 propext，其余三项为 propext、Classical.choice、Quot.sound。等级 M2。
+
+## 0.0.62 · 三网格对照中的分区与外推
+
+[GridStudy](../proofs/FluidMath/GridStudy.lean) 在 [FieldScale](../proofs/FluidMath/FieldScale.lean) 的基础上给出三个条件结论。restricted_energy 在每块离均差求和为零的前提下，复用 block_energy 累加各块分解。edge_masks_excess 用 gap_partition 将全域平方差为负而补集为正的条件转成边带抵消的严格不等式。opposed_refinement 用 response_quadratic 证明，当 B 的加权平方和为正且与 C 的加权内积非正时，任意 t>0 都会使 C−tB 的加权平方和严格增大。
+
+2027-01-02 按告警即失败构建，首次发现多余的序条件及不可用的引理名，局部化条件并按加负数改写后通过 `lake --wfail build` 和 `lake env lean FluidMath/GridStudyChecks.lean`。[三个命题](../proofs/FluidMath/GridStudyChecks.lean) 公理均为 propext、Classical.choice、Quot.sound，等级 M2。未证明 Rust 实现、有限精度符号或实际下一档解的方向。[条件与观测量](CAVITY_GRID_STUDY.md)分列。
