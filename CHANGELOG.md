@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.91 — 2027-01-02
+
+### P4 两位置反证
+
+- 新增[混频协议](benchmarks/MIXED_WITNESS.md)、[五项代数证明](proofs/FluidMath/ScaleWitness.lean)、[C 组报告](reports/MIXED_WITNESS.md)和[逐场记录](research/manifests/MIXED_DISCOVERY.csv)。
+- 35 项 Rust 测试、严格 Clippy、五项 Lean 依赖检查和 108 个位置的文件及门槛核对通过。guard 接受四份同频输入，拒绝八份混频输入。旧版另有两份混频场通过 1%。
+- 判断限于结构，不把拒绝记为交付。D 组继续保留。
+
+
 ## 0.0.90 — 2027-01-02
 
 ### P4 静压尺度修订与留出核查

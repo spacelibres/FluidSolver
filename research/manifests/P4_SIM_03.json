@@ -1,0 +1,49 @@
+{
+  "id": "P4-SIM-03",
+  "version": "0.0.91",
+  "base": "70b5f3e6516f35b86645d69af130af85074fdef2",
+  "scope": "development-only",
+  "formal": false,
+  "files": [
+    {
+      "path": "benchmarks/MIXED_WITNESS.md",
+      "sha256_lf": "2b2914b8771b9438882aca78a0949b381ddd08044ef047a4212764855990316c"
+    },
+    {
+      "path": "research/manifests/MIXED_DESIGN.csv",
+      "sha256_lf": "7407fbc2dec8e56738edc6cc14c209b1f6531b3341c08cd6b1149481d8da7cb2"
+    },
+    {
+      "path": "research/manifests/P4_SIM_02.json",
+      "sha256_lf": "10072d6a0afe4919d61d81b24b19690e75afcb38155922335897b22a8b227ad9"
+    },
+    {
+      "path": "proofs/FluidMath/ScaleWitness.lean",
+      "sha256_lf": "6f11516b641e933796bca97066adccb099a077de9e157790077aa28941d16076"
+    },
+    {
+      "path": "proofs/FluidMath/ScaleWitnessChecks.lean",
+      "sha256_lf": "e56a57a2f431892133acbb674d9b9bd1fecaaf88e5d712a261149dfbe833f929"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256_lf": "ef20b11bf5aaf58ae771555a86f92a7ac41076a2534a2c3d891e48179b177a66"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256_lf": "bd4e3f09ea460a2b90485290d6e104e774fc4d8800a8a5c14073e19ea6563abc"
+    },
+    {
+      "path": "crates/fluid-baseline/src/bin/mixed.rs",
+      "sha256_lf": "bab4819ab46ddb57f774c4b6a2385d3e481312ebbec376aca5a421c93193dc66"
+    },
+    {
+      "path": "crates/fluid-evaluation/examples/mixed_trials.rs",
+      "sha256_lf": "a1e5d9e52fc65643cb0abd4b7d707fc6e7d8609073d0438f432f51c2a0240333"
+    }
+  ],
+  "worker_sha256": "2da3f2165da9040e16a1701c375789cc005865ee795b07b52060ec8225723aa7",
+  "control_sha256": "70bae86e90e0f672b0d88c79ef0d2cc9ea229c08cde7d072988efb4e38abcb0a",
+  "probe90_sha256": "08d0b4eaaca01be3a86fbcbf26b28eee698940ce8992045c12a85a700ea48100",
+  "driver_sha256": "6326608ef6cb7101adf5288cf3a11df114182d61c0d5b5b09662dd7dfa0f04e8"
+}

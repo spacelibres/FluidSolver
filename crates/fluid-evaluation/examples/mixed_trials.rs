@@ -1,0 +1,331 @@
+//! Offline mixed-potential interaction and evaluation. No case information enters workers.
+use fluid_evaluation::{Field, Grid, balance, compare, format_field, read_field};
+use serde_json::json;
+use sha2::{Digest, Sha256};
+use std::f64::consts::TAU;
+use std::{
+    env, fs,
+    io::Write,
+    path::Path,
+    process::{Command, Stdio},
+};
+
+const DESIGN: &str = include_str!("../../../research/manifests/MIXED_DESIGN.csv");
+const METHODS: &[&str] = &[
+    "b1-128", "b1-256", "b2-128", "b2-256", "b2-512", "b3", "r3-split", "pivot", "guard",
+];
+fn digest(x: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(x))
+}
+fn num(x: &str) -> f64 {
+    x.parse().unwrap()
+}
+struct Case {
+    grid: Grid,
+    force: Vec<[f64; 3]>,
+    target: Field,
+    input: String,
+    scale: f64,
+}
+struct Wave {
+    along: [bool; 3],
+    wave: f64,
+    height: f64,
+    angle: f64,
+}
+impl Wave {
+    fn parse(raw: &str, n: usize) -> Self {
+        let fields: Vec<_> = raw.split(':').collect();
+        let [axes, m, h, p] = fields.as_slice() else {
+            panic!("wave")
+        };
+        assert!(
+            axes.len() == 3 && axes.bytes().all(|v| v == b'0' || v == b'1') && axes.contains('1')
+        );
+        let k = m.parse::<usize>().unwrap();
+        assert!(k > 0 && 2 * k < n);
+        Self {
+            along: std::array::from_fn(|a| axes.as_bytes()[a] == b'1'),
+            wave: TAU * k as f64,
+            height: num(h),
+            angle: num(p),
+        }
+    }
+    fn phase(&self, point: [f64; 3]) -> f64 {
+        self.angle
+            + self.wave
+                * (0..3)
+                    .filter(|&i| self.along[i])
+                    .map(|i| point[i])
+                    .sum::<f64>()
+    }
+}
+fn build(row: &[&str], n: usize) -> Case {
+    let grid = Grid::new(n).unwrap();
+    let axes = match row[2] {
+        "xyz" => [0, 1, 2],
+        "yzx" => [1, 2, 0],
+        "zxy" => [2, 0, 1],
+        _ => panic!("axes"),
+    };
+    let [a, b, c, phi, theta, k] = [3, 4, 5, 6, 7, 8].map(|j| num(row[j]));
+    assert!(k > 0. && k.fract() == 0. && 2. * k < n as f64);
+    let w = TAU * k;
+    let waves: Vec<_> = row[9].split('|').map(|q| Wave::parse(q, n)).collect();
+    let mut input = String::from("n,i,j,k,fx,fy,fz\n");
+    let mut target = vec![];
+    let mut force = vec![];
+    for i in 0..n.pow(3) {
+        let xyz = [i % n, i / n % n, i / n / n];
+        let r = axes.map(|j| (xyz[j] as f64 + 0.5) / n as f64);
+        let x = w * r[0] + theta;
+        let y = w * r[1] + phi;
+        let u = [a * y.cos(), b * x.cos(), c * (a * y.sin() - b * x.sin())];
+        let mut p = a * b * x.sin() * y.sin();
+        let mut test = 0.5 * a * b * ((x - y).cos() - (x + y).cos());
+        let mut field = [0.; 4];
+        let mut f = [0.; 3];
+        let adv = [
+            -u[1] * a * w * y.sin(),
+            -u[0] * b * w * x.sin(),
+            c * w * (u[1] * a * y.cos() - u[0] * b * x.cos()),
+        ];
+        let press = [
+            a * b * w * x.cos() * y.sin(),
+            a * b * w * x.sin() * y.cos(),
+            0.,
+        ];
+        for q in &waves {
+            p += q.height * q.phase(r).sin();
+            let s = q.phase(r) - q.angle;
+            test += q.height * (s.sin() * q.angle.cos() + s.cos() * q.angle.sin());
+        }
+        assert!((p - test).abs() < 1e-12);
+        field[3] = p;
+        for (j, &axis) in axes.iter().enumerate() {
+            field[axis] = u[j];
+            let mut face = r;
+            face[j] += 0.5 / n as f64;
+            let mut imposed = 0.05 * w * w * u[j];
+            let mut check = 0.05 * w.powi(2) * u[j] + adv[j] + press[j];
+            for q in waves.iter().filter(|q| q.along[j]) {
+                imposed += q.height * q.wave * q.phase(face).cos();
+                check += q.height * q.wave * (q.phase(r) + q.wave / (2. * n as f64)).cos();
+            }
+            assert!((imposed - check).abs() < 1e-12);
+            f[axis] = imposed;
+        }
+        let line = format!(
+            "{n},{},{},{},{:e},{:e},{:e}",
+            xyz[0], xyz[1], xyz[2], f[0], f[1], f[2]
+        );
+        for (v, d) in f.iter().zip(line.split(',').skip(4)) {
+            assert_eq!(v.to_bits(), num(d).to_bits());
+        }
+        input.push_str(&line);
+        input.push('\n');
+        target.push(field);
+        force.push(f);
+    }
+    let health = balance(&grid, &force, &target).unwrap();
+    assert!(
+        health.velocity_mean.iter().all(|x| x.abs() <= 1e-12)
+            && health.original_pressure_mean.abs() <= 1e-12
+            && health.divergence.peak <= 1e-12
+    );
+    for j in 0..3 {
+        assert!(force.iter().map(|v| v[j]).sum::<f64>().abs() / (force.len() as f64) < 1e-12);
+    }
+    Case {
+        grid,
+        force,
+        target,
+        input,
+        scale: a.abs().max(b.abs()),
+    }
+}
+fn evaluate(case: &Case, dir: &Path, method: &str, field: &Field) -> Vec<String> {
+    let c = compare(&case.grid, field, &case.target, case.scale).unwrap();
+    let r = balance(&case.grid, &case.force, &case.target).unwrap();
+    let b = balance(&case.grid, &case.force, field).unwrap();
+    let ok = b.divergence.peak <= 1e-10
+        && b.velocity_mean.iter().all(|x| x.abs() <= 1e-10)
+        && b.momentum.rms <= 1.1 * r.momentum.rms + 1e-8
+        && b.momentum.peak <= 1.1 * r.momentum.peak + 1e-8
+        && b.energy_gap.abs() <= 1.1 * r.energy_gap.abs() + 1e-8
+        && b.seam_links_checked == 6 * case.grid.n.pow(2);
+    let vel = &c.fields[4];
+    let pres = &c.fields[3];
+    assert_eq!((vel.field, pres.field), ("velocity", "pressure"));
+    let details = json!({"observed":b,"reference":r,"fields":c,"physics":ok,"maps":{
+        "divergence":b.divergence_map,"momentum":b.momentum_map,
+        "reference_divergence":r.divergence_map,"reference_momentum":r.momentum_map}});
+    let bytes = serde_json::to_vec(&details).unwrap();
+    fs::write(dir.join(format!("{method}.json")), &bytes).unwrap();
+    let mut result = vec![digest(&bytes), ok.to_string()];
+    for m in [vel, pres] {
+        assert!(!m.summary.floor_active);
+        result.extend(
+            [m.summary.relative, m.gradient.scaled, m.rotation.scaled].map(|q| format!("{q:e}")),
+        );
+    }
+    result.extend(
+        [
+            b.divergence.peak,
+            b.momentum.rms,
+            r.momentum.rms,
+            b.momentum.peak,
+            r.momentum.peak,
+            b.energy_gap,
+            r.energy_gap,
+        ]
+        .map(|q| format!("{q:e}")),
+    );
+    result
+}
+fn invoke(dir: &Path, id: &str, case: &Case, method: &str) {
+    let base = env::current_exe()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .to_owned();
+    let exe = if method.starts_with('b') {
+        fs::canonicalize("tmp/controls90/fluid-baseline.exe").unwrap()
+    } else if method == "r3-split" {
+        base.join("probe90.exe")
+    } else {
+        base.join("mixed.exe")
+    };
+    let mut child = Command::new(fs::canonicalize("tmp/limit.exe").unwrap())
+        .arg(exe)
+        .arg(method)
+        .current_dir(dir.join("blank"))
+        .env_clear()
+        .env("SystemRoot", env::var_os("SystemRoot").unwrap())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(case.input.as_bytes())
+        .unwrap();
+    let raw = child.wait_with_output().unwrap();
+    let log = String::from_utf8(raw.stderr).unwrap();
+    fs::write(dir.join(format!("{method}.log")), &log).unwrap();
+    fs::write(dir.join(format!("{method}.csv")), &raw.stdout).unwrap();
+    let cost: Vec<_> = log
+        .split_whitespace()
+        .filter_map(|s| s.split_once('=').map(|(_, v)| v))
+        .collect();
+    let [wall, cpu, peak] = cost.as_slice() else {
+        panic!("{log}")
+    };
+    assert!(num(wall) <= 180. && num(peak) <= 5368709120. && raw.stdout.len() < 64 * 1024 * 1024);
+    let reason = |s: &str| log.lines().find_map(|line| line.strip_prefix(s));
+    let mut values = vec![
+        id.to_owned(),
+        case.grid.n.to_string(),
+        method.to_owned(),
+        digest(case.input.as_bytes()),
+        digest(&raw.stdout),
+        digest(log.as_bytes()),
+    ];
+    values.extend([*wall, *cpu, *peak].map(str::to_owned));
+    let mut diag = reason("witness,")
+        .unwrap_or(",,,")
+        .split(',')
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+    assert_eq!(diag.len(), 4);
+    diag.push(reason("odd,").unwrap_or("").to_owned());
+    if !raw.status.success() {
+        assert!(raw.stdout.is_empty());
+        let why = reason("reject,")
+            .or_else(|| reason("failed,"))
+            .expect("failure");
+        assert!(
+            matches!(why, "Domain" | "incompatible" | "range" | "weak"),
+            "{log}"
+        );
+        values.push(format!("refused-{why}"));
+        values.extend(diag);
+        values.resize(33, String::new());
+    } else {
+        let status = reason("status,").unwrap();
+        assert!(matches!(
+            status,
+            "predicted" | "structural" | "steady" | "unconverged"
+        ));
+        values.push(status.to_string());
+        values.extend(diag);
+        let field = read_field(&case.grid, std::str::from_utf8(&raw.stdout).unwrap()).unwrap();
+        let m = evaluate(case, dir, method, &field);
+        let gates = [0.10, 0.05, 0.01].map(|limit| {
+            status != "unconverged"
+                && m[1] == "true"
+                && [2, 5].into_iter().all(|j| {
+                    num(&m[j]) < limit
+                        && num(&m[j + 1]) <= 2. * limit
+                        && num(&m[j + 2]) <= 2. * limit
+                })
+        });
+        values.extend(m);
+        values.extend(gates.map(|x| x.to_string()));
+    }
+    assert_eq!(values.len(), 33);
+    println!("{}", values.join(","));
+}
+fn main() {
+    let args = env::args().skip(1).collect::<Vec<_>>();
+    let [id, out] = args.as_slice() else {
+        panic!("id folder")
+    };
+    let row = DESIGN
+        .lines()
+        .skip(1)
+        .map(|x| x.split(',').collect::<Vec<_>>())
+        .find(|x| x[0] == id && x[1] == "discovery")
+        .expect("restricted partition");
+    let out = fs::canonicalize(out).unwrap();
+    println!(
+        "source,n,method,input_sha256,field_sha256,log_sha256,wall_s,cpu_s,peak_bytes,status,base_index,other_index,rate,defect,parity,assessment_sha256,physics,rel_u,grad_u,rot_u,rel_p,grad_p,rot_p,div_peak,rms,ref_rms,peak,ref_peak,energy,ref_energy,pass_10,pass_5,pass_1"
+    );
+    for size in row[10].split('|') {
+        let dir = out.join(size);
+        fs::create_dir(&dir).unwrap();
+        fs::create_dir(dir.join("blank")).unwrap();
+        let case = build(&row, size.parse().unwrap());
+        fs::write(dir.join("force.csv"), &case.input).unwrap();
+        fs::write(
+            dir.join("reference.csv"),
+            format_field(&case.grid, &case.target).unwrap(),
+        )
+        .unwrap();
+        for m in METHODS {
+            invoke(&dir, id, &case, m);
+        }
+        assert!(fs::read_dir(dir.join("blank")).unwrap().next().is_none());
+    }
+}
+#[test]
+fn potential_changes_force_and_pressure_only() {
+    let rows: Vec<_> = DESIGN
+        .lines()
+        .skip(1)
+        .take(2)
+        .map(|l| l.split(',').collect::<Vec<_>>())
+        .collect();
+    let a = build(&rows[0], 8);
+    let b = build(&rows[1], 8);
+    assert_ne!(a.input, b.input);
+    assert_ne!(a.target, b.target);
+    for (u, v) in a.target.iter().zip(&b.target) {
+        assert_eq!(u[..3], v[..3]);
+    }
+}

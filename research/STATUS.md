@@ -1,6 +1,8 @@
 # 实施状态
 
-2027-01-02 · 0.0.90 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+2027-01-02 · 0.0.91 · [当前计划](../docs/WORK_PLAN.md#当前执行范围) · [继续入口](NEXT.md)
+
+[混频发现组](../reports/MIXED_WITNESS.md)完成第 2 轮实质修订。C 组已见，D 组保留。
 
 [分频核查与消融](../reports/PRESSURE_SCALES.md)完成一次实质修订。B 组三工况已见。保留 r3-split 的有限域假设。
 

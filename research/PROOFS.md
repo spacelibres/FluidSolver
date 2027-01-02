@@ -368,3 +368,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P4-P01 · 由假设推导反例和探测量
 
 [六项命题](../proofs/FluidMath/CrossedFlow.lean)与[依赖输出入口](../proofs/FluidMath/CrossedFlowChecks.lean)。cancellation 核对符号形式的交叉项相消。temporal_limit 推出 biased_limit，首步含有非单位乘性偏差且原量非零时，恢复时间极限仍有偏差。even_response 推出 recovered_pressure，非零因子、零特征域和正反对称的二次响应是必要前提。wrong_scale 在非零压力下检出两个不同标定因子。离线依赖与 P3-P02 相同。代数命题不证明所有流动满足前提。
+
+## P4-P02 · 非零行列式作反证
+
+[ScaleWitness](../proofs/FluidMath/ScaleWitness.lean)中的 consistent、incompatible 和 no_scalar 支撑两位置判断。overlap 把重叠信号的行列式分解为倍率差与形状行列式之积，mixed_refusal 据此拒绝共同倍率。仅为域上精确算术结论。[依赖检查](../proofs/FluidMath/ScaleWitnessChecks.lean)只见 propext、Classical.choice、Quot.sound。数值判据与适用域见[混频报告](../reports/MIXED_WITNESS.md)。
