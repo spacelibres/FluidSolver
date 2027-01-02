@@ -404,3 +404,7 @@ transport 将逐点扰动转移到有向差上。对换方向并取有限集最�
 ## P5-P05 · 极值筛查的必要条件
 
 [Routing](../proofs/FluidMath/Routing.lean)中 upper、lower 使用达到极值的见证点，excluded 排除任意置换下的严格匹配，bounded 复用 Resolution.retain 给出留有余量时的逐项界。[依赖检查](../proofs/FluidMath/RoutingChecks.lean)仅见 propext、Classical.choice、Quot.sound。不包含浮点实现或极值判断的充分性，见[分支实验](../reports/ROUTING.md)。
+
+## P5-P06 · 逐轴读数、形状分离与闭合障碍
+
+[Axis](../proofs/FluidMath/Axis.lean)中 edge、reverse、response 核对正弦势的格心差、方向反转与面心余弦读数的形状。separate 消去两项中另一项，exact_loop 复用 Increment.square，distorted 与 obstruction 导出非等次错误换算下的方环障碍。按[本地模块序列](manifests/AXIS_IMPORTS.csv)补编 14 个锁定依赖。[依赖核查](../proofs/FluidMath/AxisChecks.lean)仅见 propext、Classical.choice、Quot.sound。未证明 f64 舍入、任意叠加的数值稳定性或一般基流分解。见[逐轴实验](../reports/AXIS.md)。

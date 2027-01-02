@@ -6,6 +6,8 @@ use std::{
     io::{self, Read, Write},
     process::{Command, Stdio},
 };
+#[path = "mixed/axis.rs"]
+mod axis;
 #[path = "mixed/policy.rs"]
 mod policy;
 #[path = "mixed/response.rs"]
@@ -247,7 +249,8 @@ fn run() -> Trial<()> {
     let [mode] = options.as_slice() else {
         return Err("option");
     };
-    if !policy::accepts(mode)
+    if !axis::accepts(mode)
+        && !policy::accepts(mode)
         && !response::accepts(mode)
         && !matches!(mode.as_str(), "pivot" | "guard" | "pair" | "repeat")
     {
@@ -262,14 +265,14 @@ fn run() -> Trial<()> {
         return Err("input");
     }
     let (n, f) = read_force(&text).map_err(|_| "input")?;
-    let z = BoxGrid::new(n)
-        .map_err(|_| "geometry")?
-        .prefix(&f, 0)
-        .map_err(|_| "static")?;
-    let offset = z.iter().map(|v| v[3]).sum::<f64>() / z.len() as f64;
-    let p: Vec<_> = z.iter().map(|v| v[3] - offset).collect();
-    let mut pos = original(n, &f, 1.)?;
-    let neg = original(n, &f, -1.)?;
+    let split = if axis::accepts(mode) {
+        Some(axis::split(n, &f, mode)?)
+    } else {
+        None
+    };
+    let drive = split.as_ref().map_or(f.as_slice(), |(u, _)| u.as_slice());
+    let mut pos = original(n, drive, 1.)?;
+    let neg = original(n, drive, -1.)?;
     let mut odd = 0_f64;
     for (a, b) in pos.iter().zip(&neg) {
         for j in 0..3 {
@@ -280,10 +283,20 @@ fn run() -> Trial<()> {
     if odd > 1e-10 {
         return Err("parity");
     }
-    let corrected = if policy::accepts(mode) {
-        policy::predict(mode, n, &p, &f)?
+    let corrected = if let Some((_, p)) = split {
+        p
     } else {
-        recover(mode, n, &p)?
+        let z = BoxGrid::new(n)
+            .map_err(|_| "geometry")?
+            .prefix(&f, 0)
+            .map_err(|_| "static")?;
+        let offset = z.iter().map(|v| v[3]).sum::<f64>() / z.len() as f64;
+        let p: Vec<_> = z.iter().map(|v| v[3] - offset).collect();
+        if policy::accepts(mode) {
+            policy::predict(mode, n, &p, &f)?
+        } else {
+            recover(mode, n, &p)?
+        }
     };
     for (i, x) in pos.iter_mut().enumerate() {
         x[3] = (x[3] + neg[i][3]) * 0.5 + corrected[i];

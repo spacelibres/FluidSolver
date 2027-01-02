@@ -115,6 +115,13 @@ fn build(row: &[&str], n: usize) -> Case {
             a * b * w * x.sin() * y.cos(),
             0.,
         ];
+        let cell = row[1] == "cell-check";
+        if cell {
+            assert_eq!(a, b);
+            assert!(4. * k < n as f64);
+            p = 0.25 * a * a * ((2. * x).cos() + (2. * y).cos());
+            test = 0.5 * a * a * (x.cos().powi(2) + y.cos().powi(2) - 1.);
+        }
         for q in &waves {
             p += q.height * q.phase(r).sin();
             let s = q.phase(r) - q.angle;
@@ -128,6 +135,33 @@ fn build(row: &[&str], n: usize) -> Case {
             face[j] += 0.5 / n as f64;
             let mut imposed = 0.05 * w * w * u[j];
             let mut check = 0.05 * w.powi(2) * u[j] + adv[j] + press[j];
+            if cell {
+                let xx = w * face[0] + theta;
+                let yy = w * face[1] + phi;
+                let vel = [
+                    a * xx.sin() * yy.cos(),
+                    -a * xx.cos() * yy.sin(),
+                    c * a * xx.sin() * yy.sin(),
+                ];
+                let dx = [
+                    a * w * xx.cos() * yy.cos(),
+                    a * w * xx.sin() * yy.sin(),
+                    c * a * w * xx.cos() * yy.sin(),
+                ];
+                let dy = [
+                    -a * w * xx.sin() * yy.sin(),
+                    -a * w * xx.cos() * yy.cos(),
+                    c * a * w * xx.sin() * yy.cos(),
+                ];
+                let grad = [
+                    -0.5 * w * a * a * (2. * xx).sin(),
+                    -0.5 * w * a * a * (2. * yy).sin(),
+                    0.,
+                ];
+                field[axis] = vel[j];
+                imposed = 0.1 * w * w * vel[j];
+                check = 0.05 * 2. * w.powi(2) * vel[j] + vel[0] * dx[j] + vel[1] * dy[j] + grad[j];
+            }
             for q in waves.iter().filter(|q| q.direction[j] != 0) {
                 let rate = q.wave * f64::from(q.direction[j]);
                 imposed += q.height * rate * q.phase(face).cos();
@@ -382,8 +416,13 @@ fn main() {
                 .lines()
                 .skip(1),
         )
+        .chain(
+            include_str!("../../../research/manifests/AXIS_DESIGN.csv")
+                .lines()
+                .skip(1),
+        )
         .map(|x| x.split(',').collect::<Vec<_>>())
-        .find(|x| x[0] == parent && matches!(x[1], "discovery" | "check"))
+        .find(|x| x[0] == parent && matches!(x[1], "discovery" | "check" | "cell-check"))
         .expect("restricted partition");
     let out = fs::canonicalize(out).unwrap();
     println!(
@@ -412,32 +451,37 @@ fn main() {
             format_field(&case.grid, &case.target).unwrap(),
         )
         .unwrap();
-        for m in if task.is_some() || id.starts_with('K') {
+        for m in if task.is_some() || id.starts_with(['K', 'L']) {
             TRANSFER
         } else {
             METHODS
         } {
             invoke(&dir, id, &case, m);
         }
-        if id.starts_with(['H', 'I', 'J', 'K']) || matches!(id.as_str(), "G4" | "G5" | "G6") {
+        if id.starts_with(['H', 'I', 'J', 'K', 'L']) || matches!(id.as_str(), "G4" | "G5" | "G6") {
             for mode in ["increment", "raw-step", "ignore"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K'])
+        if id.starts_with(['I', 'J', 'K', 'L'])
             || matches!(id.as_str(), "G4" | "G5" | "G6" | "H0" | "H3" | "H5" | "H6")
         {
             for mode in ["first", "support", "unanimous", "consensus"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['I', 'J', 'K']) {
+        if id.starts_with(['I', 'J', 'K', 'L']) {
             for mode in ["resolution", "wide", "single"] {
                 invoke(&dir, id, &case, mode);
             }
         }
-        if id.starts_with(['J', 'K']) {
+        if id.starts_with(['J', 'K', 'L']) {
             for mode in ["route", "retry", "limited"] {
+                invoke(&dir, id, &case, mode);
+            }
+        }
+        if id.starts_with(['K', 'L']) {
+            for mode in ["axis", "uniform", "keep-drive", "omit-p"] {
                 invoke(&dir, id, &case, mode);
             }
         }

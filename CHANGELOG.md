@@ -1,5 +1,14 @@
 # FluidSolver 变更日志
 
+## 0.0.101 — 2027-01-02
+
+### P5 逐轴采样与压力恢复
+
+- 新增[第十一轮协议](benchmarks/AXIS.md)、[七项 Lean 命题](proofs/FluidMath/Axis.lean)、[实验报告](reports/AXIS.md)和[逐边与增量核查](research/manifests/AXIS_AUDIT.csv)。
+- 两包 55 项 Rust 测试、严格 Clippy、Lean 公理检查、200 个旧位置回归、928 条评价和 256 条分项记录复核通过。
+- 上轮六份失败整场均恢复，新组非等次交叉流通过 14/14。极弱压力增量失败两份，沿自身方向变化的基流四份均拒绝。未冻结候选。
+
+
 ## 0.0.100 — 2027-01-02
 
 ### P5 记忆覆盖与求解分支
